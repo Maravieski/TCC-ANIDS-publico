@@ -1,6 +1,6 @@
 # scripts/ — Automação de coleta
 
-Cinco scripts: `recorte.py` (recorte das sessões), `qa_recorte.py` (QA dos recortes), `run_cicflow.sh` (CICFlowMeter → CSV), `build_feature_matrix.py` (matriz de features por sessão p/ EDA) e `smoke_test.sh` (qualidade de captura).
+Oito scripts: `recorte.py` (recorte das sessões), `qa_recorte.py` (QA dos recortes), `run_cicflow.sh` (CICFlowMeter → CSV), `build_feature_matrix.py` (matriz de features por sessão p/ EDA), `build_feature_matrix_bots.py` (idem para sessões de bot), `smoke_test.sh` (qualidade de captura) e os scripts de bot em `bots/` (`bot_base.py` + `run_bot.py`).
 
 ## Recorte automatizado das sessões
 
@@ -81,6 +81,91 @@ Monta `eda/feature_matrix_sessao.csv` (1 linha por sessão `ok`). Núcleo = timi
 ```bash
 python3 scripts/build_feature_matrix.py
 ```
+
+---
+
+## `bots/` — Scripts de bot para comparação humano/bot
+
+Dois arquivos: `bot_base.py` (classe `MoodleBot`) e `run_bot.py` (entry point CLI).
+Rodam da **máquina local** e conectam ao Moodle em `http://198.18.0.2/moodle`.
+A captura acontece automaticamente pelo `captura.service` da VPS.
+
+### Pré-requisitos
+
+```bash
+# venv `default` já tem requests e numpy; se não:
+pip install requests numpy
+```
+
+### 1. Criar contas bot no Moodle admin
+
+Criar usuários separados dos participante001–200 no painel admin do Moodle:
+`bot_constante_01` ... `bot_constante_10`, `bot_poisson_01` ... etc., senha `prova2026`.
+
+### 2. Obter o CMID das provas
+
+O CMID é o `id` na URL `/mod/quiz/view.php?id=<CMID>`.
+Preencher o dict `QUIZ_CMID` no topo de `run_bot.py`, ou passar `--cmid` em cada chamada.
+
+### 3. Rodar as sessões
+
+```bash
+# Variante constante (CV≈0) — 10 sessões na prova A
+python3 scripts/bots/run_bot.py \
+  --variante constante --usuario bot_constante_01 --prova A --cmid <ID> --sessoes 10
+
+# Variante Poisson (CV≈1)
+python3 scripts/bots/run_bot.py \
+  --variante poisson --usuario bot_poisson_01 --prova A --cmid <ID> --sessoes 10 --scale 3.0
+
+# Variante gamma-lognormal (CV>1) — caso difícil
+python3 scripts/bots/run_bot.py \
+  --variante gamma_lognormal --usuario bot_gl_01 --prova A --cmid <ID> --sessoes 10
+```
+
+Cada sessão é registrada em `bot_sessions.jsonl` com `t_start`/`t_end` (UTC) para o recorte.
+
+### 4. Recorte das sessões de bot
+
+Usar os campos `t_start` e `t_end` do `bot_sessions.jsonl` nos mesmos comandos `editcap`/`tcpdump`
+da pipeline humana (ver [docs/referencia-tecnica.md](../docs/referencia-tecnica.md)).
+Convenção de nome: `bot_<variante>_<NN>_<PROVA>.pcap`
+(ex: `bot_constante_01_A.pcap`) em `Datasets/sessoes/` e `cicflow_output/`.
+
+### 5. Feature matrix de bot
+
+```bash
+python3 scripts/build_feature_matrix_bots.py   # lê Datasets/sessoes/bot_*.pcap
+# Saída: eda/feature_matrix_bots.csv (mesmas features + coluna `label`)
+```
+
+O notebook `eda/eda_baseline.ipynb` (seções 9 e 10) carrega este CSV automaticamente
+para a comparação humano/bot e o scoring do Isolation Forest.
+
+### Parâmetros de sleep por variante
+
+| Flag | Padrão | Variante | Efeito |
+|---|---|---|---|
+| `--delay` | 3.0 s | constante | Sleep fixo |
+| `--scale` | 3.0 s | poisson | Média do exponencial (CV=1) |
+| `--shape` | 0.5 | gamma_lognormal | Shape gamma (< 1 → CV > 1) |
+| `--gscale` | 4.0 s | gamma_lognormal | Scale gamma |
+| `--lnmu` | 0.5 | gamma_lognormal | Log-mean do lognormal |
+| `--lnsigma` | 1.2 | gamma_lognormal | Log-std (> 0.83 → CV > 1) |
+
+---
+
+## `build_feature_matrix_bots.py` — matriz de features das sessões de bot
+
+Análogo ao `build_feature_matrix.py`, mas sem manifesto: lê todos os
+`Datasets/sessoes/bot_*.pcap` e infere a variante do nome do arquivo.
+
+```bash
+python3 scripts/build_feature_matrix_bots.py
+# Saída: eda/feature_matrix_bots.csv
+```
+
+Convenção de nome obrigatória: `bot_(constante|poisson|gamma_lognormal)_<NN>_<PROVA>.pcap`
 
 ---
 
