@@ -1,0 +1,20 @@
+# === SEGREDOS — nunca versionar ===
+# chave SSH privada da VPS + referências de infra
+Compute/
+*.key
+*.pem
+*.pub
+
+# === DADOS PESADOS / BINÁRIOS (ficam locais; ver docs/dados-e-restauracao.md) ===
+# capturas brutas e sessões recortadas (restaurar da VPS via scp / recorte.py)
+*.pcap
+# benchmarks públicos CIC-IDS2017 (re-download, ver docs/datasets.md)
+*.parquet
+# PDFs dos papers (copyright; notas em docs/bibliografia.md)
+Bibliografia/*.pdf
+
+# === harness / SO ===
+.claude/
+.DS_Store
+__pycache__/
+*.pyc
