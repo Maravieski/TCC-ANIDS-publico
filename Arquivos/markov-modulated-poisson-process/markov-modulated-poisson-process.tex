@@ -1,0 +1,487 @@
+    % =====================================================================
+    %  Apresentacao: Markov-Modulated Poisson Process (MMPP)
+    %  Aplicacao a Deteccao de Anomalias em Trafego de Rede - Anteprojeto
+    %  Duracao-alvo: 20 minutos
+    %  Compilar com: pdfLaTeX no Overleaf (ou XeLaTeX)
+    % =====================================================================
+    
+    \documentclass[10pt,aspectratio=169]{beamer}
+    
+    % --- Tema ----------------------------------------------------------
+    \usetheme{metropolis}
+    \usecolortheme{default}
+    \setbeamertemplate{frame numbering}[fraction]
+    
+    % --- Pacotes -------------------------------------------------------
+    \usepackage[utf8]{inputenc}
+    \usepackage[T1]{fontenc}
+    \usepackage[brazilian]{babel}
+    \usepackage{lmodern}
+    \usepackage{amsmath, amssymb}
+    \usepackage{tikz}
+    \usetikzlibrary{automata, positioning, arrows.meta, shapes.geometric,
+                    shapes.symbols, fit, backgrounds, calc, shadows, decorations.pathreplacing}
+    \usepackage{xcolor}
+    \usepackage{booktabs}
+    \usepackage{fontawesome5}
+    
+    % --- Paleta de cores ----------------------------------------------
+    \definecolor{corPrimaria}{RGB}{30, 60, 114}
+    \definecolor{corSecundaria}{RGB}{42, 82, 152}
+    \definecolor{corDestaque}{RGB}{217, 83, 79}
+    \definecolor{corEstado1}{RGB}{91, 155, 213}
+    \definecolor{corEstado2}{RGB}{237, 125, 49}
+    \definecolor{corHumano}{RGB}{112, 173, 71}
+    \definecolor{corBot}{RGB}{192, 80, 77}
+    \definecolor{corCinza}{RGB}{89, 89, 89}
+    
+    \setbeamercolor{frametitle}{bg=corPrimaria}
+    \setbeamercolor{progress bar}{fg=corDestaque, bg=corCinza!30}
+    \setbeamercolor{alerted text}{fg=corDestaque}
+    
+    % --- Estilos TikZ --------------------------------------------------
+    \tikzset{
+      estadoMMPP/.style={circle, draw, thick, minimum size=1.6cm,
+                         font=\small\bfseries, drop shadow},
+      estado1/.style={estadoMMPP, fill=corEstado1!30, draw=corEstado1!80!black},
+      estado2/.style={estadoMMPP, fill=corEstado2!30, draw=corEstado2!80!black},
+      setaTrans/.style={-{Latex[length=2.5mm]}, thick, corPrimaria},
+      evento/.style={line width=0.8pt, corPrimaria},
+      rotulo/.style={font=\scriptsize\itshape, color=corCinza}
+    }
+    
+    % --- Metadados -----------------------------------------------------
+    \title{Markov-Modulated Poisson Process}
+    \subtitle{Aplicação à detecção de anomalias em tráfego de rede para integridade acadêmica em EAD}
+    \date{\today}
+    \author{Eduardo Maravieski Morale\\
+            \footnotesize Apresentação vinculada ao Anteprojeto de Formatura --- PTC3527}
+    
+    \begin{document}
+    
+    \maketitle
+    
+    \begin{frame}{Roteiro da apresentação}
+    \setbeamertemplate{section in toc}[sections numbered]
+    \tableofcontents[hideallsubsections]
+    \end{frame}
+    
+    % =====================================================================
+    \section{Contexto e motivação}
+    % =====================================================================
+    
+    \begin{frame}{Contexto: Anteprojeto de Formatura}
+    \textbf{A-NIDS aplicado à integridade acadêmica em EAD}
+    
+    \vspace{0.4cm}
+    \begin{itemize}
+      \item Sistema de detecção de intrusão baseado em \alert{anomalias}.
+      \item Objetivo: distinguir alunos legítimos de \emph{scripts/bots} em provas online.
+      \item Abordagem: \emph{User and Entity Behavior Analytics} (UEBA).
+      \item Sem biometria, câmeras ou áudio --- apenas \alert{tráfego de rede}.
+      \item Algoritmo central: \textbf{Isolation Forest} sobre features extraídas.
+    \end{itemize}
+    
+    \vspace{0.5cm}
+    \begin{block}{Métrica-chave da análise}
+    \textbf{Inter-Arrival Time (IAT)} das requisições --- o intervalo entre eventos sucessivos.
+    \end{block}
+    \end{frame}
+    
+    \begin{frame}{Por que o IAT é a métrica certa?}
+    \begin{exampleblock}{Hipótese central}
+    Humanos e bots produzem tráfego com \textbf{estruturas temporais radicalmente diferentes}.
+    \end{exampleblock}
+    
+    \vspace{0.3cm}
+    \begin{itemize}
+      \item \textbf{Humano em prova:} rajadas de atividade intercaladas com pausas \\
+            \emph{(leitura, raciocínio, ação)} --- comportamento \alert{bursty}.
+      \item \textbf{Bot rítmico:} intervalos constantes (\texttt{sleep} fixo entre requisições).
+      \item \textbf{Bot Poissoniano:} intervalos aleatórios mas \emph{independentes}.
+    \end{itemize}
+    
+    \vspace{0.4cm}
+    \begin{center}
+    \faQuestion\ Qual \alert{modelo matemático} captura essa estrutura?
+    \end{center}
+    \end{frame}
+    
+    \begin{frame}{Visualizando a diferença entre os três regimes}
+    \begin{center}
+    \begin{tikzpicture}[scale=0.95, transform shape]
+    
+      % --- Linha 1: Humano (bursty) ---
+      \draw[->, thick, corCinza] (0,2) -- (12,2);
+      \node[left=0.1cm, font=\small\bfseries, color=corHumano!70!black] at (0,2) {\faUser\ Humano};
+      \foreach \x in {0.4, 0.6, 0.8, 1.1, 1.4, 1.7, 4.5, 4.8, 5.0, 5.3, 5.6, 8.2, 8.5, 8.8, 9.0, 9.3, 9.5}{
+        \draw[evento, corHumano] (\x,1.85) -- (\x,2.15);
+      }
+      \node[font=\scriptsize, color=corCinza] at (1.0,1.55) {rajada};
+      \node[font=\scriptsize, color=corCinza] at (3.0,1.55) {pausa};
+      \node[font=\scriptsize, color=corCinza] at (5.0,1.55) {rajada};
+      \node[font=\scriptsize, color=corCinza] at (7.0,1.55) {pausa};
+    
+      % --- Linha 2: Bot ritmico ---
+      \draw[->, thick, corCinza] (0,0) -- (12,0);
+      \node[left=0.1cm, font=\small\bfseries, color=corBot] at (0,0) {\faRobot\ Bot rítmico};
+      \foreach \x in {0.6, 1.4, 2.2, 3.0, 3.8, 4.6, 5.4, 6.2, 7.0, 7.8, 8.6, 9.4, 10.2}{
+        \draw[evento, corBot] (\x,-0.15) -- (\x,0.15);
+      }
+    
+      % --- Linha 3: Bot poissoniano ---
+      \draw[->, thick, corCinza] (0,-2) -- (12,-2);
+      \node[left=0.1cm, font=\small\bfseries, color=corDestaque] at (0,-2) {\faRobot\ Bot Poisson};
+      \foreach \x in {0.5, 1.1, 1.4, 2.6, 3.3, 4.1, 4.4, 5.9, 7.2, 7.5, 8.1, 9.4, 10.0}{
+        \draw[evento, corDestaque] (\x,-2.15) -- (\x,-1.85);
+      }
+    
+      % --- Eixo temporal ---
+      \node[font=\small, color=corCinza] at (11,-2.5) {tempo $\to$};
+    
+    \end{tikzpicture}
+    \end{center}
+    
+    \vspace{0.2cm}
+    {\small Cada marca vertical representa uma chegada de pacote/requisição. \\
+            \alert{Humano apresenta clusters}; bots não.}
+    \end{frame}
+    
+    \begin{frame}{O problema: média e desvio não bastam}
+    \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Métricas tradicionais} resumem a distribuição \alert{marginal} dos IATs:
+    \begin{itemize}
+      \item Média
+      \item Variância
+      \item Desvio padrão
+    \end{itemize}
+    
+    \column{0.5\textwidth}
+    \textbf{Mas ignoram a estrutura temporal:}
+    \begin{itemize}
+      \item Persistência de regimes
+      \item Correlação entre eventos sucessivos
+      \item Alternância entre estados comportamentais
+    \end{itemize}
+    \end{columns}
+    
+    \vspace{0.7cm}
+    \begin{alertblock}{Necessidade}
+    Um modelo probabilístico que codifique a \textbf{dinâmica temporal}\\
+    --- não apenas a distribuição agregada.
+    \end{alertblock}
+    \end{frame}
+    
+    % =====================================================================
+    \section{Recapitulação: Processo de Poisson}
+    % =====================================================================
+    
+    \begin{frame}{Por que partir de Poisson --- e por que ele falha}
+    \begin{block}{Poisson como ponto de partida natural}
+    Poisson é o \alert{modelo nulo padrão} para chegadas pontuais: a hipótese mais simples
+    quando não há informação adicional sobre o processo. Toda teoria de processos
+    pontuais começa por ele.
+    \end{block}
+    
+    \vspace{0.3cm}
+    \textbf{Sua assinatura matemática:} IATs Exponencial($\lambda$), $\Rightarrow$ \alert{$CV = \sigma/\mu = 1$ sempre.}
+    
+    \vspace{0.3cm}
+    \textbf{Tráfego real, no entanto, apresenta:}
+    \begin{itemize}
+      \item $CV > 1$ (humano em prova: tipicamente $CV \in [2, 5]$).
+      \item \alert{Autocorrelação positiva} entre IATs sucessivos (rajadas).
+      \item Estrutura de \alert{regimes alternados}.
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    \begin{alertblock}{Conclusão}
+    Poisson puro é \emph{cego} para o que diferencia humano de bot --- precisamos de algo mais.
+    \end{alertblock}
+    \end{frame}
+    
+    % =====================================================================
+    \section{Cadeia de Markov em Tempo Contínuo}
+    % =====================================================================
+    
+    \begin{frame}{CTMC --- elementos relevantes para o MMPP}
+    Processo $\{J(t),\, t \geq 0\}$ com valores em $S = \{1, \ldots, n\}$ e propriedade de Markov:
+    $P(J(t+h) = j \mid J(s),\, s \leq t) = P(J(t+h) = j \mid J(t))$.
+    
+    \vspace{0.3cm}
+    \textbf{Consequência:} tempo de permanência em cada estado $i$ é \alert{Exponencial($\sigma_i$)}, com média $1/\sigma_i$.
+    
+    \vspace{0.4cm}
+    \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Matriz geradora $Q$} (caso 2 estados):
+    \[
+        Q = \begin{pmatrix} -\sigma_1 & \sigma_1 \\ \sigma_2 & -\sigma_2 \end{pmatrix}
+    \]
+    \begin{itemize}
+      \item $\sigma_i$: taxa de saída de $i$.
+      \item Linhas somam zero.
+    \end{itemize}
+    
+    \column{0.5\textwidth}
+    \textbf{Distribuição estacionária:} $\pi Q = 0$
+    \[
+        \pi_1 = \dfrac{\sigma_2}{\sigma_1 + \sigma_2}, \quad
+        \pi_2 = \dfrac{\sigma_1}{\sigma_1 + \sigma_2}
+    \]
+    \alert{Fração de tempo de longo prazo} em cada estado.
+    \end{columns}
+    \end{frame}
+    
+    % =====================================================================
+    \section{Markov-Modulated Poisson Process}
+    % =====================================================================
+    
+    \begin{frame}{Definição do MMPP}
+    \begin{exampleblock}{Ideia central}
+    Um processo de Poisson cuja taxa $\lambda$ \alert{não é fixa} --- ela varia segundo uma cadeia de Markov oculta $J(t)$.
+    \end{exampleblock}
+    
+    \vspace{0.4cm}
+    \textbf{Enquanto} $J(t) = i$, eventos chegam segundo um \textbf{Poisson($\lambda_i$)}.
+    
+    \vspace{0.4cm}
+    \textbf{Parâmetros:} $(Q, \Lambda)$ com $\Lambda = \mathrm{diag}(\lambda_1, \ldots, \lambda_n)$.
+    
+    \vspace{0.3cm}
+    Caso canônico: \alert{MMPP-2} (dois estados) --- quatro parâmetros: $\sigma_1, \sigma_2, \lambda_1, \lambda_2$.
+    
+    \vspace{0.2cm}
+    {\small (O número indica a cardinalidade do espaço de estados ocultos.)}
+    \end{frame}
+    
+    \begin{frame}{Visualização: MMPP-2}
+    \begin{center}
+    \begin{tikzpicture}[node distance=5cm, on grid]
+      \node[estado1] (s1) {$\lambda_1$};
+      \node[estado2, right=of s1] (s2) {$\lambda_2$};
+    
+      \draw[setaTrans] (s1) to[bend left=25] node[above, font=\small] {$\sigma_1$} (s2);
+      \draw[setaTrans] (s2) to[bend left=25] node[below, font=\small] {$\sigma_2$} (s1);
+    \end{tikzpicture}
+    \end{center}
+    
+    \vspace{0.6cm}
+    \begin{columns}[T]
+    \column{0.5\textwidth}
+    \begin{center}
+    \textbf{\color{corEstado1!80!black} Estado 1 --- ``leitura / raciocínio''}\\[0.15cm]
+    {\small $\lambda_1$ baixo: poucas requisições por segundo}
+    \end{center}
+    
+    \column{0.5\textwidth}
+    \begin{center}
+    \textbf{\color{corEstado2!80!black} Estado 2 --- ``ação intensiva''}\\[0.15cm]
+    {\small $\lambda_2$ alto: rajada de eventos}
+    \end{center}
+    \end{columns}
+    
+    \vspace{0.5cm}
+    \begin{itemize}
+      \item Alternância estocástica com tempos médios $1/\sigma_1$ e $1/\sigma_2$.
+      \item Resultado agregado: tráfego \alert{bursty} --- exatamente o comportamento humano real.
+    \end{itemize}
+    \end{frame}
+    
+    \begin{frame}{Taxa efetiva e propriedades fundamentais}
+    \begin{block}{Taxa média de chegada}
+    \[
+        \bar{\lambda} = \pi_1 \lambda_1 + \pi_2 \lambda_2
+    \]
+    Média ponderada pelas frações estacionárias de tempo em cada estado.
+    \end{block}
+    
+    \vspace{0.4cm}
+    \textbf{Propriedades-chave} {\footnotesize (Fischer \& Meier-Hellstern, 1993):}
+    \begin{itemize}
+      \item Coeficiente de variação dos IATs: $CV > 1$ sempre que $\lambda_1 \neq \lambda_2$.
+      \item Autocorrelação dos IATs: \alert{positiva}.
+      \item Reduz a Poisson puro no caso degenerado $\lambda_1 = \lambda_2$.
+    \end{itemize}
+    
+    \vspace{0.3cm}
+    \begin{exampleblock}{Implicação}
+    MMPP captura naturalmente a \emph{burstiness} ausente em Poisson.
+    \end{exampleblock}
+    \end{frame}
+    
+    \begin{frame}{Estimação de parâmetros}
+    Como $J(t)$ é oculto, parâmetros são estimados via \alert{algoritmo Expectation-Maximization (EM)}:
+    
+    \vspace{0.4cm}
+    \begin{itemize}
+      \item \textbf{E-step:} com $(Q, \Lambda)$ atuais, inferir a distribuição posterior dos estados ocultos $J(t)$.
+      \item \textbf{M-step:} atualizar $(Q, \Lambda)$ maximizando a likelihood esperada.
+      \item Iterar até convergência.
+    \end{itemize}
+    
+    \vspace{0.4cm}
+    \begin{block}{Garantia e conexão}
+    Convergência para \alert{máximo local} da likelihood.\\
+    É a generalização para tempo contínuo do algoritmo \emph{Baum-Welch} dos HMMs.
+    \end{block}
+    
+    \vspace{0.2cm}
+    {\small \faCogs\ Implementações prontas disponíveis em R (pacote \texttt{mmpp}) e Python.}
+    \end{frame}
+    
+    % =====================================================================
+    \section{Aplicação ao Anteprojeto}
+    % =====================================================================
+    
+    \begin{frame}{Frente 1: MMPP como modelo gerador do tráfego legítimo}
+    \textbf{Procedimento:}
+    \begin{enumerate}
+      \item Coletar tráfego humano legítimo {\footnotesize (CIC-IDS2017, UNSW-NB15 ou logs FDE)}.
+      \item Ajustar MMPP-2 populacional via EM $\Rightarrow$ obter $\hat{\theta}_{\text{humano}} = (\hat{Q}, \hat{\Lambda})$.
+      \item Para uma sessão suspeita, calcular a \alert{log-likelihood}:
+        \[
+            \ell\!\left(\hat{\theta}_{\text{humano}} \mid \text{IATs observados}\right)
+        \]
+      \item Log-likelihood baixa $\Rightarrow$ sessão improvável sob o modelo $\Rightarrow$ \alert{anomalia}.
+    \end{enumerate}
+    
+    \vspace{0.4cm}
+    \begin{exampleblock}{Em uma frase}
+    O MMPP serve como \textbf{modelo de referência probabilístico} contra o qual sessões individuais são testadas.
+    \end{exampleblock}
+    \end{frame}
+    
+    \begin{frame}{Cartão de identidade: Humano vs Bots}
+    \begin{table}
+    \centering
+    \small
+    \begin{tabular}{lccc}
+        \toprule
+                                      & \textbf{Humano}     & \textbf{Bot rítmico}  & \textbf{Bot Poissoniano} \\
+        \midrule
+        Estrutura dos IATs            & \emph{bursty}       & constantes            & exponenciais iid          \\
+        $CV$                          & $> 1$               & $\approx 0$           & $\approx 1$               \\
+        Autocorrelação lag-1          & $> 0$               & $\approx 0$           & $\approx 0$               \\
+        $\hat{\lambda}_1$ vs $\hat{\lambda}_2$ & bem distintos & cadeia colapsa      & cadeia colapsa            \\
+        Log-likelihood (MMPP humano)  & alta                & baixíssima            & baixa                     \\
+        \bottomrule
+    \end{tabular}
+    \end{table}
+    
+    \vspace{0.5cm}
+    \begin{exampleblock}{Síntese}
+    O MMPP fornece um \alert{quadro unificado} para caracterizar e distinguir as três classes através de assinaturas estatísticas mensuráveis.
+    \end{exampleblock}
+    \end{frame}
+    
+    \begin{frame}{Robustez: detecção independe da implementação do bot}
+    \textbf{Variantes de bots e suas assinaturas estatísticas:}
+    
+    \vspace{0.2cm}
+    \begin{table}
+    \centering
+    \footnotesize
+    \begin{tabular}{lccl}
+    \toprule
+    \textbf{Implementação do \texttt{sleep}} & \textbf{Distribuição IAT} & \textbf{CV típico} & \textbf{Sinal de detecção} \\
+    \midrule
+    \texttt{sleep(constante)}             & Dirac (degenerada) & $\approx 0$   & CV anômalo, sem variabilidade \\
+    \texttt{np.random.exponential}        & Exponencial        & $\approx 1$   & Sem autocorrelação positiva   \\
+    \texttt{np.random.uniform}            & Uniforme           & $< 1$         & Forma da distribuição não-MMPP \\
+    \texttt{np.random.normal}             & Normal             & variável      & Forma errada, valores negativos \\
+    \texttt{np.random.gamma/lognormal}    & Cauda pesada       & $> 1$         & MMPP colapsa: sem regimes alternados \\
+    \bottomrule
+    \end{tabular}
+    \end{table}
+    
+    \vspace{0.4cm}
+    \begin{exampleblock}{Insight central}
+    \textbf{Nenhuma distribuição paramétrica isolada gera regimes ocultos alternados.}\\
+    Essa estrutura é propriedade exclusiva do comportamento humano que o MMPP captura --- e o teste de log-likelihood detecta sua ausência, independentemente da implementação específica do bot.
+    \end{exampleblock}
+    \end{frame}
+    
+    \begin{frame}{Frente 2: Features para o Isolation Forest}
+    Cada sessão é resumida em um vetor de features extraídas via MMPP:
+    
+    \vspace{0.2cm}
+    \begin{table}
+    \centering
+    \small
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Feature} & \textbf{Interpretação} \\
+        \midrule
+        $\hat{\lambda}_1,\ \hat{\lambda}_2$         & Intensidade dos regimes \\
+        $\hat{\sigma}_1,\ \hat{\sigma}_2$           & Persistência em cada regime \\
+        $1/\hat{\sigma}_1,\ 1/\hat{\sigma}_2$       & Duração média de rajadas e pausas \\
+        $CV$ dos IATs                                & \emph{Burstiness} relativa \\
+        Autocorrelação lag-1                         & Estrutura temporal local \\
+        $\hat{\pi}_1,\ \hat{\pi}_2$                 & Distribuição de regimes \\
+        Log-likelihood populacional                  & Conformidade global ao perfil humano \\
+        \bottomrule
+    \end{tabular}
+    \end{table}
+    
+    \vspace{0.2cm}
+    \begin{center}
+    Espaço de features rico $\Rightarrow$ \alert{Isolation Forest com maior poder discriminativo}.
+    \end{center}
+    \end{frame}
+    
+    % =====================================================================
+    \section{Considerações finais}
+    % =====================================================================
+    
+    \begin{frame}{Limitações e próximos passos}
+    \textbf{Limitações reconhecidas:}
+    \begin{itemize}
+      \item Suposição de \emph{holding times} exponenciais \\ {\footnotesize (relaxável via Markov-Modulated Renewal Process).}
+      \item Escolha do número de estados (AIC/BIC).
+      \item Bots adversariais podem, em princípio, \alert{mimetizar} MMPP humano.
+    \end{itemize}
+    
+    \vspace{0.4cm}
+    \textbf{Próximos passos no Anteprojeto:}
+    \begin{itemize}
+      \item Implementação do pipeline de ajuste MMPP-2 sobre os datasets selecionados.
+      \item Integração das features ao Isolation Forest.
+      \item Avaliação comparativa: features clássicas \emph{vs} features MMPP.
+      \item Análise de interpretabilidade via SHAP (SHapley Additive exPlanations).
+    \end{itemize}
+    \end{frame}
+    
+    \begin{frame}{Referências principais}
+    \scriptsize
+    \begin{thebibliography}{9}
+        \bibitem{fischer1993}
+        \textbf{Fischer, W.; Meier-Hellstern, K.}\ (1993).\\
+        \emph{The Markov-modulated Poisson process (MMPP) cookbook.}\\
+        Performance Evaluation, 18(2), 149--171.
+    
+        \bibitem{heffes1986}
+        \textbf{Heffes, H.; Lucantoni, D. M.}\ (1986).\\
+        \emph{A Markov modulated characterization of packetized voice and data traffic.}\\
+        IEEE Journal on Selected Areas in Communications, 4(6), 856--868.
+    
+        \bibitem{sharafaldin2018}
+        \textbf{Sharafaldin, I.; Lashkari, A. H.; Ghorbani, A. A.}\ (2018).\\
+        \emph{Toward generating a new intrusion detection dataset.} ICISSP.
+    
+        \bibitem{chua2024}
+        \textbf{Chua, S. et al.}\ (2024).\\
+        \emph{Web Traffic Anomaly Detection Using Isolation Forest.} MDPI Future Internet, 11(4), 83.
+    
+        \bibitem{hofstede2014}
+        \textbf{Hofstede, R. et al.}\ (2014).\\
+        \emph{Flow Monitoring Explained.} IEEE Communications Surveys \& Tutorials.
+    \end{thebibliography}
+    \end{frame}
+    
+    \begin{frame}[standout]
+    Obrigado!
+    \end{frame}
+    
+    \end{document}

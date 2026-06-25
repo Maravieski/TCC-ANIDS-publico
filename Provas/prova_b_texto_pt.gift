@@ -1,0 +1,94 @@
+// Prova B — Interpretação de Texto (Português)
+// 12 questões — texto completo embutido em cada questão
+
+$CATEGORY: TCC/Prova_B_Texto_PT
+
+// ─── TEXTO 1: O paradoxo do sono ───────────────────────────────────────────
+
+::B-Q01::[html]<blockquote><p><strong>Texto — O paradoxo do sono</strong></p><p>Dormir parece uma atividade passiva — afinal, você fecha os olhos e para de fazer qualquer coisa. Mas o que acontece dentro do seu cérebro durante esse tempo é surpreendentemente dinâmico. Enquanto você dorme, o cérebro percorre ciclos de aproximadamente 90 minutos, alternando entre o sono profundo e o sono REM, sigla em inglês para "movimento rápido dos olhos". É durante o sono REM que acontecem a maioria dos sonhos, e pesquisas indicam que essa fase é crucial para a consolidação da memória: o que você aprendeu durante o dia é "arquivado" de forma mais estável nesse período.</p><p>Privação de sono afeta não apenas a disposição física, mas também a tomada de decisões. Estudos mostram que pessoas com menos de seis horas de sono por noite têm desempenho similar em testes cognitivos ao de pessoas levemente intoxicadas por álcool. Ainda assim, ao contrário da intoxicação, a falta de sono é pouco percebida por quem a sofre — o que a torna especialmente traiçoeira.</p></blockquote><hr><p>O texto afirma que a privação de sono é "especialmente traiçoeira". Com base nas informações apresentadas, qual combinação de fatores justifica esse caráter?</p>{
+=Ela produz queda real de desempenho cognitivo enquanto o próprio afetado tende a não perceber essa queda.
+~A privação de sono afeta tanto o corpo quanto a mente, tornando-a mais abrangente que outras condições.
+~Seus efeitos são reversíveis no curto prazo, mas se acumulam silenciosamente ao longo de anos.
+~O sono fragmentado em múltiplos ciclos é mais prejudicial do que a ausência total de sono.
+}
+
+::B-Q02::[html]<blockquote><p><strong>Texto — O paradoxo do sono</strong></p><p>Dormir parece uma atividade passiva — afinal, você fecha os olhos e para de fazer qualquer coisa. Mas o que acontece dentro do seu cérebro durante esse tempo é surpreendentemente dinâmico. Enquanto você dorme, o cérebro percorre ciclos de aproximadamente 90 minutos, alternando entre o sono profundo e o sono REM, sigla em inglês para "movimento rápido dos olhos". É durante o sono REM que acontecem a maioria dos sonhos, e pesquisas indicam que essa fase é crucial para a consolidação da memória: o que você aprendeu durante o dia é "arquivado" de forma mais estável nesse período.</p><p>Privação de sono afeta não apenas a disposição física, mas também a tomada de decisões. Estudos mostram que pessoas com menos de seis horas de sono por noite têm desempenho similar em testes cognitivos ao de pessoas levemente intoxicadas por álcool. Ainda assim, ao contrário da intoxicação, a falta de sono é pouco percebida por quem a sofre — o que a torna especialmente traiçoeira.</p></blockquote><hr><p>O texto compara privação de sono à intoxicação por álcool. O que torna a privação de sono mais perigosa, segundo o autor?</p>{
+=A pessoa afetada costuma não perceber a queda no desempenho.
+~Seus efeitos são mais severos que os da intoxicação.
+~Ela é mais difícil de tratar medicamente.
+~Ela afeta mais a memória do que o raciocínio.
+}
+
+::B-Q03::[html]<blockquote><p><strong>Texto — O paradoxo do sono</strong></p><p>Dormir parece uma atividade passiva — afinal, você fecha os olhos e para de fazer qualquer coisa. Mas o que acontece dentro do seu cérebro durante esse tempo é surpreendentemente dinâmico. Enquanto você dorme, o cérebro percorre ciclos de aproximadamente 90 minutos, alternando entre o sono profundo e o sono REM, sigla em inglês para "movimento rápido dos olhos". É durante o sono REM que acontecem a maioria dos sonhos, e pesquisas indicam que essa fase é crucial para a consolidação da memória: o que você aprendeu durante o dia é "arquivado" de forma mais estável nesse período.</p><p>Privação de sono afeta não apenas a disposição física, mas também a tomada de decisões. Estudos mostram que pessoas com menos de seis horas de sono por noite têm desempenho similar em testes cognitivos ao de pessoas levemente intoxicadas por álcool. Ainda assim, ao contrário da intoxicação, a falta de sono é pouco percebida por quem a sofre — o que a torna especialmente traiçoeira.</p></blockquote><hr><p>Qual das afirmações abaixo NÃO está de acordo com o texto?</p>{
+=O sono REM é a única fase do ciclo do sono.
+~Durante o sono, o cérebro percorre ciclos com fases distintas.
+~Menos de seis horas de sono prejudica o desempenho cognitivo.
+~A maioria dos sonhos ocorre durante o sono REM.
+}
+
+::B-Q04::[html]<blockquote><p><strong>Texto — O paradoxo do sono</strong></p><p>Dormir parece uma atividade passiva — afinal, você fecha os olhos e para de fazer qualquer coisa. Mas o que acontece dentro do seu cérebro durante esse tempo é surpreendentemente dinâmico. Enquanto você dorme, o cérebro percorre ciclos de aproximadamente 90 minutos, alternando entre o sono profundo e o sono REM, sigla em inglês para "movimento rápido dos olhos". É durante o sono REM que acontecem a maioria dos sonhos, e pesquisas indicam que essa fase é crucial para a consolidação da memória: o que você aprendeu durante o dia é "arquivado" de forma mais estável nesse período.</p><p>Privação de sono afeta não apenas a disposição física, mas também a tomada de decisões. Estudos mostram que pessoas com menos de seis horas de sono por noite têm desempenho similar em testes cognitivos ao de pessoas levemente intoxicadas por álcool. Ainda assim, ao contrário da intoxicação, a falta de sono é pouco percebida por quem a sofre — o que a torna especialmente traiçoeira.</p></blockquote><hr><p>A palavra "traiçoeira" no último parágrafo indica que a privação de sono é:</p>{
+=Perigosa justamente por ser imperceptível a quem a sofre.
+~Difícil de tratar medicamente.
+~Mais comum em pessoas jovens.
+~Causada por hábitos inadequados de rotina.
+}
+
+// ─── TEXTO 2: A linguagem dos animais ─────────────────────────────────────
+
+::B-Q05::[html]<blockquote><p><strong>Texto — A linguagem dos animais</strong></p><p>Durante décadas, acreditou-se que a linguagem era um traço exclusivamente humano. Não que outros animais não se comunicassem — golfinhos emitem cliques e assobios, abelhas dançam para indicar a localização de flores, e corvos aprendem a imitar sons do ambiente. Mas a capacidade de combinar símbolos de forma criativa para expressar pensamentos novos parecia reservada à nossa espécie.</p><p>Nos últimos anos, pesquisas com grandes primatas mudaram parte desse entendimento. Chimpanzés e bonobos ensinados a usar teclados com símbolos foram capazes de criar combinações novas que não haviam sido ensinadas, para comunicar situações inéditas. Um bonobo chamado Kanzi tornou-se famoso por aprender a gramática básica do inglês sem treinamento formal — apenas pela exposição ao ambiente.</p><p>O debate sobre onde traçar a linha entre comunicação animal e linguagem humana ainda está aberto. O que parece claro é que a fronteira é menos nítida do que se pensava.</p></blockquote><hr><p>O texto menciona formas de comunicação animal como emissão de sons, dança e imitação. O que diferencia o que os grandes primatas demonstraram das outras formas citadas, segundo o texto?</p>{
+=Os primatas foram capazes de gerar combinações novas não ensinadas, sugerindo uma capacidade produtiva além da comunicação fixa.
+~Os primatas utilizam sons, enquanto abelhas e corvos dependem de movimentos corporais.
+~A dança das abelhas e os sons dos golfinhos são inatos; os símbolos dos primatas são aprendidos com treinamento intensivo.
+~As outras formas de comunicação ocorrem apenas entre indivíduos da mesma espécie; os primatas comunicam-se exclusivamente com humanos.
+}
+
+::B-Q06::[html]<blockquote><p><strong>Texto — A linguagem dos animais</strong></p><p>Durante décadas, acreditou-se que a linguagem era um traço exclusivamente humano. Não que outros animais não se comunicassem — golfinhos emitem cliques e assobios, abelhas dançam para indicar a localização de flores, e corvos aprendem a imitar sons do ambiente. Mas a capacidade de combinar símbolos de forma criativa para expressar pensamentos novos parecia reservada à nossa espécie.</p><p>Nos últimos anos, pesquisas com grandes primatas mudaram parte desse entendimento. Chimpanzés e bonobos ensinados a usar teclados com símbolos foram capazes de criar combinações novas que não haviam sido ensinadas, para comunicar situações inéditas. Um bonobo chamado Kanzi tornou-se famoso por aprender a gramática básica do inglês sem treinamento formal — apenas pela exposição ao ambiente.</p><p>O debate sobre onde traçar a linha entre comunicação animal e linguagem humana ainda está aberto. O que parece claro é que a fronteira é menos nítida do que se pensava.</p></blockquote><hr><p>O que o caso do bonobo Kanzi demonstra, segundo o texto?</p>{
+=Que a exposição ao ambiente pode ser suficiente para o aprendizado de gramática básica.
+~Que bonobos são mais inteligentes que chimpanzés.
+~Que animais podem desenvolver linguagem com treinamento intensivo.
+~Que bonobos têm capacidade de fala equivalente à humana.
+}
+
+::B-Q07::[html]<blockquote><p><strong>Texto — A linguagem dos animais</strong></p><p>Durante décadas, acreditou-se que a linguagem era um traço exclusivamente humano. Não que outros animais não se comunicassem — golfinhos emitem cliques e assobios, abelhas dançam para indicar a localização de flores, e corvos aprendem a imitar sons do ambiente. Mas a capacidade de combinar símbolos de forma criativa para expressar pensamentos novos parecia reservada à nossa espécie.</p><p>Nos últimos anos, pesquisas com grandes primatas mudaram parte desse entendimento. Chimpanzés e bonobos ensinados a usar teclados com símbolos foram capazes de criar combinações novas que não haviam sido ensinadas, para comunicar situações inéditas. Um bonobo chamado Kanzi tornou-se famoso por aprender a gramática básica do inglês sem treinamento formal — apenas pela exposição ao ambiente.</p><p>O debate sobre onde traçar a linha entre comunicação animal e linguagem humana ainda está aberto. O que parece claro é que a fronteira é menos nítida do que se pensava.</p></blockquote><hr><p>A expressão "a fronteira é menos nítida do que se pensava" refere-se a:</p>{
+=A distinção entre comunicação animal e linguagem humana.
+~A diferença de inteligência entre espécies de primatas.
+~Os limites gerais do conhecimento científico atual.
+~A diferença entre linguagem falada e linguagem de sinais.
+}
+
+::B-Q08::[html]<blockquote><p><strong>Texto — A linguagem dos animais</strong></p><p>Durante décadas, acreditou-se que a linguagem era um traço exclusivamente humano. Não que outros animais não se comunicassem — golfinhos emitem cliques e assobios, abelhas dançam para indicar a localização de flores, e corvos aprendem a imitar sons do ambiente. Mas a capacidade de combinar símbolos de forma criativa para expressar pensamentos novos parecia reservada à nossa espécie.</p><p>Nos últimos anos, pesquisas com grandes primatas mudaram parte desse entendimento. Chimpanzés e bonobos ensinados a usar teclados com símbolos foram capazes de criar combinações novas que não haviam sido ensinadas, para comunicar situações inéditas. Um bonobo chamado Kanzi tornou-se famoso por aprender a gramática básica do inglês sem treinamento formal — apenas pela exposição ao ambiente.</p><p>O debate sobre onde traçar a linha entre comunicação animal e linguagem humana ainda está aberto. O que parece claro é que a fronteira é menos nítida do que se pensava.</p></blockquote><hr><p>Qual é a posição do autor ao final do texto?</p>{
+=A questão sobre os limites da linguagem animal ainda não está resolvida.
+~A linguagem humana é definitivamente única entre todas as espécies.
+~Os animais têm capacidade de linguagem igual à dos humanos.
+~Pesquisas com primatas provam que animais possuem linguagem plena.
+}
+
+// ─── TEXTO 3: Vieses cognitivos no cotidiano ──────────────────────────────
+
+::B-Q09::[html]<blockquote><p><strong>Texto — Vieses cognitivos no cotidiano</strong></p><p>Imagine que você está escolhendo entre dois restaurantes. Um tem fila na porta e o outro está vazio. Qual você escolhe? A maioria das pessoas opta pelo movimentado, interpretando a fila como sinal de qualidade. Esse comportamento é um exemplo de "prova social" — um dos muitos atalhos mentais que o cérebro humano usa para tomar decisões com menos esforço.</p><p>Esses atalhos são chamados de vieses cognitivos. Eles não são falhas — são adaptações. Em um ambiente de escassez de informação e tempo, confiar no comportamento dos outros ou em padrões reconhecidos é frequentemente eficiente. O problema aparece quando esses atalhos são explorados deliberadamente, como na publicidade, ou quando levam a erros sistemáticos em contextos que exigem análise cuidadosa.</p><p>Um viés bem documentado é o da ancoragem: a tendência de dar peso excessivo à primeira informação recebida. Em negociações, por exemplo, quem faz a primeira oferta costuma influenciar desproporcionalmente o resultado final, mesmo que o número inicial seja arbitrário.</p></blockquote><hr><p>Um vendedor anuncia que o preço "original" de um curso é R$ 2.000, mas está com desconto especial por R$ 1.200. Um consumidor que nunca pagaria mais de R$ 800 por esse tipo de curso decide comprar porque "parece barato em relação ao preço original". Com base no texto, qual viés explica esse comportamento?</p>{
+=Ancoragem — o preço de R$ 2.000 funcionou como referência desproporcional para avaliar a oferta.
+~Prova social — ele foi influenciado pela percepção de que muitos outros estão comprando.
+~Disponibilidade — ele tomou a decisão com base na informação mais facilmente acessível no momento.
+~Confirmação — ele buscou apenas as informações que justificavam a compra.
+}
+
+::B-Q10::[html]<blockquote><p><strong>Texto — Vieses cognitivos no cotidiano</strong></p><p>Imagine que você está escolhendo entre dois restaurantes. Um tem fila na porta e o outro está vazio. Qual você escolhe? A maioria das pessoas opta pelo movimentado, interpretando a fila como sinal de qualidade. Esse comportamento é um exemplo de "prova social" — um dos muitos atalhos mentais que o cérebro humano usa para tomar decisões com menos esforço.</p><p>Esses atalhos são chamados de vieses cognitivos. Eles não são falhas — são adaptações. Em um ambiente de escassez de informação e tempo, confiar no comportamento dos outros ou em padrões reconhecidos é frequentemente eficiente. O problema aparece quando esses atalhos são explorados deliberadamente, como na publicidade, ou quando levam a erros sistemáticos em contextos que exigem análise cuidadosa.</p><p>Um viés bem documentado é o da ancoragem: a tendência de dar peso excessivo à primeira informação recebida. Em negociações, por exemplo, quem faz a primeira oferta costuma influenciar desproporcionalmente o resultado final, mesmo que o número inicial seja arbitrário.</p></blockquote><hr><p>O exemplo do restaurante com fila ilustra qual viés cognitivo?</p>{
+=Prova social
+~Ancoragem
+~Efeito halo
+~Confirmação
+}
+
+::B-Q11::[html]<blockquote><p><strong>Texto — Vieses cognitivos no cotidiano</strong></p><p>Imagine que você está escolhendo entre dois restaurantes. Um tem fila na porta e o outro está vazio. Qual você escolhe? A maioria das pessoas opta pelo movimentado, interpretando a fila como sinal de qualidade. Esse comportamento é um exemplo de "prova social" — um dos muitos atalhos mentais que o cérebro humano usa para tomar decisões com menos esforço.</p><p>Esses atalhos são chamados de vieses cognitivos. Eles não são falhas — são adaptações. Em um ambiente de escassez de informação e tempo, confiar no comportamento dos outros ou em padrões reconhecidos é frequentemente eficiente. O problema aparece quando esses atalhos são explorados deliberadamente, como na publicidade, ou quando levam a erros sistemáticos em contextos que exigem análise cuidadosa.</p><p>Um viés bem documentado é o da ancoragem: a tendência de dar peso excessivo à primeira informação recebida. Em negociações, por exemplo, quem faz a primeira oferta costuma influenciar desproporcionalmente o resultado final, mesmo que o número inicial seja arbitrário.</p></blockquote><hr><p>O texto aponta os vieses como problemáticos em quais circunstâncias?</p>{
+=Quando são explorados intencionalmente ou aplicados a situações que exigem análise cuidadosa.
+~Quando são usados em negociações comerciais.
+~Quando a pessoa tem pouco tempo para decidir.
+~Quando envolvem escolhas relacionadas a alimentação.
+}
+
+::B-Q12::[html]<blockquote><p><strong>Texto — Vieses cognitivos no cotidiano</strong></p><p>Imagine que você está escolhendo entre dois restaurantes. Um tem fila na porta e o outro está vazio. Qual você escolhe? A maioria das pessoas opta pelo movimentado, interpretando a fila como sinal de qualidade. Esse comportamento é um exemplo de "prova social" — um dos muitos atalhos mentais que o cérebro humano usa para tomar decisões com menos esforço.</p><p>Esses atalhos são chamados de vieses cognitivos. Eles não são falhas — são adaptações. Em um ambiente de escassez de informação e tempo, confiar no comportamento dos outros ou em padrões reconhecidos é frequentemente eficiente. O problema aparece quando esses atalhos são explorados deliberadamente, como na publicidade, ou quando levam a erros sistemáticos em contextos que exigem análise cuidadosa.</p><p>Um viés bem documentado é o da ancoragem: a tendência de dar peso excessivo à primeira informação recebida. Em negociações, por exemplo, quem faz a primeira oferta costuma influenciar desproporcionalmente o resultado final, mesmo que o número inicial seja arbitrário.</p></blockquote><hr><p>De acordo com o texto, no viés da ancoragem, a primeira informação recebida:</p>{
+=Influencia o resultado de forma desproporcional, mesmo sendo arbitrária.
+~É descartada por negociadores profissionais experientes.
+~É eficaz apenas quando apresentada por especialistas.
+~Funciona como referência objetiva para avaliações posteriores.
+}

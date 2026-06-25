@@ -1,0 +1,189 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[portuguese]{babel}
+
+% ==========================================
+% CONFIGURAÇÃO PARA DIAGRAMAS
+% ==========================================
+
+\usepackage{tikz}
+\usetikzlibrary{shapes.arrows, chains, positioning}
+
+% ==========================================
+% CONFIGURAÇÃO DE TEMA MODERNO E MINIMALISTA
+% ==========================================
+\usetheme{Boadilla}
+\setbeamertemplate{navigation symbols}{}
+
+\definecolor{TechBlue}{RGB}{28, 55, 92}
+\definecolor{AccentColor}{RGB}{52, 152, 219}
+\definecolor{LightGray}{RGB}{245, 245, 245}
+
+\setbeamercolor{palette primary}{bg=TechBlue,fg=white}
+\setbeamercolor{palette secondary}{bg=AccentColor,fg=white}
+\setbeamercolor{palette tertiary}{bg=TechBlue,fg=white}
+\setbeamercolor{palette quaternary}{bg=TechBlue,fg=white}
+\setbeamercolor{structure}{fg=TechBlue}
+\setbeamercolor{item}{fg=AccentColor}
+
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamercolor{block title}{bg=TechBlue, fg=white}
+\setbeamercolor{block body}{bg=LightGray, fg=black}
+
+\makeatletter
+\setbeamertemplate{footline}
+{
+  \leavevmode%
+  \hbox{%
+  \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,center]{author in head/foot}%
+    \usebeamerfont{author in head/foot}\insertshortauthor
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,center]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,right]{date in head/foot}%
+    \usebeamerfont{date in head/foot}\insertshortdate{}\hspace*{2em}
+    \insertframenumber{} / \inserttotalframenumber\hspace*{2ex} 
+  \end{beamercolorbox}}%
+  \vskip0pt%
+}
+\makeatother
+
+% ==========================================
+% DADOS DA APRESENTAÇÃO
+% ==========================================
+\title[A-NIDS em EAD]{Anomaly-Based Network Intrusion Detection System (A-NIDS) Aplicado à Integridade Acadêmica em Ambientes de EAD}
+\author[Eduardo M. Morale]{Eduardo Maravieski Morale}
+\institute[PTC3527]{PTC3527 - Engenharia de Telecomunicações \\ Orientadora: Profa. Dra. Tereza Cristina M. B. Carvalho}
+\date{Maio de 2026}
+
+\begin{document}
+
+% Slide 1: Capa
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% Slide 2: Problemática e Solução
+\begin{frame}{A Problemática e a Solução A-NIDS}
+    \begin{block}{O Problema: Scripts de Automação Autenticados}
+        \begin{itemize}
+            \item O aluno realiza avaliações logado legitimamente, mas utiliza \textbf{scripts locais} para automatizar respostas.
+            \item Trata-se de uma \textbf{Ameaça Interna} (\textit{Insider Threat}) indetectável por assinaturas de segurança tradicionais.
+        \end{itemize}
+    \end{block}
+
+    \begin{block}{A Solução: Monitoramento de Anomalias de Rede (A-NIDS)}
+        \begin{itemize}
+            \item Sistema que utiliza \textbf{métricas de rede} (como \textit{Inter-Arrival Time}) para determinar anomalias e identificar o aluno infrator.
+            \item Estabelece uma linha de base comportamental para detectar desvios entre tráfego humano e padrões mecanizados.
+            \item \textbf{Diferencial:} Protege a integridade acadêmica sem biometria invasiva, câmeras ou instalação de softwares no cliente.
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+% Slide 3: Arquitetura e Dados
+\begin{frame}{Arquitetura e Validação de Dados}
+
+\begin{center}
+\begin{tikzpicture}[
+    node distance=0.45cm,
+    box/.style={rectangle, rounded corners=4pt, draw=TechBlue, fill=LightGray,
+                text width=2.1cm, align=center, minimum height=0.9cm, font=\small},
+    arrow/.style={->, thick, color=AccentColor},
+    label/.style={font=\tiny, color=gray, align=center}
+]
+    \node[box] (cap)  {Captura de\\Tráfego};
+    \node[box, right=of cap] (met)  {Extração de\\Métricas};
+    \node[box, right=of met] (iso)  {Isolation\\Forest};
+    \node[box, right=of iso] (sco)  {Score de\\Risco};
+    \node[box, right=of sco] (ale)  {Alerta /\\Decisão};
+
+    \draw[arrow] (cap) -- (met);
+    \draw[arrow] (met) -- (iso);
+    \draw[arrow] (iso) -- (sco);
+    \draw[arrow] (sco) -- (ale);
+
+    \node[label, below=0.15cm of cap] {Logs de rede\\(FDE / datasets)};
+    \node[label, below=0.15cm of met] {IAT, bytes,\\tamanho de pacote};
+    \node[label, below=0.15cm of iso] {Detecção\\não-supervisionada};
+    \node[label, below=0.15cm of sco] {UEBA\\por sessão};
+    \node[label, below=0.15cm of ale] {Flagging\\do aluno};
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.2cm}
+    \begin{itemize}
+        \item \textbf{Dados:} \textit{Plano A} — Logs reais da FDE $\;\vert\;$ \textit{Plano B} — CIC-IDS2017 e UNSW-NB15
+    \end{itemize}
+\end{frame}
+
+% Slide 4: Cronograma de Execução
+\begin{frame}{Cronograma de Execução}
+    \begin{block}{1º Semestre: Engenharia de Redes e Dados}
+        \begin{itemize}
+            \item \textbf{Maio/Junho:} Definição da infraestrutura e extração de métricas estatísticas (ex: cálculo de intervalos de pacotes).
+            \item \textbf{Julho:} Análise Exploratória (EDA) e validação das métricas.
+        \end{itemize}
+    \end{block}
+    
+    \begin{block}{2º Semestre: Inteligência Artificial}
+        \begin{itemize}
+            \item \textbf{Agosto/Setembro:} Design e treinamento do modelo \textit{Isolation Forest}.
+            \item \textbf{Outubro/Novembro:} Calibração do Score de Risco, validação de métricas e entrega final.
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+% Slide 5: Extensão e Impacto Social (Perguntas Resumidas)
+\begin{frame}{Extensão: Questionário para Servidores da FDE}
+    \textbf{Objetivo: Validar a viabilidade e o impacto da solução na rede pública.}
+    \vspace{0.4cm}
+    \begin{enumerate}
+        \item \textbf{Impacto na Gestão:} \textit{"Como um sistema que detecta scripts de fraude auxiliaria nos problemas reais de gestão escolar hoje?"}
+        
+        \item \textbf{Inclusão Digital:} \textit{"Como você avalia a acessibilidade de uma solução que dispensa o uso de câmeras, microfones ou softwares no aluno?"}
+        
+        \item \textbf{Sustentabilidade (ODS 4 E 10):} \textit{"Uma solução server-side, que dispensa webcam e softwares no aluno, contribui para reduzir desigualdades no EAD da rede pública? Quais trade-offs você enxerga?"}
+        
+        \item \textbf{Ética e Transparência:} \textit{"Quais os principais riscos de falsos positivos em alunos rápidos e como garantir um processo justo?"}
+    \end{enumerate}
+\end{frame}
+% Slide 6: Base Bibliográfica
+\begin{frame}{Base Bibliográfica Principal}
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \textbf{Redes e Telecomunicações}
+            \begin{itemize}
+                \item \textbf{Hofstede (2014):} Abandono de técnicas de inspeção profunda de pacote em favor da captação baseada em fluxos de rede.
+                \item \textbf{Sharafaldin (2018):} Extração de mais de 80 parâmetros de tráfego de rede para criação do dataset CIC-IDS2017.
+                \item \textbf{Anderson \& McGrew (2016):} Base matemática para identificação de tráfego automatizado em túneis criptografados (TLS/HTTPS).
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \textbf{Detecção e IA}
+            \begin{itemize}
+                \item \textbf{Myers (2006):} Base teórica que caracteriza o aluno com scripts em sessão autenticada como \textit{Insider Threat}.
+                \item \textbf{Vacariu (2026):} Conversão de logs brutos do Moodle em sequências temporais para análise de ML.
+                \item \textbf{Chua (2024):} Aplicação do algoritmo \textit{Isolation Forest} em \textit{weblogs}.
+                \item \textbf{Schummer (2024):} ``Esqueleto'' A-NIDS com metodologias de avaliação de acurácia e explicabilidade (SHAP).
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% Slide Final
+\begin{frame}
+    \centering
+    \vspace{1cm}
+    \Huge \textcolor{TechBlue}{\textbf{Obrigado!}} \\
+    \vspace{0.8cm}
+    \Large \textcolor{gray}{Eduardo Maravieski Morale}
+
+    \vspace{0.8cm}
+    
+    \Large \textcolor{gray}{Eduardo.Maravieski@usp.br}
+\end{frame}
+
+\end{document}

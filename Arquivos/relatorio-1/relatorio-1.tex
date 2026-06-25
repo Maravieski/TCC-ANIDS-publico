@@ -1,0 +1,88 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[portuguese]{babel}
+\usepackage{geometry}
+\geometry{a4paper, margin=2.5cm}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\title{\textbf{1º Relatório Parcial - Anteprojeto de Formatura}\\ PTC3527 - Engenharia de Telecomunicações}
+\author{Eduardo Maravieski Morale}
+\date{Maio de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Informações Gerais}
+\textbf{Título do Projeto:} Anomaly-Based Network Intrusion Detection System (A-NIDS) Aplicado à Integridade Acadêmica em Ambientes de Ensino a Distância (EAD).\\
+\textbf{Orientadora:} Profa. Dra. Tereza Cristina Melo de Brito Carvalho.\\
+\textbf{Integrante:} Eduardo Maravieski Morale.
+
+\section{Resumo e Objetivos do Projeto}
+Este projeto propõe o desenvolvimento de um sistema de detecção de intrusão baseado em anomalias (A-NIDS) visando preservar a integridade acadêmica em plataformas EAD. A pesquisa concentra-se na extração de métricas comportamentais de tráfego de rede (como \textit{Inter-Arrival Time} e tamanhos de pacotes) para diferenciar o uso legítimo de automações e scripts autônomos por usuários autenticados.
+
+A proposta trata o aluno que frauda como uma Ameaça Interna (\textit{Insider Threat}), utilizando o conceito de \textit{User and Entity Behavior Analytics} (UEBA) para gerar um Score de Risco sem comprometer a privacidade do usuário (dispensando uso de biometria física, câmeras ou escuta). Para testar o sistema em um cenário real, o projeto busca utilizar logs anonimizados da Fundação para o Desenvolvimento da Educação (FDE). Como plano de contingência para garantir a execução prática, utilizaremos os dataset públicos CIC-IDS2017 e UNSW-NB15.
+
+\section{Atividades Realizadas e Resultados Obtidos}
+Nesta primeira fase de definição do projeto, as seguintes atividades foram concluídas:
+\begin{itemize}
+    \item Revisão e refinamento bibliográfico focados em A-NIDS, \textit{Insider Threats} e Análise Temporal.
+    \item Seleção de datasets públicos (CIC-IDS2017 e UNSW-NB15) como garantia de contingência para os testes da Inteligência Artificial.
+\end{itemize}
+
+\section{Cronograma de Atividades}
+
+\subsection{Previsão para o 1º Semestre (Foco em Redes e Dados)}
+\begin{itemize}
+    \item \textbf{Maio:} Definição da infraestrutura de captação e formalização da base de dados (FDE ou alternativas públicas).
+    \item \textbf{Junho:} Extração de métricas estatísticas a partir do tráfego bruto (como o cálculo matemático do tempo entre chegada de pacotes e a contagem de bytes por conexão HTTP), transformando os logs brutos nas variáveis que alimentarão o modelo preditivo.
+    \item \textbf{Julho:} Análise Exploratória de Dados (EDA) do tráfego mapeado, validação do \textit{baseline} estatístico e entrega do 2º relatório de andamento.
+\end{itemize}
+
+\subsection{Atividades Previstas para o 2º Semestre (Foco em Machine Learning)}
+\begin{itemize}
+    \item \textbf{Agosto:} Configuração e design da arquitetura de IA (\textit{Isolation Forest}).
+    \item \textbf{Setembro:} Treinamento computacional do modelo A-NIDS utilizando a massa de dados processada.
+    \item \textbf{Outubro:} Validação de métricas, calibração do Score de Risco e avaliações de interpretabilidade dos alertas.
+    \item \textbf{Novembro/Dezembro:} Redação da monografia, consolidação dos resultados, entrega do documento final e defesa perante a banca.
+\end{itemize}
+
+\section{Curricularização da Extensão: Questionário}
+Para engajamento com os preceitos de impacto social e curricularização da extensão, formulou-se um questionário que será aplicado a servidores da FDE visando balizar os impactos da solução na rede estadual pública. O formulário aborda as exigências institucionais de forma exploratória:
+
+\begin{itemize}
+    \item \textbf{Benefício Social:} \textit{"Pensando no dia a dia do EAD na rede pública, como você vê o impacto de um sistema que detecta scripts de fraude nas provas? Na prática, de que forma isso ajudaria (ou atrapalharia) a lidar com os problemas reais de gestão escolar que vocês enfrentam hoje?"}
+    \item \textbf{Acessibilidade:} \textit{"Nossa solução roda direto no servidor, ou seja, o aluno não precisa ter webcam, microfone ou instalar programas pesados na máquina dele. Pensando na realidade e na infraestrutura dos alunos, como você avalia esse formato do ponto de vista de inclusão e acessibilidade?"}
+    \item \textbf{Sustentabilidade:} \textit{"Sistemas de monitoramento tradicionais gravam vídeo e áudio do aluno, o que exige banda larga e equipamentos que muitas vezes não existem na realidade da rede pública. Nossa proposta é mais leve: analisa apenas registros de tráfego no próprio servidor. Pensando nos ODS da ONU — em especial o ODS 4 (Educação de Qualidade) e o ODS 10 (Redução das Desigualdades) — como você compara a viabilidade dessas duas abordagens para o setor público?"}
+    \item \textbf{Desdobramentos Éticos:} \textit{"O sistema vai gerar uma "nota de risco" de fraude analisando a velocidade com que o aluno carrega as páginas e envia as respostas no sistema. O perigo é a inteligência artificial acabar suspeitando de um aluno legítimo que apenas tem muita facilidade de leitura e responde rápido. Na sua visão, quais são os maiores riscos éticos disso e o que deveríamos fazer para evitar injustiças?"}
+\end{itemize}
+
+\section{Lista e Resumo das Principais Referências Bibliográficas}
+Abaixo consta a literatura metodológica basilar escolhida para este estágio da pesquisa, acompanhada de seus respectivos resumos de aplicação no escopo do projeto:
+
+\begin{itemize}[leftmargin=*]
+
+    \item HOFSTEDE, R. et al. \textbf{Flow Monitoring Explained: From Packet Capture to Data Analysis With NetFlow and IPFIX}. \textit{IEEE Communications Surveys \& Tutorials}, 2014.\\
+    \textbf{Resumo:} Fundamenta técnica e teoricamente o abandono de técnicas invasivas de inspeção profunda de pacote (DPI) em favor da captação agregada baseada em fluxos de rede, norteando a arquitetura de coleta do projeto.
+
+    \item SHARAFALDIN, I.; LASHKARI, A. H.; GHORBANI, A. A. \textbf{Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization}. \textit{ICISSP}, 2018.\\
+    \textbf{Resumo:} Apresenta a metodologia de extração de mais de 80 parâmetros bidirecionais puramente de tráfego de rede, métricas estas que servirão de insumo base para o treinamento do modelo preditivo deste anteprojeto.
+
+    \item MYERS, J. et al. \textbf{Towards Insider Threat Detection using Web Server Logs}. 2006.\\
+    \textbf{Resumo:} Fornece a base teórica de segurança da informação que caracteriza o aluno legítimo, utilizando automações em sua própria sessão autenticada, como uma Ameaça Interna (\textit{Insider Threat}), definindo o perfil do invasor.
+
+    \item ANDERSON, B.; MCGREW, D. \textbf{Identifying Encrypted Malware Traffic with Contextual Flow Data}. \textit{ACM Workshop on Artificial Intelligence and Security}, 2016.\\
+    \textbf{Resumo:} Estrutura a base matemática necessária para viabilizar a identificação de tráfego automatizado oculto dentro de túneis criptografados (TLS/HTTPS), a partir da análise do ritmo temporal e sequencial de envio dos bytes.
+
+    \item VACARIU, L. et al. \textbf{Proactive Proctoring: A Critical Analysis of Machine Learning Architectures and Custom Temporal Data Sets for Moodle Fraud Detection}. 2026.\\
+    \textbf{Resumo:} Aborda especificamente a formatação e extração metodológica das janelas de tempo advindas de registros do ambiente Moodle, estruturando como os dados brutos alimentarão a camada de IA.
+
+    \item CHUA, S. et al. \textbf{Web Traffic Anomaly Detection Using Isolation Forest}. \textit{MDPI Future Internet}, v. 11, n. 4, p. 83, 2024.\\
+    \textbf{Resumo:} Apresenta a utilização aplicada do algoritmo de floresta de isolamento (\textit{Isolation Forest}) em \textit{weblogs}, desenhando o pipeline lógico de detecção não-supervisionada almejado para a solução de software.
+
+    \item SCHUMMER, T. et al. \textbf{Machine Learning-Based Network Anomaly Detection: Design, Implementation, and Evaluation}. \textit{MDPI AI}, v. 5, p. 143, 2024.\\
+    \textbf{Resumo:} Oferece a planta arquitetônica consolidada para o sistema A-NIDS desenvolvido, incluindo metodologias de avaliação de acurácia de modelos com dados de tráfego e aplicação de explicabilidade técnica (SHAP).
+
+\end{itemize}
+
+\end{document}

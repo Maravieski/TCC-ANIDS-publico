@@ -1,0 +1,88 @@
+// Prova A — Raciocínio Lógico Puro
+// 12 questões, sem cálculo
+
+$CATEGORY: TCC/Prova_A_Logica
+
+::A-Q01::[html]<p>Uma conferência tem 4 apresentações — P, Q, R e S — para distribuir em 4 horários consecutivos (1º ao 4º). As regras são:</p><ul><li>P deve ocorrer antes de Q</li><li>R não pode ser nem o 1º nem o último da sequência</li><li>S deve vir imediatamente após R</li></ul><p>Qual das ordens abaixo respeita todas as restrições?</p>{
+=P, R, S, Q
+~R, S, P, Q
+~Q, R, S, P
+~S, R, P, Q
+}
+
+::A-Q02::[html]<p>Em uma cidade, valem as seguintes regras:</p><ul><li>Se chove, a feira é cancelada</li><li>Se a feira é cancelada, o food truck vai embora</li><li>Se o food truck vai embora, o arraiá não acontece</li></ul><p>Hoje o arraiá aconteceu. Qual conclusão pode ser logicamente deduzida?</p>{
+=Não choveu hoje.
+~Choveu hoje.
+~A feira foi cancelada, mas o food truck não foi embora.
+~O food truck pode ter ficado mesmo com a feira cancelada.
+}
+
+::A-Q03::[html]<p>Três amigos — Ane, Bruno e Clara — fizeram uma afirmação cada. Sabe-se que exatamente um deles está mentindo.</p><ul><li>Ane disse: "Bruno está falando a verdade."</li><li>Bruno disse: "Clara está mentindo."</li><li>Clara disse: "Ane está mentindo."</li></ul><p>Quem está mentindo?</p>{
+=Clara
+~Ane
+~Bruno
+~Mais de uma pessoa está mentindo.
+}
+
+::A-Q04::[html]<p>Sobre um conjunto de formas geométricas, sabe-se que:</p><ul><li>Todo triângulo é verde</li><li>Toda forma verde tem bordas arredondadas</li><li>O quadrado não é verde</li></ul><p>Qual das afirmações abaixo é necessariamente verdadeira?</p>{
+=O triângulo tem bordas arredondadas.
+~Toda forma verde é um triângulo.
+~O quadrado tem bordas arredondadas.
+~Formas que não são verdes são necessariamente quadrados.
+}
+
+::A-Q05::[html]<p>Em uma ilha, todos os habitantes são ou sempre sinceros ou sempre mentirosos. Você encontra três moradores: X, Y e Z.</p><ul><li>X diz: "Exatamente um de nós três é mentiroso."</li><li>Y diz: "Exatamente dois de nós três são mentirosos."</li><li>Z diz: "Todos os três somos mentirosos."</li></ul><p>Quantos mentirosos há entre X, Y e Z?</p>{
+=Dois
+~Zero
+~Um
+~Três
+}
+
+::A-Q06::[html]<p>Em um jogo, para passar de fase é necessário coletar todas as 5 gemas E derrotar o chefe final — as duas condições precisam ser cumpridas simultaneamente. Pedro coletou todas as gemas, mas foi derrotado pelo chefe. Ana não coletou todas as gemas, mas derrotou o chefe.</p><p>Qual afirmação está correta?</p>{
+=Nem Pedro nem Ana passaram de fase.
+~Pedro passou de fase porque cumpriu a condição das gemas.
+~Ana passou de fase porque derrotou o chefe.
+~Ambos passaram, pois cada um cumpriu metade dos requisitos.
+}
+
+::A-Q07::[html]<p>Sabe-se que:</p><ul><li>Todos os detetives da Rua Elm são observadores</li><li>Algumas pessoas observadoras são músicos</li><li>Todos os músicos da Rua Elm tocam violino</li></ul><p>O detetive Carvalho mora na Rua Elm. Qual conclusão pode ser necessariamente deduzida?</p>{
+=Carvalho é observador.
+~Carvalho toca violino.
+~Carvalho é músico.
+~Se Carvalho for músico, ele não toca violino.
+}
+
+::A-Q08::[html]<p>Cinco livros — A, B, C, D e E — estão dispostos numa prateleira nas posições 1 a 5 (da esquerda para a direita). Sabe-se que:</p><ul><li>B está em alguma posição à esquerda de D</li><li>A não está na 1ª posição</li><li>E está na 3ª posição</li><li>C está na 5ª posição</li><li>A não é adjacente a C</li></ul><p>Em qual posição está A?</p>{
+=2ª
+~1ª
+~4ª
+~Não é possível determinar.
+}
+
+::A-Q09::[html]<p>Um semáforo exibe cores em ciclos segundo estas regras:</p><ul><li>Após verde → sempre amarelo</li><li>Após amarelo → vermelho, se a cor de dois passos atrás era verde; caso contrário, verde</li><li>Após vermelho → sempre verde</li></ul><p>O semáforo está atualmente em vermelho. Qual será a cor daqui a três passos?</p>{
+=Vermelho
+~Verde
+~Amarelo
+~Não é possível determinar.
+}
+
+::A-Q10::[html]<p>Cinco estudantes — A, B, C, D e E — praticam esportes diferentes: natação, tênis, ciclismo, corrida e vôlei. Sabe-se que:</p><ul><li>B pratica tênis</li><li>A não pratica natação nem corrida</li><li>D não pratica ciclismo nem vôlei</li><li>E pratica natação</li><li>C não pratica vôlei</li></ul><p>Qual esporte A pratica?</p>{
+=Vôlei
+~Natação
+~Ciclismo
+~Corrida
+}
+
+::A-Q11::[html]<p>Em uma empresa, cada funcionário pertence a exatamente uma equipe (Alpha ou Beta) e trabalha em exatamente um prédio (Norte ou Sul). Sabe-se que:</p><ul><li>Todos os membros da equipe Alpha trabalham no prédio Norte</li><li>Pedro não trabalha no prédio Norte</li><li>Maria é da equipe Alpha</li><li>Lucas não é da equipe Beta</li></ul><p>Qual afirmação é necessariamente verdadeira?</p>{
+=Lucas trabalha no prédio Norte.
+~Pedro é da equipe Alpha.
+~Maria trabalha no prédio Sul.
+~Pedro e Maria trabalham no mesmo prédio.
+}
+
+::A-Q12::[html]<p>Em uma escola, sabe-se que:</p><ul><li>Todo aluno que joga xadrez participa do clube de debates</li><li>Nenhum aluno que joga futebol participa do clube de debates</li><li>Joana joga futebol</li></ul><p>Qual conclusão se segue necessariamente?</p>{
+=Joana não joga xadrez.
+~Joana participa do clube de debates.
+~Alguns jogadores de futebol participam do clube de debates.
+~Joana joga xadrez e futebol ao mesmo tempo.
+}
