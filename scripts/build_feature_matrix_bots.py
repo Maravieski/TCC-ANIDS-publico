@@ -28,16 +28,18 @@ CICF    = ROOT / "cicflow_output"
 OUTDIR  = ROOT / "eda"
 OUT     = OUTDIR / "feature_matrix_bots.csv"
 SERVER  = "10.0.0.59"
+N_PAGES = 12  # todas as provas têm 12 questões/páginas
 
 VARIANTES = ("constante", "poisson", "gamma_lognormal")
 STEM_RE   = re.compile(
     r"^bot_(constante|poisson|gamma_lognormal)_(\d+)_([ABC])$"
 )
 COLS = [
-    "sessao", "label", "participante", "prova", "direcao", "n_pkts_s2c",
+    "sessao", "label", "participante", "prova", "direcao",
+    "n_pkts_s2c", "n_pkts_c2s", "pkts_s2c_per_page",
     "duration_s", "rate_pps", "iat_mean", "iat_std", "iat_cv",
     "max_gap", "frac_gt1s", "frac_gt3s", "frac_gt5s",
-    "burstiness", "hurst_iat", "n_flows", "bytes_s2c",
+    "burstiness", "hurst_iat", "n_flows", "bytes_s2c", "bytes_s2c_per_page",
 ]
 
 
@@ -113,6 +115,7 @@ def feats(stem: str, pcap: Path, label: str, prova: str, cicf_dir: Path) -> dict
         "prova":       prova,
         "direcao":     "BI" if c2s > 0 else "UNI",
         "n_pkts_s2c":  n,
+        "n_pkts_c2s":  c2s,
     }
     if n < 2:
         return row
@@ -131,10 +134,12 @@ def feats(stem: str, pcap: Path, label: str, prova: str, cicf_dir: Path) -> dict
     row["frac_gt3s"]   = round(sum(d > 3 for d in iat) / len(iat), 4)
     row["frac_gt5s"]   = round(sum(d > 5 for d in iat) / len(iat), 4)
     row["burstiness"]  = round((std - mean) / (std + mean), 4) if (std + mean) > 0 else ""
-    row["hurst_iat"]   = hurst_rs(iat)
+    row["hurst_iat"]          = hurst_rs(iat)
+    row["pkts_s2c_per_page"]  = round(n / N_PAGES, 2)
     nf, by = csv_struct(stem, cicf_dir)
-    row["n_flows"]     = nf if nf is not None else ""
-    row["bytes_s2c"]   = by if by is not None else ""
+    row["n_flows"]            = nf if nf is not None else ""
+    row["bytes_s2c"]          = by if by is not None else ""
+    row["bytes_s2c_per_page"] = round(by / N_PAGES, 1) if by is not None else ""
     return row
 
 
