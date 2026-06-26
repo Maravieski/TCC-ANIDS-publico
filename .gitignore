@@ -13,6 +13,17 @@ Compute/
 # PDFs dos papers (copyright; notas em docs/bibliografia.md)
 Bibliografia/*.pdf
 
+# === LaTeX auxiliares (gerados na compilação) ===
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
 # === harness / SO ===
 .claude/
 .DS_Store
