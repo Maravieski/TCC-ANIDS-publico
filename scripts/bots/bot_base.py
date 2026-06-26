@@ -139,6 +139,7 @@ class MoodleBot:
         t_start = datetime.now(timezone.utc)
         self.log.info("Sessão start  cmid=%d  variante=%s  prova=%s", cmid, variante, prova)
 
+        self.login()
         attempt_id, html = self.start_attempt(cmid)
         n_pages = self._count_pages(html)
         self.log.info("Quiz: %d página(s)", n_pages)
