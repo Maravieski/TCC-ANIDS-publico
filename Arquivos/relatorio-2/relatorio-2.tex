@@ -8,6 +8,11 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{float}
+
+% caminho dos gráficos relativo à raiz do projeto (de onde o pdflatex é executado)
+\graphicspath{{eda/plots/}}
 
 \title{\textbf{2º Relatório Parcial -- Anteprojeto de Formatura}\\ PTC3527 -- Engenharia de Telecomunicações}
 \author{Eduardo Maravieski Morale}
@@ -15,6 +20,22 @@
 
 \begin{document}
 \maketitle
+
+% ============================================================
+% AVISO DE DOCUMENTO EM ELABORAÇÃO
+% ============================================================
+\begin{center}
+\fcolorbox{red}{red!8}{%
+\parbox{0.92\textwidth}{%
+\begin{center}
+{\Large\textbf{\textcolor{red}{DOCUMENTO EM ELABORAÇÃO: NÃO É A VERSÃO FINAL}}}
+\end{center}
+\vspace{4pt}
+\small Esta é uma versão de trabalho do 2º Relatório Parcial. As seções já preenchidas refletem resultados consolidados (infraestrutura, coleta, gate de qualidade, pipeline e Análise Exploratória de Dados do baseline humano). As seções marcadas como \textit{[Pendente]} dependem de etapas ainda em curso na data desta versão: (i) a coleta e o processamento do tráfego dos \textit{bots} (comparação humano vs.\ bot e modelagem com Isolation Forest) e (ii) as respostas ao questionário de extensão. Números, figuras e redação estão sujeitos a revisão até a entrega.
+}}
+\end{center}
+
+\vspace{8pt}
 
 % ============================================================
 \section{Informações Gerais}
@@ -28,126 +49,225 @@
 \section{Resumo e Objetivos}
 % ============================================================
 
-% TODO: redigir parágrafo resumindo o projeto e o que este relatório cobre.
-% Pontos obrigatórios: enquadramento UEBA/Insider Threat, algoritmo Isolation Forest,
-% foco em tráfego de rede (não biometria física), e que este relatório entrega
-% a EDA do baseline humano + feature set justificado.
+Este projeto propõe um sistema de detecção de intrusão baseado em anomalias (A-NIDS) para preservar a integridade acadêmica em plataformas EAD. O problema atacado é específico: alunos que usam \textit{scripts} ou \textit{bots} durante provas online possuem credenciais válidas e, portanto, são indistinguíveis de usuários legítimos pelo mecanismo de autenticação. A fraude ocorre \textit{dentro} de uma sessão autenticada. O aluno fraudador é, assim, modelado como uma Ameaça Interna (\textit{Insider Threat}), e a abordagem segue o paradigma de \textit{User and Entity Behavior Analytics} (UEBA): construir um perfil comportamental do uso legítimo e pontuar desvios, sem recorrer a biometria física, câmera ou microfone.
 
-\textit{[A preencher]}
+A hipótese central é que o tráfego de rede HTTP de um humano realizando uma prova exibe \textbf{alta dispersão temporal} (coeficiente de variação do tempo entre pacotes, $\text{CV} > 1$), porque o aluno lê, pensa e responde com pausas irregulares, ao passo que automações tendem a um ritmo regular. O algoritmo-alvo é o \textbf{Isolation Forest}, não supervisionado, treinado apenas em sessões humanas legítimas.
+
+Enquanto o 1º Relatório consolidou a definição do projeto e a infraestrutura, este 2º Relatório entrega o núcleo metodológico planejado para esta fase do cronograma: a \textbf{validação empírica do baseline estatístico humano}. Especificamente, apresenta (i) a coleta de um conjunto real de 60 sessões de prova de 33 participantes distintos, com um \textit{gate} de qualidade documentado; (ii) o \textit{pipeline} de processamento de \textit{pcap} bruto a vetor de \textit{features} por sessão; e (iii) a Análise Exploratória de Dados (EDA) que valida a hipótese $\text{CV} > 1$ no próprio dado e da qual emerge o conjunto final de \textit{features}. A comparação quantitativa com tráfego de \textit{bots} e o treinamento do modelo encontram-se em andamento e estão marcados como pendentes ao longo do texto.
 
 % ============================================================
-\section{Atividades Realizadas e Resultados Obtidos}
+\section{Infraestrutura de Coleta}
 % ============================================================
 
-\subsection{Infraestrutura de Coleta}
+A coleta foi realizada em um ambiente controlado próprio, montado para reproduzir uma plataforma EAD real e capturar o tráfego de rede de forma não invasiva.
 
-% TODO: descrever VPS (Oracle Cloud, IP fixo, Moodle 4.5.11), captura.service,
-% 3 provas (A: lógica, B: texto PT, C: texto EN), 200 contas de participante.
-% Pipeline validado ponta a ponta.
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Servidor:} VPS Oracle Cloud (\textit{Free Tier}, Ubuntu 24.04), com IP público fixo \texttt{198.18.0.2}, executando \textbf{Moodle 4.5.11} sobre MariaDB. Toda a infraestrutura opera em \textbf{UTC} (servidor e banco), o que é essencial para o recorte temporal das sessões.
+    \item \textbf{Instrumento de captura:} serviço \texttt{captura.service} (\textit{systemd}) executando \texttt{tcpdump} de forma contínua (24/7) sobre a interface de rede, com rotação diária dos arquivos \texttt{.pcap}. O filtro BPF restringe a captura ao tráfego HTTP em que a VPS atua como servidor, nos dois sentidos, excluindo tráfego administrativo (\textit{metadata service}, \texttt{apt} etc.).
+    \item \textbf{Instrumento de avaliação:} três provas distintas no Moodle, desenhadas para induzir diferentes perfis cognitivos de leitura: \textbf{Prova A} (Raciocínio Lógico, $\approx$761 palavras), \textbf{Prova B} (interpretação de Texto em Português, $\approx$1.166 palavras) e \textbf{Prova C} (interpretação de Texto em Inglês, $\approx$1.226 palavras). A contagem de palavras (deduplicada por texto-base) fundamenta o critério de duração mínima do \textit{gate} de qualidade (Seção~\ref{sec:gate}).
+    \item \textbf{Participantes:} 200 contas provisionadas (\texttt{participante001} reservada para teste; \texttt{participante002}--\texttt{200} para voluntários).
+    \item \textbf{Validação do \textit{pipeline}:} todo o fluxo de processamento (captura $\rightarrow$ recorte $\rightarrow$ extração de \textit{features}) foi validado ponta a ponta com a conta de teste antes do início da coleta com voluntários.
+\end{itemize}
 
-\textit{[A preencher]}
+\paragraph{Limitação de captura (declarada).} Entre 10 e 12 de junho de 2026, um erro de precedência de operadores no filtro BPF (ausência de parênteses) fez com que a captura registrasse \textbf{apenas o sentido servidor$\rightarrow$cliente} (unidirecional). Em \textit{pcap-filter}, \texttt{and}/\texttt{or} têm precedência igual e associam à esquerda, de modo que a expressão sem parênteses capturava somente as respostas do servidor. O defeito foi corrigido em 12/jun (validado bidirecional), mas as sessões coletadas na janela permanecem unidirecionais. Como discutido na Seção~\ref{sec:limitacoes}, o sinal temporal de interesse \textbf{sobrevive} nesse subconjunto, pois cada resposta do servidor é disparada por uma requisição do cliente; por isso o conjunto de \textit{features} foi padronizado no sentido servidor$\rightarrow$cliente para todo o dataset.
 
-\subsection{Coleta e Gate de Qualidade das Sessões}
+% ============================================================
+\section{Coleta e \textit{Gate} de Qualidade das Sessões}
+\label{sec:gate}
+% ============================================================
 
-% TODO: descrever o processo de coleta (voluntários, período, bug BPF e fix),
-% o gate de qualidade (4 critérios: conteúdo mínimo, piso de leitura, colisão
-% de IP, multi-IP), resultado final: 60 sessões válidas / 33 participantes.
-% Mencionar direcionalidade: 48 uni / 12 bi (80% unidirecional).
-% Inserir tabela go/no-go resumida se couber.
+Nem toda tentativa de prova registrada constitui uma amostra válida de comportamento humano. Seguindo o princípio de Sharafaldin et al.\ (2018) de que apenas sessões completas e bem-formadas devem compor um dataset rotulado, definiu-se um \textbf{\textit{gate} de qualidade por sessão}, aplicado \textit{antes} do recorte, composto por quatro critérios:
 
-\textit{[A preencher]}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Conteúdo mínimo:} aceita-se a tentativa com estado \texttt{finished} (ou \texttt{inprogress} com todas as questões respondidas). Partiu-se de 65 tentativas \texttt{finished} (todas 12/12 questões), de 33 participantes.
+    \item \textbf{Duração / plausibilidade:} corta-se a tentativa cuja duração é menor que o piso físico de leitura da respectiva prova, definido como $\text{palavras} \div 300$~wpm (leitor rápido, segundo a meta-análise de Brysbaert, 2019). O piso é \textit{por prova}, pois o volume de leitura difere radicalmente entre elas. Casos de borda são resolvidos por consistência intra-participante e por \textit{ground truth} (relato do voluntário). Este critério cortou três tentativas (101-B, 101-C e 116-B).
+    \item \textbf{Colisão IP\,+\,tempo (CGNAT):} descartam-se sessões com sobreposição temporal real no mesmo IP público, pois o recorte por IP não conseguiria separá-las. Não houve nenhuma sobreposição real no lote; um caso de sessões sequenciais no mesmo IP (separadas por 27\,s) foi tratado por recorte no \textit{gap} real, sem descarte.
+    \item \textbf{Multi-IP intra-sessão:} sessões em que o IP do cliente mudou no meio da prova (4G/CGNAT) são mantidas com filtro \texttt{host IP1 or IP2} e marcadas com a \textit{tag} \texttt{multi\_ip\_handover}, para que a EDA decida sobre o \textit{gap} de reconexão. Quatro casos foram mantidos dessa forma.
+\end{enumerate}
 
-\subsection{Pipeline de Processamento}
+\begin{table}[H]
+\centering
+\small
+\caption{Resultado consolidado do \textit{gate} de qualidade.}
+\begin{tabular}{p{4.2cm} p{6.5cm} p{2.6cm}}
+\toprule
+\textbf{Item} & \textbf{Critério} & \textbf{Efeito no lote} \\
+\midrule
+1 -- Conteúdo mínimo & \texttt{finished} ou \texttt{inprogress} 12/12 & 65 tentativas entram \\
+2 -- Duração & piso de leitura por prova + consistência + \textit{ground truth} & corta 3 ($\rightarrow$ 62) \\
+3 -- Colisão IP+tempo & descartar sobreposição real no mesmo IP & 0 descartes \\
+4 -- Multi-IP intra-sessão & manter com \texttt{host IP1 or IP2} + \textit{tag} & 0 descartes \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-% TODO: descrever recorte (recorte.py, editcap, tratamentos: split 011-A,
-% gap-cut 008, host A or B para multi-IP), CICFlowMeter (60 CSVs, 82 features,
-% 2278 flows), build_feature_matrix.py (matriz 60x18).
+O \textit{gate} produziu \textbf{62 tentativas válidas}. Após o recorte e uma etapa de \textbf{controle de qualidade} (QA) que detectou e corrigiu uma sessão contaminada por tráfego de sessões vizinhas no mesmo IP, o dataset final consolidou-se em \textbf{60 sessões válidas de 33 participantes distintos}, acima da meta mínima de 30. A direcionalidade confirmada no dado real é de \textbf{48 sessões unidirecionais e 12 bidirecionais} ($\approx$80\% unidirecional), coerente com a janela do \textit{bug} de captura.
 
-\textit{[A preencher]}
+% ============================================================
+\section{\textit{Pipeline} de Processamento}
+% ============================================================
 
-\subsection{Fundamentação Estatística da Hipótese}
+A transformação do tráfego bruto em vetores de \textit{features} segue um \textit{pipeline} automatizado e reprodutível:
 
-% TODO: apresentar o pilar teórico que sustenta CV>1 em tráfego humano.
-% Estrutura sugerida:
-%   - Leland et al. (1994): auto-similaridade no tráfego agregado, base do hurst_iat.
-%   - Crovella & Bestavros (1997): auto-similaridade web vem do "think time" do usuario.
-%   - Paxson & Floyd (1995): tráfego nao e Poisson (CV~1); dispersao real e maior.
-%   - Barabasi (2005): cauda pesada no nivel do individuo (fila de prioridade),
-%     fecha a brecha agregado vs. sessao unica.
-%   - Scott & Smyth (2003): MMPP aplicado a cliques web -- justificativa generativa
-%     (features sao funcionais dos momentos da distribuicao, nao parametros estimados).
-%   - Goh & Barabasi (2008): parametro B (burstiness) e M (memory).
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Recorte (\texttt{recorte.py}).} A partir do \textit{log} do Moodle (\texttt{mdl\_logstore\_standard\_log}), determina-se a janela temporal e o IP de cada sessão. O \texttt{editcap} recorta a janela (em UTC, na VPS) e o \texttt{tcpdump} filtra por IP, gerando um \texttt{.pcap} por sessão. Os tratamentos especiais do \textit{gate} (divisão da sessão de dois dias do participante 011-A; corte no \textit{gap} real do 008; filtro \texttt{host IP1 or IP2} para os casos multi-IP) são aplicados de forma idempotente.
+    \item \textbf{Extração de \textit{features} (CICFlowMeter).} Cada \texttt{.pcap} de sessão é processado pelo CICFlowMeter, gerando \textbf{60 CSVs de 82 \textit{features} de fluxo} (totalizando 2.278 fluxos). Nas sessões unidirecionais, confirma-se \texttt{tot\_bwd\_pkts}~=~0 em todos os fluxos, como esperado.
+    \item \textbf{Matriz por sessão (\texttt{build\_feature\_matrix.py}).} Como o sinal temporal de interesse vive no \textit{nível da sessão} (e não nas colunas \texttt{*\_iat} por fluxo, que o dado unidirecional distorce), computa-se diretamente da série de \textit{timestamps} servidor$\rightarrow$cliente um painel de métricas por sessão, consolidado em \texttt{feature\_matrix\_sessao.csv} (matriz $60 \times 18$).
+\end{enumerate}
 
-\textit{[A preencher]}
+% ============================================================
+\section{Fundamentação Estatística da Hipótese}
+% ============================================================
 
-\subsection{Análise Exploratória de Dados (EDA) do Baseline Humano}
+A afirmação de que o tráfego humano é disperso ($\text{CV}>1$), auto-similar e de cauda pesada (ao passo que o de automações de \textit{timing} regular não) tem lastro consolidado na literatura, organizado aqui do tráfego agregado ao comportamento individual:
 
-% TODO: esta e a secao central do R2.
-% Estrutura sugerida:
-%   1. Descricao do painel candidato de features (~18 metricas calculadas).
-%   2. Resultado principal: CV>1 em 60/60 sessoes (mediana 5,37).
-%      Incluir histograma / boxplot do iat_cv.
-%   3. Burstiness > 0 em 60/60; H > 0,5 em 56/60.
-%   4. Analise de correlacao: por que burstiness foi removida (rho=1,000 com iat_cv),
-%      por que frac_gt1s e frac_gt5s foram removidas (rho > 0,97 com frac_gt3s).
-%   5. Estabilidade entre provas A/B/C: prova A (logica) tem CV maior que B/C (texto)
-%      -- diferenca intra-humana, nao altera fronteira humano/bot.
-%   6. Sensibilidade de max_gap a duracao (r=0,74) -- nota de limitacao.
-%   7. Feature set final: iat_cv, hurst_iat, frac_gt3s, max_gap.
-%      Justificativa: emergiu da EDA, nao foi pre-definido.
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Leland et al.\ (1994)} demonstram que o tráfego de rede é estatisticamente \textbf{auto-similar} (há rajadas em toda escala de tempo), base teórica da \textit{feature} de Hurst.
+    \item \textbf{Crovella \& Bestavros (1997)} mostram que a auto-similaridade do tráfego \textbf{web} decorre da cauda pesada dos documentos e, crucialmente, do \textbf{\textit{think time}} do usuário (pausas de leitura e decisão), respaldo direto da hipótese.
+    \item \textbf{Paxson \& Floyd (1995)} estabelecem empiricamente que as chegadas \textbf{não são Poisson} (o que daria $\text{CV} \approx 1$); a dispersão real é maior. Isso fundamenta tanto o $\text{CV}>1$ humano quanto a detectabilidade esperada de um \textit{bot} ``Poisson''.
+    \item \textbf{Barabási (2005)} leva a cauda pesada ao \textbf{nível do indivíduo}: a sequência de ações de uma única pessoa segue uma distribuição de cauda pesada de tempos entre eventos, gerada por um modelo de fila por prioridade, rejeitando explicitamente o Poisson. Fecha a lacuna entre os resultados agregados acima e a afirmação deste trabalho, que é sobre uma \textit{única sessão de um único humano}.
+    \item \textbf{Scott \& Smyth (2003)} aplicam o \textbf{Markov Modulated Poisson Process (MMPP)} à taxa de cliques de um usuário navegando na web. Isso sustenta a justificativa generativa adotada: as \textit{features} deste trabalho são funcionais dos momentos de uma distribuição do tipo MMPP (e não parâmetros estimados), e qualquer MMPP com taxas distintas prediz matematicamente $\text{CV}>1$.
+\end{itemize}
 
-\textit{[A preencher]}
+% ============================================================
+\section{Análise Exploratória de Dados (EDA) do Baseline Humano}
+\label{sec:eda}
+% ============================================================
 
-\subsection{Comparação Preliminar: Humano vs.\ Bot}
+Esta é a contribuição central do presente relatório. A EDA foi conduzida sobre as 60 sessões reais com dois objetivos: (i) verificar a hipótese $\text{CV}>1$ no próprio dado e (ii) deixar o conjunto final de \textit{features} \textbf{emergir} da análise, em vez de decretá-lo a priori.
 
-% *** DEPENDE DOS DADOS DE BOT ***
-% TODO (apos recorte VPS dos pcaps de bot + CICFlowMeter):
-%   - Descrever as 3 variantes: bot constante (CV~0), bot Poisson (CV~1),
-%     bot gamma-lognormal (CV>1, caso dificil).
-%   - Mostrar distribuicoes das 4 features para cada grupo.
-%   - Resultado esperado: separacao clara para constante e Poisson;
-%     gamma-lognormal testa o limite do metodo.
-%   - Breve scoring com Isolation Forest treinado no baseline humano.
+\subsection{Confirmação da tese central}
 
-\textit{[Pendente -- aguarda coleta e processamento dos bots]}
+A Figura~\ref{fig:thesis} resume o resultado principal. Calculando o coeficiente de variação do tempo entre pacotes (\texttt{iat\_cv}) por sessão, obtém-se:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{$\text{CV} > 1$ em 60 de 60 sessões} (mediana 5,37; mínimo 2,67; máximo 25,71). \textbf{Nenhuma} sessão humana sequer se aproximou do regime Poisson ($\text{CV}\approx1$), e muito menos do regime determinístico ($\text{CV}\approx0$) esperado de um \textit{script} de \textit{sleep} fixo.
+    \item \textbf{Burstiness $B>0$ em 60 de 60 sessões} (mediana 0,686), onde $B=(\sigma-\mu)/(\sigma+\mu)$ na série de tempos entre pacotes (Goh \& Barabási, 2008). Todas as sessões são, portanto, positivamente ``rajadas''.
+    \item \textbf{Expoente de Hurst $H>0{,}5$ em 56 de 60 sessões} (mediana 0,625), indicando dependência de longo alcance (auto-similaridade) na maioria das sessões.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{00_thesis_confirmation.png}
+\caption{Confirmação da tese: distribuição de \texttt{iat\_cv}, \textit{burstiness} e Hurst sobre as 60 sessões humanas. A linha de referência $\text{CV}=1$ (regime Poisson) fica muito abaixo de toda a distribuição observada.}
+\label{fig:thesis}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{01_distributions.png}
+\caption{Distribuições marginais das \textit{features} candidatas no baseline humano.}
+\label{fig:dist}
+\end{figure}
+
+\subsection{Redundância e seleção de \textit{features}}
+
+Um painel inicial de métricas candidatas foi avaliado quanto à redundância via correlação de Spearman (Figura~\ref{fig:corr}), pois \textit{features} colineares diluem a eficácia do Isolation Forest. Os achados decisivos:
+
+\begin{itemize}[leftmargin=*]
+    \item \texttt{burstiness} é \textbf{matematicamente equivalente} a \texttt{iat\_cv} no dado ($\rho = 1{,}000$); mantém-se apenas \texttt{iat\_cv}.
+    \item \texttt{frac\_gt1s} e \texttt{frac\_gt5s} (frações de \textit{gaps} acima de 1\,s e 5\,s) são quase colineares com \texttt{frac\_gt3s} ($\rho > 0{,}97$); mantém-se apenas \texttt{frac\_gt3s} como representante.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{04_correlation.png}
+\caption{Matriz de correlação de Spearman entre as \textit{features} candidatas. Os blocos de alta correlação motivam a poda das \textit{features} redundantes.}
+\label{fig:corr}
+\end{figure}
+
+O conjunto final, que emerge da EDA, é:
+
+\begin{table}[H]
+\centering
+\small
+\caption{Conjunto final de \textit{features} por sessão (todas no sentido servidor$\rightarrow$cliente).}
+\begin{tabular}{l l l}
+\toprule
+\textbf{Feature} & \textbf{Descrição} & \textbf{Mediana (humano)} \\
+\midrule
+\texttt{iat\_cv}    & Coef.\ de variação do tempo entre pacotes (\textit{headline}) & 5,37 \\
+\texttt{hurst\_iat} & Expoente de Hurst (auto-similaridade) & 0,62 \\
+\texttt{frac\_gt3s} & Fração de \textit{gaps} entre pacotes acima de 3\,s & 0,08 \\
+\texttt{max\_gap}   & Maior \textit{gap} entre pacotes na sessão (s) & 92,9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Estabilidade entre provas e sensibilidade à duração}
+
+A \texttt{iat\_cv} difere de forma estatisticamente significativa entre as provas (Kruskal--Wallis, $p = 0{,}0022$): a \textbf{Prova A} (Raciocínio Lógico, mediana 6,36) apresenta CV maior que as provas de texto (\textbf{B}: 4,02; \textbf{C}: 4,15), conforme a Figura~\ref{fig:stab}. Trata-se de uma variação \textit{intra-humana} esperada (raciocínio lógico alterna leitura e deliberação de forma mais irregular que leitura corrida), que \textbf{não} desloca a fronteira humano vs.\ \textit{bot}: mesmo a prova de menor CV mediano permanece muito acima de $\text{CV}=1$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{02_stability_prova.png}
+\caption{Estabilidade das \textit{features} entre as três provas. Apesar da diferença significativa de \texttt{iat\_cv}, todas as provas mantêm $\text{CV} \gg 1$.}
+\label{fig:stab}
+\end{figure}
+
+A análise de sensibilidade (Figura~\ref{fig:dur}) mostra que \texttt{max\_gap} é fortemente correlacionada com a duração da sessão ($r = 0{,}74$) e \texttt{iat\_cv} moderadamente ($r = 0{,}50$). Por isso, \texttt{max\_gap} deve ser usada com a ressalva de que carrega informação de duração, ponto registrado como limitação e candidato a normalização na fase de modelagem.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{03_duration_sensitivity.png}
+\caption{Sensibilidade das \textit{features} à duração da sessão.}
+\label{fig:dur}
+\end{figure}
+
+\subsection{Unidirecional vs.\ bidirecional}
+
+Por fim, comparam-se as medianas das \textit{features} entre as 48 sessões unidirecionais e as 12 bidirecionais (Figura~\ref{fig:unibi}). Os valores são da mesma ordem de grandeza (por exemplo, \texttt{iat\_cv} mediano 5,18 vs.\ 7,01; Hurst 0,62 vs.\ 0,63), o que dá suporte empírico à decisão de padronizar o conjunto de \textit{features} no sentido servidor$\rightarrow$cliente e tratar os dois subconjuntos sob um único modelo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{05_uni_vs_bi.png}
+\caption{Comparação das \textit{features} entre sessões unidirecionais e bidirecionais.}
+\label{fig:unibi}
+\end{figure}
+
+% ============================================================
+\section{Comparação Preliminar: Humano vs.\ \textit{Bot}}
+% ============================================================
+
+\textit{[Pendente: aguarda coleta e processamento do tráfego dos \textit{bots}.]}
+
+Para validar o poder discriminativo das \textit{features}, foram implementados três geradores de \textit{bot} que respondem às provas no Moodle, diferenciados pela distribuição do tempo de espera entre páginas, calibrado para ter ordem de grandeza compatível com a mediana humana:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Constante} (\textit{sleep} fixo): $\text{CV} \approx 0$, caso trivial.
+    \item \textbf{Poisson} (\textit{sleep} exponencial): $\text{CV} \approx 1$, \textit{bot} aleatório simples; é exatamente o regime que Paxson \& Floyd (1995) mostram ser insuficiente para tráfego humano.
+    \item \textbf{Gamma-lognormal} ($\text{CV} > 1$): caso difícil, \textit{bot} sofisticado que tenta imitar a dispersão humana.
+\end{itemize}
+
+Nesta versão, a coleta encontra-se em fase de \textit{teste}. As subseções a seguir (distribuições das quatro \textit{features} por grupo; \textit{scoring} com Isolation Forest treinado apenas no baseline humano; e análise de ablação separando \textit{features} de \textit{timing} de \textit{features} de volume) serão preenchidas após o processamento dos dados de \textit{bot} pela mesma \textit{pipeline} das sessões humanas.
 
 % ============================================================
 \section{Limitações}
+\label{sec:limitacoes}
 % ============================================================
 
-% TODO: declarar honestamente:
-%   1. ~80% das sessoes unidirecionais (bug BPF janela 10-12/jun): sinal de timing
-%      preservado na direcao servidor->cliente; feature set padronizado nessa direcao.
-%   2. N pequeno (60 sessoes, 33 participantes): baseline preliminar, nao modelo final.
-%      Coleta bidirecional continua de forma assincrona.
-%   3. Bots: coleta completa prevista para ago-set; este relatorio traz comparacao
-%      preliminar com poucas sessoes de teste.
-%   4. max_gap sensivel a duracao da sessao (r=0,74): usar com cautela ou normalizar.
+Em linha com a honestidade metodológica exigida, registram-se as seguintes limitações desta fase:
 
-\textit{[A preencher]}
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Direcionalidade.} Cerca de 80\% das sessões são unidirecionais (servidor$\rightarrow$cliente), consequência do \textit{bug} de captura já descrito. O sinal de \textit{timing} preserva-se nesse sentido (toda resposta é disparada por uma requisição), e o conjunto de \textit{features} foi padronizado nessa direção; a comparação uni vs.\ bi (Seção~\ref{sec:eda}) mostra valores da mesma ordem. Ainda assim, a direção da requisição não está disponível para a maioria das sessões.
+    \item \textbf{Tamanho da amostra.} Com 60 sessões de 33 participantes, trata-se de um baseline \textbf{preliminar}, não de um modelo final. A coleta bidirecional prossegue de forma assíncrona rumo à meta ideal.
+    \item \textbf{\textit{Bots} ainda não incorporados.} A comparação humano vs.\ \textit{bot} desta versão é preliminar; a coleta completa de \textit{bots} está prevista para o segundo semestre.
+    \item \textbf{\texttt{max\_gap} e duração.} Esta \textit{feature} correlaciona-se fortemente com a duração da sessão ($r = 0{,}74$) e deve ser usada com cautela ou normalizada na modelagem.
+\end{enumerate}
 
 % ============================================================
 \section{Próximos Passos}
 % ============================================================
 
-% TODO: ago-set:
-%   - Coleta completa de bots (10-20 sessoes por variante: constante, Poisson, GL).
-%   - Treino do Isolation Forest nas 4 features de timing.
-%   - Ablacao: testar IF com features de volume (n_pkts_c2s, pkts_s2c_per_page,
-%     bytes_s2c_per_page) -- validar que IF de timing detecta sem depender de atalho.
-%   - Calibracao do score de risco e analise de falsos positivos.
-%   - Redacao da monografia.
+Para o segundo semestre (foco em \textit{Machine Learning}), seguindo o cronograma do projeto:
 
-\textit{[A preencher]}
-
-% ============================================================
-\section{Cronograma}
-% ============================================================
-
-% TODO: tabela com atividades realizadas (jan-jul) e previstas (ago-dez).
-% Basear no cronograma do R1 e atualizar com o que foi feito.
-
-\textit{[A preencher]}
+\begin{itemize}[leftmargin=*]
+    \item Concluir a coleta de \textit{bots} (10--20 sessões por variante) e processá-las pela mesma \textit{pipeline}.
+    \item Treinar o Isolation Forest sobre as quatro \textit{features} de \textit{timing} do baseline humano.
+    \item Conduzir a análise de \textbf{ablação}: testar o modelo com \textit{features} de volume (pacotes e \textit{bytes} por página) para confirmar que a detecção se apoia no padrão temporal real, e não em um atalho de volume frágil a evasão.
+    \item Calibrar o Score de Confiança por sessão e analisar a taxa de falsos positivos.
+    \item Consolidar os resultados na redação da monografia.
+\end{itemize}
 
 % ============================================================
 \section{Curricularização da Extensão}
@@ -155,7 +275,7 @@
 
 \subsection{Questionário Aplicado}
 
-O questionário aborda quatro aspectos do impacto social da proposta: benefício social, acessibilidade, sustentabilidade e desdobramentos éticos. Foi aplicado a profissional da área de EAD.
+Como parte das atividades de curricularização da extensão, formulou-se um questionário dirigido a profissionais da área de EAD (público-alvo do projeto), abordando os quatro aspectos exigidos. Em relação à versão do 1º Relatório, a pergunta de \textbf{acessibilidade} foi reformulada segundo o \textit{feedback} da banca, passando a propor uma comparação direta de desempenho entre a ferramenta proposta e ferramentas mais intrusivas, em vez de uma afirmação de evidência.
 
 \begin{enumerate}
 
@@ -165,63 +285,63 @@ O questionário aborda quatro aspectos do impacto social da proposta: benefício
 
     \item \textbf{Sustentabilidade:} \textit{``Sistemas de monitoramento tradicionais gravam vídeo e áudio do aluno, o que exige banda larga e equipamentos que muitas vezes não existem na realidade da rede pública. Nossa proposta é mais leve: analisa apenas registros de tráfego no próprio servidor. Pensando nos ODS da ONU, em especial o ODS 4 (Educação de Qualidade) e o ODS 10 (Redução das Desigualdades), como você compara a viabilidade dessas duas abordagens para o setor público?''}
 
-    \item \textbf{Desdobramentos Éticos:} \textit{``O sistema vai gerar uma ``nota de risco'' de fraude analisando a velocidade com que o aluno carrega as páginas e envia as respostas no sistema. O perigo é a inteligência artificial acabar suspeitando de um aluno legítimo que apenas tem muita facilidade de leitura e responde rápido. Na sua visão, quais são os maiores riscos éticos disso e o que deveríamos fazer para evitar injustiças?''}
+    \item \textbf{Desdobramentos Éticos:} \textit{``O sistema vai gerar uma `nota de risco' de fraude analisando a velocidade com que o aluno carrega as páginas e envia as respostas no sistema. O perigo é a inteligência artificial acabar suspeitando de um aluno legítimo que apenas tem muita facilidade de leitura e responde rápido. Na sua visão, quais são os maiores riscos éticos disso e o que deveríamos fazer para evitar injustiças?''}
 
 \end{enumerate}
 
 \subsection{Respostas Obtidas}
 
-% TODO: inserir respostas do(s) respondente(s) quando recebidas.
-% Formato sugerido: perfil resumido do respondente (cargo/contexto, sem identificar)
-% seguido das respostas por pergunta.
-
-\textit{[Pendente -- aguarda respostas do formulário]}
+\textit{[Pendente: aguarda as respostas do formulário.]}
 
 \subsection{Reflexões e Ajustes ao Projeto}
 
-% TODO: para cada um dos 4 aspectos, redigir:
-%   (a) como o projeto se enquadra no aspecto,
-%   (b) o que as respostas revelaram,
-%   (c) se as respostas sugerem algum ajuste de escopo ou implementacao.
-%
-% Sugestao de conteudo (preencher apos receber respostas):
-%   - Beneficio social: deteccao de fraude melhora equidade; risco de falso positivo
-%     prejudica alunos legitimos -- mitigado pelo score continuo (nao binario).
-%   - Acessibilidade: proposta elimina barreira de hardware; limitacao e a cobertura
-%     menor que sistemas com camera -- tradeoff declarado.
-%   - Sustentabilidade: analise server-side reduz consumo de banda e equipamento;
-%     alinha com ODS 4 e 10 ao nao excluir alunos sem infraestrutura.
-%   - Etica: score continuo + limiar ajustavel mitiga falsos positivos;
-%     privacidade preservada (sem biometria fisica); risco de vies por velocidade
-%     de leitura -- abordado pelo gate de qualidade (piso de duracao).
-
-\textit{[A preencher apos receber respostas]}
+\textit{[A preencher após o recebimento das respostas.]} Esta subseção discutirá, para cada um dos quatro aspectos, como o projeto se enquadra, o que as respostas revelaram e que ajustes de escopo ou implementação elas sugerem.
 
 % ============================================================
 \section{Principais Referências Bibliográficas}
 % ============================================================
 
-% TODO: montar lista no estilo ABNT.
-% Base minima (ja com PDFs validados):
-%   Liu, Ting & Zhou (2008) -- Isolation Forest
-%   Sharafaldin et al. (2018) -- CIC-IDS2017 / CICFlowMeter
-%   Leland et al. (1994) -- Self-Similar Ethernet Traffic
-%   Crovella & Bestavros (1997) -- WWW Self-Similarity
-%   Paxson & Floyd (1995) -- Failure of Poisson Modeling
-%   Barabasi (2005) -- Bursts and Heavy Tails in Human Dynamics
-%   Scott & Smyth (2003) -- MMPP and Web Traffic
-%   Goh & Barabasi (2008) -- Burstiness and Memory
-%   Shashanka et al. (2016) -- UEBA for Enterprise Security
-%   Chua et al. (2024) -- Web Traffic Anomaly Detection / Isolation Forest
-%   Schummer et al. (2024) -- ML-Based Network Anomaly Detection
-%   Myers et al. (2006) -- Insider Threat / Web Server Logs
-%   Hofstede et al. (2014) -- Flow Monitoring
-%   Erdem & Karabatak (2025) -- Cheating Detection in Online Exams
-%   Shatnawi et al. (2025) -- E-Exam Cheating Detection / Moodle
-%   Suchacka et al. (2021) -- Web Bot Detection
-%   Geirhos et al. (2020) -- Shortcut Learning
-%   Vitorino et al. (2024) -- Adversarially Robust Feature Selection
+\begin{itemize}[leftmargin=*]
 
-\textit{[A preencher]}
+    \item BARABÁSI, A.-L. \textbf{The Origin of Bursts and Heavy Tails in Human Dynamics}. \textit{Nature}, v.~435, p.~207--211, 2005.\\
+    \textbf{Resumo:} Estabelece, no nível do indivíduo, que os tempos entre ações humanas seguem distribuição de cauda pesada (modelo de fila por prioridade), rejeitando o modelo de Poisson. Fecha a lacuna entre os resultados de auto-similaridade agregada e a hipótese deste trabalho, formulada sobre uma única sessão humana.
+
+    \item LELAND, W. et al. \textbf{On the Self-Similar Nature of Ethernet Traffic}. \textit{IEEE/ACM Transactions on Networking}, v.~2, n.~1, 1994.\\
+    \textbf{Resumo:} Prova que o tráfego de rede é estatisticamente auto-similar (rajadas em toda escala de tempo), fundamentando a \textit{feature} de Hurst.
+
+    \item CROVELLA, M.; BESTAVROS, A. \textbf{Self-Similarity in World Wide Web Traffic: Evidence and Possible Causes}. \textit{IEEE/ACM Transactions on Networking}, v.~5, n.~6, 1997.\\
+    \textbf{Resumo:} Atribui a auto-similaridade do tráfego web à cauda pesada dos documentos e ao \textit{think time} do usuário, respaldo direto da hipótese de dispersão temporal humana.
+
+    \item PAXSON, V.; FLOYD, S. \textbf{Wide-Area Traffic: The Failure of Poisson Modeling}. \textit{IEEE/ACM Transactions on Networking}, v.~3, n.~3, 1995.\\
+    \textbf{Resumo:} Mostra empiricamente que as chegadas não são Poisson, fundamentando o $\text{CV}>1$ humano e a detectabilidade do \textit{bot} de regime Poisson.
+
+    \item SCOTT, S.; SMYTH, P. \textbf{The Markov Modulated Poisson Process and Markov Poisson Cascade with Applications to Web Traffic Modelling}. \textit{Bayesian Statistics}, v.~7, 2003.\\
+    \textbf{Resumo:} Aplica o MMPP à taxa de cliques de usuário na web, fornecendo a justificativa generativa de que as \textit{features} são funcionais dos momentos da distribuição.
+
+    \item GOH, K.-I.; BARABÁSI, A.-L. \textbf{Burstiness and Memory in Complex Systems}. \textit{EPL}, v.~81, 48002, 2008.\\
+    \textbf{Resumo:} Define os parâmetros de \textit{burstiness} ($B$) e memória ($M$) diretamente da série de tempos entre eventos, base da \textit{feature} de \textit{burstiness}.
+
+    \item LIU, F.; TING, K.; ZHOU, Z.-H. \textbf{Isolation Forest}. \textit{IEEE ICDM}, 2008.\\
+    \textbf{Resumo:} Fonte primária do algoritmo-alvo. Isola anomalias por particionamento aleatório recursivo, gera \textit{anomaly score} contínuo e é eficiente em alta dimensionalidade, sem exigir rótulos de fraude no treino.
+
+    \item SHARAFALDIN, I.; LASHKARI, A. H.; GHORBANI, A. A. \textbf{Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization}. \textit{ICISSP}, 2018.\\
+    \textbf{Resumo:} Referencial metodológico de coleta (captura contínua e rotulagem por janela/IP) e ferramenta CICFlowMeter para extração das \textit{features} de fluxo.
+
+    \item SHASHANKA, M.; SHEN, M.-Y.; WANG, J. \textbf{User and Entity Behavior Analytics for Enterprise Security}. \textit{IEEE Big Data}, 2016.\\
+    \textbf{Resumo:} Respaldo \textit{peer-reviewed} do enquadramento UEBA: baseline comportamental por entidade, detecção de desvios não supervisionada e atribuição de \textit{risk score}.
+
+    \item CHUA, S. et al. \textbf{Web Traffic Anomaly Detection Using Isolation Forest}. \textit{MDPI Future Internet}, v.~11, n.~4, p.~83, 2024.\\
+    \textbf{Resumo:} Aplica Isolation Forest a \textit{weblogs}, desenhando o \textit{pipeline} de detecção não supervisionada análogo ao deste projeto.
+
+    \item MYERS, J. et al. \textbf{Towards Insider Threat Detection using Web Server Logs}. 2006.\\
+    \textbf{Resumo:} Base teórica que caracteriza o aluno fraudador, em sessão autenticada, como Ameaça Interna.
+
+    \item BRYSBAERT, M. \textbf{How many words do we read per minute? A review and meta-analysis of reading rate}. \textit{Journal of Memory and Language}, v.~109, 2019.\\
+    \textbf{Resumo:} Meta-análise de velocidade de leitura que fundamenta o piso físico de leitura do \textit{gate} de qualidade.
+
+    \item GEIRHOS, R. et al. \textbf{Shortcut Learning in Deep Neural Networks}. \textit{Nature Machine Intelligence}, v.~2, 2020.\\
+    \textbf{Resumo:} Fundamenta a separação entre \textit{features} de \textit{timing} (contribuição) e de volume (ablação), por estas últimas serem atalhos frágeis a evasão.
+
+\end{itemize}
 
 \end{document}
