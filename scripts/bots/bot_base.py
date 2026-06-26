@@ -207,7 +207,15 @@ class MoodleBot:
 
     @staticmethod
     def _count_pages(html: str) -> int:
-        """Conta páginas do quiz a partir da navegação lateral."""
+        """Conta páginas do quiz pela navegação lateral.
+
+        Moodle renderiza um <a class="qnbutton"> por questão/página.
+        Não usa page=N em hrefs (navegação via JS), então regex de URL não funciona.
+        """
+        btns = re.findall(r'class="[^"]*qnbutton[^"]*"', html, re.IGNORECASE)
+        if btns:
+            return len(btns)
+        # fallback: page= em URLs (caso alguma versão use href direto)
         pages = {int(p) for p in re.findall(r'[?&]page=(\d+)', html)}
         return max(pages) + 1 if pages else 1
 
