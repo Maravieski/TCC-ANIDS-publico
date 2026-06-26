@@ -127,11 +127,11 @@ run_bloco poisson bot_poisson_02 B --scale "$SCALE_POISSON"
 run_bloco poisson bot_poisson_03 C --scale "$SCALE_POISSON"
 
 # ── gamma-lognormal ───────────────────────────────────────────────────────────
-run_bloco gamma_lognormal bot_gl_01 A \
+run_bloco gamma_lognormal bot_gamma_lognormal_01 A \
     --shape "$GL_SHAPE" --gscale "$GL_GSCALE" --lnmu "$GL_LNMU" --lnsigma "$GL_LNSIGMA"
-run_bloco gamma_lognormal bot_gl_02 B \
+run_bloco gamma_lognormal bot_gamma_lognormal_02 B \
     --shape "$GL_SHAPE" --gscale "$GL_GSCALE" --lnmu "$GL_LNMU" --lnsigma "$GL_LNSIGMA"
-run_bloco gamma_lognormal bot_gl_03 C \
+run_bloco gamma_lognormal bot_gamma_lognormal_03 C \
     --shape "$GL_SHAPE" --gscale "$GL_GSCALE" --lnmu "$GL_LNMU" --lnsigma "$GL_LNSIGMA"
 
 # ── resumo ────────────────────────────────────────────────────────────────────

@@ -61,11 +61,11 @@ run_bloco poisson         bot_poisson_07   A --scale "$SCALE_POISSON"
 run_bloco poisson         bot_poisson_08   B --scale "$SCALE_POISSON"
 run_bloco poisson         bot_poisson_09   C --scale "$SCALE_POISSON"
 
-run_bloco gamma_lognormal bot_gl_07        A \
+run_bloco gamma_lognormal bot_gamma_lognormal_07 A \
     --shape "$GL_SHAPE" --gscale "$GL_GSCALE" --lnmu "$GL_LNMU" --lnsigma "$GL_LNSIGMA"
-run_bloco gamma_lognormal bot_gl_08        B \
+run_bloco gamma_lognormal bot_gamma_lognormal_08 B \
     --shape "$GL_SHAPE" --gscale "$GL_GSCALE" --lnmu "$GL_LNMU" --lnsigma "$GL_LNSIGMA"
-run_bloco gamma_lognormal bot_gl_09        C \
+run_bloco gamma_lognormal bot_gamma_lognormal_09 C \
     --shape "$GL_SHAPE" --gscale "$GL_GSCALE" --lnmu "$GL_LNMU" --lnsigma "$GL_LNSIGMA"
 
 sep
