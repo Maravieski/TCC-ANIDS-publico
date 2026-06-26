@@ -1,0 +1,227 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[portuguese]{babel}
+\usepackage{geometry}
+\geometry{a4paper, margin=2.5cm}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+
+\title{\textbf{2º Relatório Parcial -- Anteprojeto de Formatura}\\ PTC3527 -- Engenharia de Telecomunicações}
+\author{Eduardo Maravieski Morale}
+\date{Julho de 2026}
+
+\begin{document}
+\maketitle
+
+% ============================================================
+\section{Informações Gerais}
+% ============================================================
+
+\textbf{Título do Projeto:} Anomaly-Based Network Intrusion Detection System (A-NIDS) Aplicado à Integridade Acadêmica em Ambientes de Ensino a Distância (EAD).\\
+\textbf{Orientadora:} Profa. Dra. Tereza Cristina Melo de Brito Carvalho.\\
+\textbf{Integrante:} Eduardo Maravieski Morale.
+
+% ============================================================
+\section{Resumo e Objetivos}
+% ============================================================
+
+% TODO: redigir parágrafo resumindo o projeto e o que este relatório cobre.
+% Pontos obrigatórios: enquadramento UEBA/Insider Threat, algoritmo Isolation Forest,
+% foco em tráfego de rede (não biometria física), e que este relatório entrega
+% a EDA do baseline humano + feature set justificado.
+
+\textit{[A preencher]}
+
+% ============================================================
+\section{Atividades Realizadas e Resultados Obtidos}
+% ============================================================
+
+\subsection{Infraestrutura de Coleta}
+
+% TODO: descrever VPS (Oracle Cloud, IP fixo, Moodle 4.5.11), captura.service,
+% 3 provas (A: lógica, B: texto PT, C: texto EN), 200 contas de participante.
+% Pipeline validado ponta a ponta.
+
+\textit{[A preencher]}
+
+\subsection{Coleta e Gate de Qualidade das Sessões}
+
+% TODO: descrever o processo de coleta (voluntários, período, bug BPF e fix),
+% o gate de qualidade (4 critérios: conteúdo mínimo, piso de leitura, colisão
+% de IP, multi-IP), resultado final: 60 sessões válidas / 33 participantes.
+% Mencionar direcionalidade: 48 uni / 12 bi (80% unidirecional).
+% Inserir tabela go/no-go resumida se couber.
+
+\textit{[A preencher]}
+
+\subsection{Pipeline de Processamento}
+
+% TODO: descrever recorte (recorte.py, editcap, tratamentos: split 011-A,
+% gap-cut 008, host A or B para multi-IP), CICFlowMeter (60 CSVs, 82 features,
+% 2278 flows), build_feature_matrix.py (matriz 60x18).
+
+\textit{[A preencher]}
+
+\subsection{Fundamentação Estatística da Hipótese}
+
+% TODO: apresentar o pilar teórico que sustenta CV>1 em tráfego humano.
+% Estrutura sugerida:
+%   - Leland et al. (1994): auto-similaridade no tráfego agregado, base do hurst_iat.
+%   - Crovella & Bestavros (1997): auto-similaridade web vem do "think time" do usuario.
+%   - Paxson & Floyd (1995): tráfego nao e Poisson (CV~1); dispersao real e maior.
+%   - Barabasi (2005): cauda pesada no nivel do individuo (fila de prioridade),
+%     fecha a brecha agregado vs. sessao unica.
+%   - Scott & Smyth (2003): MMPP aplicado a cliques web -- justificativa generativa
+%     (features sao funcionais dos momentos da distribuicao, nao parametros estimados).
+%   - Goh & Barabasi (2008): parametro B (burstiness) e M (memory).
+
+\textit{[A preencher]}
+
+\subsection{Análise Exploratória de Dados (EDA) do Baseline Humano}
+
+% TODO: esta e a secao central do R2.
+% Estrutura sugerida:
+%   1. Descricao do painel candidato de features (~18 metricas calculadas).
+%   2. Resultado principal: CV>1 em 60/60 sessoes (mediana 5,37).
+%      Incluir histograma / boxplot do iat_cv.
+%   3. Burstiness > 0 em 60/60; H > 0,5 em 56/60.
+%   4. Analise de correlacao: por que burstiness foi removida (rho=1,000 com iat_cv),
+%      por que frac_gt1s e frac_gt5s foram removidas (rho > 0,97 com frac_gt3s).
+%   5. Estabilidade entre provas A/B/C: prova A (logica) tem CV maior que B/C (texto)
+%      -- diferenca intra-humana, nao altera fronteira humano/bot.
+%   6. Sensibilidade de max_gap a duracao (r=0,74) -- nota de limitacao.
+%   7. Feature set final: iat_cv, hurst_iat, frac_gt3s, max_gap.
+%      Justificativa: emergiu da EDA, nao foi pre-definido.
+
+\textit{[A preencher]}
+
+\subsection{Comparação Preliminar: Humano vs.\ Bot}
+
+% *** DEPENDE DOS DADOS DE BOT ***
+% TODO (apos recorte VPS dos pcaps de bot + CICFlowMeter):
+%   - Descrever as 3 variantes: bot constante (CV~0), bot Poisson (CV~1),
+%     bot gamma-lognormal (CV>1, caso dificil).
+%   - Mostrar distribuicoes das 4 features para cada grupo.
+%   - Resultado esperado: separacao clara para constante e Poisson;
+%     gamma-lognormal testa o limite do metodo.
+%   - Breve scoring com Isolation Forest treinado no baseline humano.
+
+\textit{[Pendente -- aguarda coleta e processamento dos bots]}
+
+% ============================================================
+\section{Limitações}
+% ============================================================
+
+% TODO: declarar honestamente:
+%   1. ~80% das sessoes unidirecionais (bug BPF janela 10-12/jun): sinal de timing
+%      preservado na direcao servidor->cliente; feature set padronizado nessa direcao.
+%   2. N pequeno (60 sessoes, 33 participantes): baseline preliminar, nao modelo final.
+%      Coleta bidirecional continua de forma assincrona.
+%   3. Bots: coleta completa prevista para ago-set; este relatorio traz comparacao
+%      preliminar com poucas sessoes de teste.
+%   4. max_gap sensivel a duracao da sessao (r=0,74): usar com cautela ou normalizar.
+
+\textit{[A preencher]}
+
+% ============================================================
+\section{Próximos Passos}
+% ============================================================
+
+% TODO: ago-set:
+%   - Coleta completa de bots (10-20 sessoes por variante: constante, Poisson, GL).
+%   - Treino do Isolation Forest nas 4 features de timing.
+%   - Ablacao: testar IF com features de volume (n_pkts_c2s, pkts_s2c_per_page,
+%     bytes_s2c_per_page) -- validar que IF de timing detecta sem depender de atalho.
+%   - Calibracao do score de risco e analise de falsos positivos.
+%   - Redacao da monografia.
+
+\textit{[A preencher]}
+
+% ============================================================
+\section{Cronograma}
+% ============================================================
+
+% TODO: tabela com atividades realizadas (jan-jul) e previstas (ago-dez).
+% Basear no cronograma do R1 e atualizar com o que foi feito.
+
+\textit{[A preencher]}
+
+% ============================================================
+\section{Curricularização da Extensão}
+% ============================================================
+
+\subsection{Questionário Aplicado}
+
+O questionário aborda quatro aspectos do impacto social da proposta: benefício social, acessibilidade, sustentabilidade e desdobramentos éticos. Foi aplicado a profissional da área de EAD.
+
+\begin{enumerate}
+
+    \item \textbf{Benefício Social:} \textit{``Pensando no dia a dia do EAD na rede pública, como você vê o impacto de um sistema que detecta scripts de fraude nas provas? Na prática, de que forma isso ajudaria (ou atrapalharia) a lidar com os problemas reais de gestão escolar que vocês enfrentam hoje?''}
+
+    \item \textbf{Acessibilidade:} \textit{``Ferramentas de proctoring tradicionais (câmera, microfone, software instalado no dispositivo do aluno) detectam mais tipos de fraude, mas excluem alunos sem equipamento adequado. Nossa proposta analisa apenas o tráfego no servidor, sem instalar nada no dispositivo, o que limita a cobertura de detecção. Essa troca entre acessibilidade e abrangência faz sentido para a realidade do EAD público?''}
+
+    \item \textbf{Sustentabilidade:} \textit{``Sistemas de monitoramento tradicionais gravam vídeo e áudio do aluno, o que exige banda larga e equipamentos que muitas vezes não existem na realidade da rede pública. Nossa proposta é mais leve: analisa apenas registros de tráfego no próprio servidor. Pensando nos ODS da ONU, em especial o ODS 4 (Educação de Qualidade) e o ODS 10 (Redução das Desigualdades), como você compara a viabilidade dessas duas abordagens para o setor público?''}
+
+    \item \textbf{Desdobramentos Éticos:} \textit{``O sistema vai gerar uma ``nota de risco'' de fraude analisando a velocidade com que o aluno carrega as páginas e envia as respostas no sistema. O perigo é a inteligência artificial acabar suspeitando de um aluno legítimo que apenas tem muita facilidade de leitura e responde rápido. Na sua visão, quais são os maiores riscos éticos disso e o que deveríamos fazer para evitar injustiças?''}
+
+\end{enumerate}
+
+\subsection{Respostas Obtidas}
+
+% TODO: inserir respostas do(s) respondente(s) quando recebidas.
+% Formato sugerido: perfil resumido do respondente (cargo/contexto, sem identificar)
+% seguido das respostas por pergunta.
+
+\textit{[Pendente -- aguarda respostas do formulário]}
+
+\subsection{Reflexões e Ajustes ao Projeto}
+
+% TODO: para cada um dos 4 aspectos, redigir:
+%   (a) como o projeto se enquadra no aspecto,
+%   (b) o que as respostas revelaram,
+%   (c) se as respostas sugerem algum ajuste de escopo ou implementacao.
+%
+% Sugestao de conteudo (preencher apos receber respostas):
+%   - Beneficio social: deteccao de fraude melhora equidade; risco de falso positivo
+%     prejudica alunos legitimos -- mitigado pelo score continuo (nao binario).
+%   - Acessibilidade: proposta elimina barreira de hardware; limitacao e a cobertura
+%     menor que sistemas com camera -- tradeoff declarado.
+%   - Sustentabilidade: analise server-side reduz consumo de banda e equipamento;
+%     alinha com ODS 4 e 10 ao nao excluir alunos sem infraestrutura.
+%   - Etica: score continuo + limiar ajustavel mitiga falsos positivos;
+%     privacidade preservada (sem biometria fisica); risco de vies por velocidade
+%     de leitura -- abordado pelo gate de qualidade (piso de duracao).
+
+\textit{[A preencher apos receber respostas]}
+
+% ============================================================
+\section{Principais Referências Bibliográficas}
+% ============================================================
+
+% TODO: montar lista no estilo ABNT.
+% Base minima (ja com PDFs validados):
+%   Liu, Ting & Zhou (2008) -- Isolation Forest
+%   Sharafaldin et al. (2018) -- CIC-IDS2017 / CICFlowMeter
+%   Leland et al. (1994) -- Self-Similar Ethernet Traffic
+%   Crovella & Bestavros (1997) -- WWW Self-Similarity
+%   Paxson & Floyd (1995) -- Failure of Poisson Modeling
+%   Barabasi (2005) -- Bursts and Heavy Tails in Human Dynamics
+%   Scott & Smyth (2003) -- MMPP and Web Traffic
+%   Goh & Barabasi (2008) -- Burstiness and Memory
+%   Shashanka et al. (2016) -- UEBA for Enterprise Security
+%   Chua et al. (2024) -- Web Traffic Anomaly Detection / Isolation Forest
+%   Schummer et al. (2024) -- ML-Based Network Anomaly Detection
+%   Myers et al. (2006) -- Insider Threat / Web Server Logs
+%   Hofstede et al. (2014) -- Flow Monitoring
+%   Erdem & Karabatak (2025) -- Cheating Detection in Online Exams
+%   Shatnawi et al. (2025) -- E-Exam Cheating Detection / Moodle
+%   Suchacka et al. (2021) -- Web Bot Detection
+%   Geirhos et al. (2020) -- Shortcut Learning
+%   Vitorino et al. (2024) -- Adversarially Robust Feature Selection
+
+\textit{[A preencher]}
+
+\end{document}
