@@ -26,9 +26,9 @@ from bot_base import MOODLE_URL, MoodleBot
 # ── CMIDs das provas (preencher após criar os quizzes no Moodle admin) ────────
 # Encontrar em: /mod/quiz/view.php?id=<CMID>  ou  /course/view.php?id=<courseid>
 QUIZ_CMID: dict[str, int | None] = {
-    "A": None,   # Prova A — lógica
-    "B": None,   # Prova B — texto PT
-    "C": None,   # Prova C — texto EN
+    "A": 8,    # Prova A — lógica       /mod/quiz/view.php?id=8
+    "B": 9,    # Prova B — texto PT     /mod/quiz/view.php?id=9
+    "C": 10,   # Prova C — texto EN     /mod/quiz/view.php?id=10
 }
 
 # ── funções de sleep por variante ─────────────────────────────────────────────
