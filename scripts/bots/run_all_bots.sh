@@ -171,10 +171,10 @@ echo "  Blocos ERRO:    $TOTAL_ERR"
 echo "  Blocos PULADOS: $TOTAL_SKIP"
 echo ""
 echo "  Sessões no log:"
-python3 - <<'PY'
-import json, collections
+LOG="$LOG" python3 - <<'PY'
+import json, collections, os
 from pathlib import Path
-log = Path("eda/bot_sessions.jsonl")
+log = Path(os.environ["LOG"])
 if log.exists():
     rows = [json.loads(l) for l in log.read_text().splitlines() if l.strip()]
     cnt = collections.Counter((r.get("variante","?"), r.get("usuario", r.get("prova","?"))) for r in rows)
