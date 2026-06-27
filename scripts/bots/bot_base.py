@@ -29,17 +29,48 @@ class MoodleBot:
 
         self._http = requests.Session()
         self._http.headers["User-Agent"] = _UA
+        # Sem keep-alive: o Apache da VPS fecha conexões ociosas em ~5s, e os
+        # sleeps entre páginas (5-180s) sempre excedem isso → reusar o socket
+        # morto dava RemoteDisconnected. Conexão nova por requisição evita o reset
+        # na origem (sem isso o retry+backoff contaminaria o IAT do bot).
+        self._http.headers["Connection"] = "close"
         self.log = logging.getLogger(username)
+
+    # ── HTTP com retry (VPS de 1GB derruba conexão sob carga) ──────────────────
+
+    def _do(self, method: str, url: str, **kwargs):
+        """GET/POST com retry+backoff em falha de conexão (RemoteDisconnected,
+        timeout, ChunkedEncoding). Não re-tenta erros HTTP (4xx/5xx)."""
+        kwargs.setdefault("timeout", 30)
+        retriable = (
+            requests.exceptions.ConnectionError,
+            requests.exceptions.Timeout,
+            requests.exceptions.ChunkedEncodingError,
+        )
+        last = None
+        for i in range(4):  # 1 tentativa + 3 retries
+            try:
+                return self._http.request(method, url, **kwargs)
+            except retriable as e:
+                last = e
+                wait = 3 * (i + 1)  # 3s, 6s, 9s
+                self.log.warning(
+                    "Conexão falhou (%s) — retry %d/3 em %ds  [%s]",
+                    type(e).__name__, i + 1, wait, url.rsplit("/", 1)[-1],
+                )
+                time.sleep(wait)
+        raise last
 
     # ── autenticação ──────────────────────────────────────────────────────────
 
     def login(self) -> None:
-        r = self._http.get(f"{self.base_url}/login/index.php", timeout=30)
+        r = self._do("GET", f"{self.base_url}/login/index.php", timeout=30)
         r.raise_for_status()
         token = re.search(r'name="logintoken"\s+value="([^"]+)"', r.text)
         if not token:
             raise RuntimeError("logintoken não encontrado na página de login")
-        r = self._http.post(
+        r = self._do(
+            "POST",
             f"{self.base_url}/login/index.php",
             data={
                 "username": self.username,
@@ -58,15 +89,34 @@ class MoodleBot:
     # ── navegação de quiz ─────────────────────────────────────────────────────
 
     def start_attempt(self, cmid: int) -> tuple[int, str]:
-        """Abre o quiz e inicia uma tentativa. Retorna (attempt_id, html_pág0)."""
-        r = self._http.get(
-            f"{self.base_url}/mod/quiz/view.php", params={"id": cmid}, timeout=30
+        """Abre o quiz e inicia uma tentativa NOVA. Retorna (attempt_id, html_pág0).
+
+        Se houver tentativa em andamento sobrando (ex.: run abortada), finaliza-a
+        primeiro — senão o Moodle reabriria a tentativa presa numa página ≠ 0 e a
+        navegação descasaria (causa do RemoteDisconnected na página ~3).
+        """
+        r = self._do(
+            "GET", f"{self.base_url}/mod/quiz/view.php", params={"id": cmid}, timeout=30
         )
         r.raise_for_status()
+
+        # limpa tentativas em andamento presas (no máx. algumas iterações)
+        for _ in range(5):
+            stuck = self._inprogress_attempt(r.text)
+            if stuck is None:
+                break
+            self.log.warning("Tentativa em andamento presa (attempt_id=%d) — finalizando", stuck)
+            self._finish_attempt(stuck, cmid)
+            r = self._do(
+                "GET", f"{self.base_url}/mod/quiz/view.php", params={"id": cmid}, timeout=30
+            )
+            r.raise_for_status()
+
         sk = self._sesskey(r.text) or self.sesskey
-        r = self._http.post(
+        r = self._do(
+            "POST",
             f"{self.base_url}/mod/quiz/startattempt.php",
-            data={"cmid": cmid, "sesskey": sk, "forcenew": ""},
+            data={"cmid": cmid, "sesskey": sk, "forcenew": "1"},
             timeout=30,
             allow_redirects=True,
         )
@@ -78,8 +128,39 @@ class MoodleBot:
         self.log.info("Tentativa iniciada  attempt_id=%d  cmid=%d", attempt_id, cmid)
         return attempt_id, r.text
 
+    def _finish_attempt(self, attempt_id: int, cmid: int) -> None:
+        """Finaliza uma tentativa em andamento via summary.php → processattempt.php."""
+        r = self._do(
+            "GET",
+            f"{self.base_url}/mod/quiz/summary.php",
+            params={"attempt": attempt_id, "cmid": cmid},
+            timeout=30,
+        )
+        r.raise_for_status()
+        sk = self._sesskey(r.text) or self.sesskey
+        fields = self._form_fields(r.text)
+        fields.update(
+            {
+                "attempt": str(attempt_id),
+                "cmid": str(cmid),
+                "finishattempt": "1",
+                "timeup": "0",
+                "sesskey": sk or "",
+                "scrollpos": "",
+            }
+        )
+        r = self._do(
+            "POST",
+            f"{self.base_url}/mod/quiz/processattempt.php",
+            data=fields,
+            timeout=60,
+            allow_redirects=True,
+        )
+        r.raise_for_status()
+
     def fetch_page(self, attempt_id: int, cmid: int, page: int) -> str:
-        r = self._http.get(
+        r = self._do(
+            "GET",
             f"{self.base_url}/mod/quiz/attempt.php",
             params={"attempt": attempt_id, "cmid": cmid, "page": page},
             timeout=30,
@@ -109,7 +190,8 @@ class MoodleBot:
             fields["timeup"] = "0"
         else:
             fields["nextpage"] = str(next_page)
-        r = self._http.post(
+        r = self._do(
+            "POST",
             f"{self.base_url}/mod/quiz/processattempt.php",
             data=fields,
             timeout=60,
@@ -193,6 +275,17 @@ class MoodleBot:
             if m:
                 return m.group(1)
         return None
+
+    @staticmethod
+    def _inprogress_attempt(html: str) -> int | None:
+        """Detecta tentativa EM ANDAMENTO na página view.php do quiz.
+
+        Tentativa em andamento gera link para `attempt.php?attempt=N` (continuar);
+        tentativa finalizada gera link para `review.php` — logo só casa quando há
+        uma presa. Locale-independent (não depende de texto 'Continuar'/'Continue').
+        """
+        m = re.search(r'attempt\.php\?attempt=(\d+)', html)
+        return int(m.group(1)) if m else None
 
     @staticmethod
     def _attempt_id(response) -> int:
