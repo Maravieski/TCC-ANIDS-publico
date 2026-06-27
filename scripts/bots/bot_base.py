@@ -1,7 +1,7 @@
 """bot_base.py — MoodleBot: login + navegação de quiz para coleta de tráfego A-NIDS.
 
 Usa apenas stdlib + requests (sem Selenium/BeautifulSoup).
-Depende de: requests, numpy  (ambos no venv `default`)
+Depende de: requests  (só isso; sorteios via stdlib `random` em run_bot.py)
 
 Convenção de nomeação das sessões de bot:
   bot_<variante>_<NN>_<PROVA>   ex: bot_constante_01_A

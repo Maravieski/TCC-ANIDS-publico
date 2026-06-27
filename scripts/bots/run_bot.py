@@ -9,16 +9,15 @@ Uso básico:
 O CMID do quiz é o `id` na URL /mod/quiz/view.php?id=<CMID>.
 Preencha QUIZ_CMID abaixo ou passe --cmid em cada chamada.
 
-Requisitos: pip install requests numpy  (venv `default` já os tem)
+Requisitos: pip install requests  (só a stdlib `random` para os sorteios)
 """
 
 import argparse
 import logging
+import random
 import sys
 import time
 from pathlib import Path
-
-import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 from bot_base import MOODLE_URL, MoodleBot
@@ -48,8 +47,9 @@ def make_sleep_fn(variante: str, args: argparse.Namespace):
 
     elif variante == "poisson":
         # Distribuição exponencial → processo de Poisson, CV = 1 exatamente
+        # random.expovariate(lambd) tem média 1/lambd → lambd = 1/scale
         scale = args.scale
-        return lambda: float(np.random.exponential(scale=scale))
+        return lambda: random.expovariate(1.0 / scale)
 
     elif variante == "gamma_lognormal":
         # Mix 50/50 de gamma(shape<1) + lognormal(sigma>0.83)
@@ -59,11 +59,13 @@ def make_sleep_fn(variante: str, args: argparse.Namespace):
         gscale = args.gscale
         mu     = args.lnmu
         sigma  = args.lnsigma
+        # gammavariate(alpha, beta): média = alpha*beta  → alpha=shape, beta=gscale
+        # lognormvariate(mu, sigma): mesma parametrização do numpy (normal subjacente)
         def _gl():
-            if np.random.random() < 0.5:
-                return float(np.random.gamma(shape=shape, scale=gscale))
+            if random.random() < 0.5:
+                return random.gammavariate(shape, gscale)
             else:
-                return float(np.random.lognormal(mean=mu, sigma=sigma))
+                return random.lognormvariate(mu, sigma)
         return _gl
 
     else:
