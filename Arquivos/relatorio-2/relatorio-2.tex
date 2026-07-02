@@ -347,12 +347,12 @@ O achado central: \texttt{hurst\_iat} e \texttt{frac\_gt3s} separam \textbf{as t
 
 \subsection{\textit{Scoring} com Isolation Forest}
 
-Por fim, treinou-se um Isolation Forest \textbf{apenas} nas 60 sessões humanas (as quatro \textit{features} de \textit{timing}) e pontuaram-se as 90 sessões de \textit{bot} (Figura~\ref{fig:ifscores}). Os humanos concentram-se em escores mais altos (aproximadamente 0,05 a 0,17) e os \textit{bots} em escores mais baixos (0,00 a 0,05), com parte das sessões gamma-lognormal já em escore negativo (abaixo do limiar padrão). O modelo, treinado sem jamais ver um \textit{bot}, \textbf{aprendeu a direção correta}: as automações são sistematicamente mais anômalas que o baseline humano. A calibração do limiar de decisão (e a consequente análise de falsos positivos e curva ROC) é trabalho da fase de modelagem do segundo semestre.
+Por fim, treinou-se um Isolation Forest \textbf{apenas} nas 60 sessões humanas (as quatro \textit{features} de \textit{timing}) e pontuaram-se as 90 sessões de \textit{bot} (Figura~\ref{fig:ifscores}). Os humanos concentram-se em \textit{scores} mais altos (aproximadamente 0,05 a 0,17) e os \textit{bots} em \textit{scores} mais baixos (0,00 a 0,05), com parte das sessões gamma-lognormal já em \textit{score} negativo (abaixo do limiar padrão). O modelo, treinado sem jamais ver um \textit{bot}, \textbf{aprendeu a direção correta}: as automações são sistematicamente mais anômalas que o baseline humano. A calibração do limiar de decisão (e a consequente análise de falsos positivos e curva ROC) é trabalho da fase de modelagem do segundo semestre.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\textwidth]{07_if_scores.png}
-\caption{Escores do Isolation Forest treinado apenas no baseline humano. Escores mais baixos indicam maior anomalia; os \textit{bots} deslocam-se sistematicamente para a região anômala.}
+\caption{\textit{Scores} do Isolation Forest treinado apenas no baseline humano. \textit{Scores} mais baixos indicam maior anomalia; os \textit{bots} deslocam-se sistematicamente para a região anômala.}
 \label{fig:ifscores}
 \end{figure}
 
@@ -380,7 +380,7 @@ Em linha com a honestidade metodológica exigida, registram-se as seguintes limi
 Para o segundo semestre (foco em \textit{Machine Learning}), seguindo o cronograma do projeto:
 
 \begin{itemize}[leftmargin=*]
-    \item \textbf{Calibrar o Isolation Forest}: definir o limiar de decisão, levantar a curva ROC e medir a taxa de falsos positivos, convertendo os escores atuais em um Score de Confiança operacional por sessão.
+    \item \textbf{Calibrar o Isolation Forest}: definir o limiar de decisão, levantar a curva ROC e medir a taxa de falsos positivos, convertendo os \textit{scores} atuais em um \textit{Score} de Confiança operacional por sessão.
     \item Conduzir a análise de \textbf{ablação}: comparar o modelo de \textit{timing} com um que inclua \textit{features} de volume (pacotes e \textit{bytes} por página), para confirmar que a detecção se apoia no padrão temporal real, e não em um atalho de volume frágil a evasão.
     \item Ampliar o realismo dos \textit{bots}: incluir automação baseada em navegador (Selenium) e múltiplos IPs, para mapear onde o sinal de volume se dissolve e o de \textit{timing} permanece.
     \item Aumentar o baseline humano de forma assíncrona rumo à meta ideal, reforçando a robustez estatística.
