@@ -275,15 +275,15 @@ Por fim, comparam-se as medianas das \textit{features} entre as 48 sessões unid
 \label{sec:humanobot}
 % ============================================================
 
-Para avaliar o poder discriminativo das \textit{features}, foram implementados três geradores de \textit{bot} que respondem às provas no Moodle, diferenciados pela distribuição do tempo de espera entre páginas, calibrado para ter ordem de grandeza compatível com a mediana humana:
+Para avaliar o poder discriminativo das \textit{features}, foram implementados três geradores de \textit{bot} que respondem às provas no Moodle, diferenciados pela distribuição do tempo de espera entre páginas. Em vez de fixar um único ritmo, o \textit{delay} médio por página foi \textbf{varrido de 5\,s a 180\,s} em cada variante (10 personalidades por variante, cada uma respondendo às três provas, em 30 sessões balanceadas), cobrindo desde a automação apressada até o mímico lento:
 
 \begin{itemize}[leftmargin=*]
     \item \textbf{Constante} (\textit{sleep} fixo): $\text{CV} \approx 0$, automação trivial.
     \item \textbf{Poisson} (\textit{sleep} exponencial): $\text{CV} \approx 1$, \textit{bot} aleatório simples; é exatamente o regime que Paxson \& Floyd (1995) mostram ser insuficiente para tráfego humano.
-    \item \textbf{Gamma-lognormal} ($\text{CV} > 1$): o caso difícil, um \textit{bot} sofisticado (mímico) que tenta reproduzir a dispersão humana.
+    \item \textbf{Gamma-lognormal} ($\text{CV} > 1$): o caso difícil, um \textit{bot} sofisticado (mímico) que tenta reproduzir a dispersão humana; na varredura, média e dispersão crescem juntas (CV da mistura de 1,15 a 5,3, entrando no território humano).
 \end{itemize}
 
-Coletaram-se \textbf{90 sessões de \textit{bot}} (30 por variante, balanceadas pelas três provas), processadas pela \textbf{mesma \textit{pipeline}} das sessões humanas (recorte, CICFlowMeter e matriz de \textit{features} por sessão). A análise revela um resultado em \textbf{duas camadas}, mais rico do que a hipótese estrita inicial previa.
+Coletaram-se \textbf{90 sessões de \textit{bot}} (30 por variante, balanceadas pelas três provas), processadas pela \textbf{mesma \textit{pipeline}} das sessões humanas (recorte, CICFlowMeter e matriz de \textit{features} por sessão). Uma consequência da varredura merece registro: comparações de \textit{features} dependentes de escala absoluta (\texttt{max\_gap} e, em parte, \texttt{frac\_gt3s}) refletem também a escolha da faixa de \textit{delays}, não apenas a natureza da automação; por isso as conclusões se apoiam nas \textit{features} de forma e estrutura. A análise revela um resultado em \textbf{duas camadas}, mais rico do que a hipótese estrita inicial previa.
 
 \subsection{Camada 1 -- \textit{timing} no nível de página: o limite do critério univariado}
 
@@ -292,7 +292,7 @@ Antes de aplicar o modelo multivariado, testou-se a versão mais simples da hip�
 \begin{table}[H]
 \centering
 \small
-\caption{Coeficiente de variação do \textit{gap} entre páginas (\texttt{gap\_CV}) e sobreposição com a distribuição humana.}
+\caption{Coeficiente de variação do \textit{gap} no nível de página (\texttt{gap\_CV}) e sobreposição com a distribuição humana. Para humanos, computado sobre os \textit{gaps} observáveis ($>1$\,s) do tráfego servidor$\rightarrow$cliente; para \textit{bots}, sobre os \textit{delays} programados (11--12 por sessão).}
 \label{tab:pagegap}
 \begin{tabular}{l c c c}
 \toprule
@@ -306,7 +306,7 @@ Gamma-lognormal    & 1,156 & 0,679 -- 2,011 & \textbf{85\,\%} \\
 \end{tabular}
 \end{table}
 
-O critério univariado separa a automação determinística de forma perfeita (constante, 0\,\% de sobreposição), mas o \textit{bot} gamma-lognormal, calibrado para imitar a dispersão humana, \textbf{cai dentro da distribuição humana} (mediana 1,156 vs.\ 1,192; 85\,\% de sobreposição), como ilustra a Figura~\ref{fig:pagegap}. Registra-se, portanto, um \textbf{resultado negativo honesto}: a \textit{forma} do \textit{timing} entre páginas, isoladamente, não distingue um mímico estatístico bem construído de um humano.
+O critério univariado separa a automação determinística de forma perfeita (constante, 0\,\% de sobreposição), mas o \textit{bot} gamma-lognormal, calibrado para imitar a dispersão humana, \textbf{cai dentro da distribuição humana} (mediana 1,156 vs.\ 1,192; 85\,\% de sobreposição), como ilustra a Figura~\ref{fig:pagegap}. Duas ressalvas metodológicas: as operacionalizações diferem entre os grupos (\textit{gaps} observáveis no \textit{pcap} para humanos, \textit{delays} programados para \textit{bots}), e o CV estimado com $n \approx 11$ é viesado para baixo, o que é consistente com a variante Poisson medir 0,80 onde o valor teórico é 1,0. Nenhuma das ressalvas altera a leitura qualitativa. Registra-se, portanto, um \textbf{resultado negativo honesto}: a \textit{forma} do \textit{timing} entre páginas, isoladamente, não distingue um mímico estatístico bem construído de um humano.
 
 \begin{figure}[H]
 \centering
