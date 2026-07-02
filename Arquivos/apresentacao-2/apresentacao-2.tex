@@ -1,0 +1,275 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[portuguese]{babel}
+
+% ==========================================
+% CONFIGURAÇÃO PARA DIAGRAMAS
+% ==========================================
+\usepackage{tikz}
+\usetikzlibrary{shapes.arrows, chains, positioning}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{fontawesome5}
+
+% ==========================================
+% CONFIGURAÇÃO DE TEMA (coerente com a Apresentação 1)
+% ==========================================
+\usetheme{Boadilla}
+\setbeamertemplate{navigation symbols}{}
+
+\definecolor{TechBlue}{RGB}{28, 55, 92}
+\definecolor{AccentColor}{RGB}{52, 152, 219}
+\definecolor{LightGray}{RGB}{245, 245, 245}
+\definecolor{HumanGreen}{RGB}{112, 173, 71}
+\definecolor{BotRed}{RGB}{192, 80, 77}
+\definecolor{BotGL}{RGB}{237, 125, 49}
+
+% caminho das figuras da EDA (robusto a compilar da pasta do deck ou da raiz)
+\graphicspath{{../../eda/plots/}{eda/plots/}}
+
+\setbeamercolor{palette primary}{bg=TechBlue,fg=white}
+\setbeamercolor{palette secondary}{bg=AccentColor,fg=white}
+\setbeamercolor{palette tertiary}{bg=TechBlue,fg=white}
+\setbeamercolor{palette quaternary}{bg=TechBlue,fg=white}
+\setbeamercolor{structure}{fg=TechBlue}
+\setbeamercolor{item}{fg=AccentColor}
+
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamercolor{block title}{bg=TechBlue, fg=white}
+\setbeamercolor{block body}{bg=LightGray, fg=black}
+\setbeamercolor{block title alerted}{bg=BotRed, fg=white}
+
+\makeatletter
+\setbeamertemplate{footline}
+{
+  \leavevmode%
+  \hbox{%
+  \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,center]{author in head/foot}%
+    \usebeamerfont{author in head/foot}\insertshortauthor
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,center]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,right]{date in head/foot}%
+    \usebeamerfont{date in head/foot}\insertshortdate{}\hspace*{2em}
+    \insertframenumber{} / \inserttotalframenumber\hspace*{2ex}
+  \end{beamercolorbox}}%
+  \vskip0pt%
+}
+\makeatother
+
+% ==========================================
+% DADOS DA APRESENTAÇÃO
+% ==========================================
+\title[A-NIDS em EAD $\;\vert\;$ Relatório 2]{Anomaly-Based Network Intrusion Detection System (A-NIDS) Aplicado à Integridade Acadêmica em Ambientes de EAD}
+\subtitle{2º Relatório Parcial}
+\author[Eduardo M. Morale]{Eduardo Maravieski Morale}
+\institute[PTC3527]{PTC3527 - Engenharia de Telecomunicações \\ Orientadora: Profa. Dra. Tereza Cristina M. B. Carvalho}
+\date{Julho de 2026}
+
+\begin{document}
+
+% Slide 1: Capa
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% Slide 2: Onde paramos e o que há de novo
+\begin{frame}{Do 1º ao 2º Relatório: o que avançou}
+    \begin{block}{No 1º Relatório (a ideia)}
+        \begin{itemize}
+            \item Problema, enquadramento (\textit{Insider Threat} / UEBA) e hipótese central definidos.
+            \item Paradigma escolhido: detecção de anomalia com \textbf{Isolation Forest}.
+            \item Nenhum dado coletado, nenhuma \textit{feature}, nenhum resultado.
+        \end{itemize}
+    \end{block}
+
+    \begin{block}{Neste 2º Relatório (a execução)}
+        \begin{itemize}
+            \item Coleta real: \textbf{60 sessões} de \textbf{33 participantes} com \textit{gate} de qualidade.
+            \item \textit{Pipeline} completo (do \textit{pcap} ao vetor de \textit{features}) e a EDA do baseline humano.
+            \item Comparação com \textbf{90 sessões de \textit{bot}} (3 variantes) e \textit{scoring} com Isolation Forest.
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+% Slide 3: A coleta e o pipeline
+\begin{frame}{A Coleta e o \textit{Pipeline} de Processamento}
+
+\begin{center}
+\begin{tikzpicture}[
+    node distance=0.5cm,
+    box/.style={rectangle, rounded corners=4pt, draw=TechBlue, fill=LightGray,
+                text width=2.2cm, align=center, minimum height=0.9cm, font=\small},
+    arrow/.style={->, thick, color=AccentColor},
+    label/.style={font=\tiny, color=gray, align=center}
+]
+    \node[box] (cap)  {\textit{pcap}\\contínuo};
+    \node[box, right=of cap] (rec)  {Recorte\\por sessão};
+    \node[box, right=of rec] (cic)  {CICFlowMeter};
+    \node[box, right=of cic] (mat)  {Matriz de\\\textit{features}};
+
+    \draw[arrow] (cap) -- (rec);
+    \draw[arrow] (rec) -- (cic);
+    \draw[arrow] (cic) -- (mat);
+
+    \node[label, below=0.15cm of cap] {Captura 24/7\\na VPS};
+    \node[label, below=0.15cm of rec] {janela + IP\\(\textit{log} do Moodle)};
+    \node[label, below=0.15cm of cic] {82 \textit{features}\\de fluxo};
+    \node[label, below=0.15cm of mat] {1 linha\\por sessão};
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.3cm}
+    \begin{itemize}
+        \item \textbf{\textit{Gate} de qualidade:} de 65 tentativas para \textbf{60 sessões válidas} (piso de leitura, colisão de IP, \textit{multi-IP}).
+        \item \textbf{Sinal de \textit{timing}} extraído da série de \textit{timestamps} servidor$\rightarrow$cliente, a nível de sessão.
+    \end{itemize}
+\end{frame}
+
+% Slide 4: MMPP, de onde vêm as features
+\begin{frame}{De onde vêm as \textit{features}: o MMPP}
+\begin{center}
+{\small O aluno alterna \textbf{estados cognitivos} (ler, pensar, interagir), modulando a taxa de tráfego.}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.7, transform shape,
+    evento/.style={line width=0.8pt}]
+
+  % --- Linha 1: Humano (bursty) ---
+  \draw[->, thick, gray] (0,2.4) -- (12,2.4);
+  \node[left=0.1cm, font=\small\bfseries, color=HumanGreen!60!black] at (0,2.4) {\faUser\ Humano};
+  \foreach \x in {0.4,0.6,0.8,1.1,1.4,1.7,4.5,4.8,5.0,5.3,5.6,8.2,8.5,8.8,9.0,9.3,9.5}{
+    \draw[evento, HumanGreen] (\x,2.2) -- (\x,2.6);
+  }
+  \node[right, font=\small\bfseries, color=HumanGreen!60!black] at (12.2,2.4) {CV $>1$};
+
+  % --- Linha 2: Bot gamma-lognormal (mimico, bursty) ---
+  \draw[->, thick, gray] (0,0.8) -- (12,0.8);
+  \node[left=0.1cm, font=\small\bfseries, color=BotGL] at (0,0.8) {\faRobot\ Bot $\gamma$-LogNorm};
+  \foreach \x in {0.5,0.7,0.9,1.2,3.6,3.9,4.1,4.4,6.6,6.9,7.1,7.4,9.7,9.9,10.2}{
+    \draw[evento, BotGL] (\x,0.6) -- (\x,1.0);
+  }
+  \node[right, font=\small\bfseries, color=BotGL] at (12.2,0.8) {CV $>1$};
+
+  % --- Linha 3: Bot ritmico ---
+  \draw[->, thick, gray] (0,-0.8) -- (12,-0.8);
+  \node[left=0.1cm, font=\small\bfseries, color=BotRed] at (0,-0.8) {\faRobot\ Bot rítmico};
+  \foreach \x in {0.6,1.4,2.2,3.0,3.8,4.6,5.4,6.2,7.0,7.8,8.6,9.4,10.2}{
+    \draw[evento, BotRed] (\x,-1.0) -- (\x,-0.6);
+  }
+  \node[right, font=\small\bfseries, color=BotRed] at (12.2,-0.8) {CV $\approx 0$};
+
+  % --- Linha 4: Bot poissoniano ---
+  \draw[->, thick, gray] (0,-2.4) -- (12,-2.4);
+  \node[left=0.1cm, font=\small\bfseries, color=AccentColor] at (0,-2.4) {\faRobot\ Bot Poisson};
+  \foreach \x in {0.5,1.1,1.4,2.6,3.3,4.1,4.4,5.9,7.2,7.5,8.1,9.4,10.0}{
+    \draw[evento, AccentColor] (\x,-2.6) -- (\x,-2.2);
+  }
+  \node[right, font=\small\bfseries, color=AccentColor] at (12.2,-2.4) {CV $\approx 1$};
+
+  \node[font=\small, color=gray] at (10.8,-3.0) {tempo $\to$};
+\end{tikzpicture}
+\end{center}
+
+\vspace{0.05cm}
+\begin{center}
+{\small O \textbf{MMPP} (Poisson modulado por estados cognitivos) prevê $\text{CV}>1$ para o humano.\\
+O mímico \textit{gamma-lognormal} reproduz esse regime: \alert{distinguir os dois vai exigir a estrutura fina, não só o CV.}}
+\end{center}
+\end{frame}
+
+% Slide 5: As 4 features e a confirmação
+\begin{frame}{As 4 \textit{features}: previstas pela teoria, confirmadas no dado}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+        \small
+        \begin{table}
+        \begin{tabular}{@{}ll@{}}
+        \toprule
+        \textbf{\textit{Feature}} & \textbf{Propriedade do MMPP} \\
+        \midrule
+        \texttt{iat\_cv}    & Sobre-dispersão das taxas \\
+        \texttt{hurst\_iat} & Persistência dos estados \\
+        \texttt{frac\_gt3s} & Cauda do estado ``pensar'' \\
+        \texttt{max\_gap}   & Pausa extrema da cauda \\
+        \bottomrule
+        \end{tabular}
+        \end{table}
+        \vspace{0.2cm}
+        {\footnotesize \textit{Colineares} (\textit{burstiness}, \texttt{frac\_gt1s/5s}) removidas na EDA.}
+        \end{column}
+        \begin{column}{0.44\textwidth}
+            \begin{center}
+            \includegraphics[width=\linewidth]{00_thesis_confirmation.png}
+            \end{center}
+            {\footnotesize \textbf{CV $>1$ em 60/60} sessões (mediana 5,4). O modelo dá o \textit{porquê}; a EDA dá o \textit{quanto}.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% Slide 6: Humano vs Bot, o achado em camadas
+\begin{frame}{Humano vs.\ \textit{Bot}: um achado em camadas}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{alertblock}{Camada 1 -- \textit{timing} por página}
+            O CV separa a automação ingênua, mas o \textbf{mímico engana} (85\% de sobreposição).
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Camada 2 -- estrutura por pacote}
+            \texttt{hurst\_iat} e \texttt{frac\_gt3s} separam \textbf{todas as variantes} ($p<0{,}0001$), inclusive o mímico.
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.2cm}
+    \begin{center}
+    \includegraphics[width=0.96\textwidth]{06_human_vs_bot.png}\\
+    {\footnotesize Em Hurst e fração de \textit{gaps} $>$3\,s, todos os \textit{bots} (inclusive o mímico $\gamma$/LogNorm) caem abaixo do humano.}
+    \end{center}
+\end{frame}
+
+% Slide 7: O modelo detecta (Isolation Forest)
+\begin{frame}{O Modelo Detecta: Isolation Forest}
+    \begin{center}
+    \includegraphics[width=0.62\textwidth]{07_if_scores.png}
+    \end{center}
+    \begin{itemize}
+        \item Treinado \textbf{apenas} nas 60 sessões humanas, sem ver nenhum \textit{bot}.
+        \item \textit{Bots} recebem escores mais anômalos: o modelo aprendeu a \textbf{direção correta}.
+        \item Falta \textbf{calibrar} o limiar (ROC, falsos positivos): trabalho do 2º semestre.
+    \end{itemize}
+\end{frame}
+
+% Slide 7: Extensão e próximos passos
+\begin{frame}{Extensão e Próximos Passos}
+    \begin{block}{Curricularização da Extensão}
+        \begin{itemize}
+            \item Questionário aplicado a profissionais de EAD nos 4 aspectos: benefício social, acessibilidade, sustentabilidade (ODS 4 e 10) e ética/privacidade.
+            \item Foco: uma solução \textit{server-side}, sem câmera nem dado pessoal, viável para a rede pública.
+        \end{itemize}
+    \end{block}
+    \begin{block}{2º Semestre (Inteligência Artificial)}
+        \begin{itemize}
+            \item Calibrar o Isolation Forest: limiar, curva ROC e taxa de falsos positivos.
+            \item Ablação \textit{timing} vs.\ volume e \textit{bots} mais realistas (Selenium, múltiplos IPs).
+        \end{itemize}
+    \end{block}
+\end{frame}
+
+% Slide Final
+\begin{frame}
+    \centering
+    \vspace{1cm}
+    \Huge \textcolor{TechBlue}{\textbf{Obrigado!}} \\
+    \vspace{0.8cm}
+    \Large \textcolor{gray}{Eduardo Maravieski Morale}
+
+    \vspace{0.8cm}
+
+    \Large \textcolor{gray}{Eduardo.Maravieski@usp.br}
+\end{frame}
+
+\end{document}
