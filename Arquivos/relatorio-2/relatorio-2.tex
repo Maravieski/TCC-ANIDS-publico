@@ -8,6 +8,7 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{xcolor}
 \usepackage{float}
 
@@ -31,7 +32,7 @@
 {\Large\textbf{\textcolor{red}{DOCUMENTO EM ELABORAÇÃO: NÃO É A VERSÃO FINAL}}}
 \end{center}
 \vspace{4pt}
-\small Esta é uma versão de trabalho do 2º Relatório Parcial. As seções já preenchidas refletem resultados consolidados (infraestrutura, coleta, gate de qualidade, pipeline e Análise Exploratória de Dados do baseline humano). As seções marcadas como \textit{[Pendente]} dependem de etapas ainda em curso na data desta versão: (i) a coleta e o processamento do tráfego dos \textit{bots} (comparação humano vs.\ bot e modelagem com Isolation Forest) e (ii) as respostas ao questionário de extensão. Números, figuras e redação estão sujeitos a revisão até a entrega.
+\small Esta é uma versão de trabalho do 2º Relatório Parcial. As seções já preenchidas refletem resultados consolidados (infraestrutura, coleta, gate de qualidade, pipeline, Análise Exploratória de Dados do baseline humano e comparação humano vs.\ \textit{bot} com Isolation Forest). O único conteúdo ainda \textit{[Pendente]} são as \textbf{respostas ao questionário de extensão} (Seção~\ref{sec:extensao}), aguardando o retorno do público-alvo. Números, figuras e redação estão sujeitos a revisão até a entrega.
 }}
 \end{center}
 
@@ -53,7 +54,7 @@ Este projeto propõe um sistema de detecção de intrusão baseado em anomalias 
 
 A hipótese central é que o tráfego de rede HTTP de um humano realizando uma prova exibe \textbf{alta dispersão temporal} (coeficiente de variação do tempo entre pacotes, $\text{CV} > 1$), porque o aluno lê, pensa e responde com pausas irregulares, ao passo que automações tendem a um ritmo regular. O algoritmo-alvo é o \textbf{Isolation Forest}, não supervisionado, treinado apenas em sessões humanas legítimas.
 
-Enquanto o 1º Relatório consolidou a definição do projeto e a infraestrutura, este 2º Relatório entrega o núcleo metodológico planejado para esta fase do cronograma: a \textbf{validação empírica do baseline estatístico humano}. Especificamente, apresenta (i) a coleta de um conjunto real de 60 sessões de prova de 33 participantes distintos, com um \textit{gate} de qualidade documentado; (ii) o \textit{pipeline} de processamento de \textit{pcap} bruto a vetor de \textit{features} por sessão; e (iii) a Análise Exploratória de Dados (EDA) que valida a hipótese $\text{CV} > 1$ no próprio dado e da qual emerge o conjunto final de \textit{features}. A comparação quantitativa com tráfego de \textit{bots} e o treinamento do modelo encontram-se em andamento e estão marcados como pendentes ao longo do texto.
+Enquanto o 1º Relatório consolidou a definição do projeto e a infraestrutura, este 2º Relatório entrega o núcleo metodológico planejado para esta fase do cronograma: a \textbf{validação empírica do baseline estatístico humano} e uma \textbf{primeira comparação quantitativa com tráfego de \textit{bots}}. Especificamente, apresenta (i) a coleta de um conjunto real de 60 sessões de prova de 33 participantes distintos, com um \textit{gate} de qualidade documentado; (ii) o \textit{pipeline} de processamento de \textit{pcap} bruto a vetor de \textit{features} por sessão; (iii) a Análise Exploratória de Dados (EDA) que valida a hipótese $\text{CV} > 1$ no próprio dado e da qual emerge o conjunto final de \textit{features}; e (iv) a comparação com 90 sessões de \textit{bot} (três variantes), incluindo o \textit{scoring} por Isolation Forest treinado apenas no baseline humano, cujo achado principal é uma detecção em \textbf{camadas de sofisticação} (Seção~\ref{sec:humanobot}).
 
 % ============================================================
 \section{Infraestrutura de Coleta}
@@ -128,6 +129,50 @@ A afirmação de que o tráfego humano é disperso ($\text{CV}>1$), auto-similar
     \item \textbf{Barabási (2005)} leva a cauda pesada ao \textbf{nível do indivíduo}: a sequência de ações de uma única pessoa segue uma distribuição de cauda pesada de tempos entre eventos, gerada por um modelo de fila por prioridade, rejeitando explicitamente o Poisson. Fecha a lacuna entre os resultados agregados acima e a afirmação deste trabalho, que é sobre uma \textit{única sessão de um único humano}.
     \item \textbf{Scott \& Smyth (2003)} aplicam o \textbf{Markov Modulated Poisson Process (MMPP)} à taxa de cliques de um usuário navegando na web. Isso sustenta a justificativa generativa adotada: as \textit{features} deste trabalho são funcionais dos momentos de uma distribuição do tipo MMPP (e não parâmetros estimados), e qualquer MMPP com taxas distintas prediz matematicamente $\text{CV}>1$.
 \end{itemize}
+
+% ============================================================
+\section{Origem Generativa das \textit{Features}: o MMPP}
+\label{sec:mmpp}
+% ============================================================
+
+Uma crítica natural a qualquer conjunto de \textit{features} é: por que \textit{estas} e não outras? Para que a seleção não seja apenas empírica (um subproduto da EDA), este trabalho a ancora em um \textbf{modelo generativo} do comportamento do aluno em prova: o \textbf{Processo de Poisson Modulado por Markov} (\textit{Markov Modulated Poisson Process}, MMPP).
+
+\subsection{O modelo e sua raiz}
+
+Um MMPP é um processo de Poisson cuja taxa de chegada é \textbf{modulada} por uma cadeia de Markov latente: o sistema transita entre estados ocultos e, em cada estado, gera eventos a uma taxa própria. No contexto de uma prova, os estados latentes correspondem a \textbf{modos cognitivos} do aluno, \textit{Leitura} (interação esparsa, pausas longas), \textit{Deliberação} (quase sem tráfego) e \textit{Interação} (rajada de requisições ao responder ou navegar). O aluno alterna entre esses modos de forma não observável; o que se captura é apenas a série de \textit{timestamps} dos pacotes que essa alternância produz.
+
+A ideia de modular um Poisson por estados latentes tem raiz nas telecomunicações: Brady (1969) já modela uma conversa telefônica como um interlocutor transitando entre estados de fala e silêncio, e observa que os \textit{silêncios} (pausas) fogem do ajuste exponencial simples, o análogo direto das pausas cognitivas. Scott \& Smyth (2003) aplicam o MMPP exatamente ao caso deste trabalho (a taxa de cliques de um usuário na web), e Barabási (2005) fornece o mecanismo no nível do indivíduo (fila por prioridade), que gera a mesma cauda pesada de tempos entre eventos.
+
+\subsection{A consequência matemática: $\text{CV}>1$}
+
+O ponto central é que a alternância de taxas produz, no agregado da sessão, uma distribuição de tempos entre pacotes (IAT) do tipo \textbf{hiperexponencial} (mistura de exponenciais). Para tal mistura, o coeficiente de variação satisfaz
+\[
+\text{CV}^2 \;=\; \frac{\operatorname{Var}(\text{IAT})}{\mathbb{E}[\text{IAT}]^2} \;\geq\; 1,
+\]
+com igualdade apenas no caso degenerado de \textbf{uma única taxa} (Poisson puro, $\text{CV}=1$). Ou seja: qualquer aluno que alterne entre um modo lento (ler, pensar) e um modo rápido (interagir) gera, \textbf{por construção}, $\text{CV}>1$. Um \textit{bot} de \textit{sleep} fixo colapsa para $\text{CV}\approx0$ (determinístico) e um \textit{bot} de \textit{sleep} exponencial para $\text{CV}\approx1$ (Poisson de taxa única): ambos vivem justamente nas fronteiras que o MMPP humano ultrapassa. A separação não é um artefato do dado, é uma \textbf{predição do modelo}.
+
+\subsection{De momentos a \textit{features}}
+
+A lição metodológica decisiva (e o erro de uma prova de conceito inicial, descartada) é que \textbf{não se estimam os parâmetros do MMPP} (as taxas $\lambda_i$ e a matriz de transição $Q$), tarefa mal-condicionada com sessões curtas. Em vez disso, medem-se as \textbf{consequências estatísticas} do modelo, os funcionais dos momentos da distribuição que ele gera. Cada uma das quatro \textit{features} finais é uma dessas assinaturas:
+
+\begin{table}[H]
+\centering
+\small
+\caption{Cada \textit{feature} final como assinatura mensurável de uma propriedade prevista pelo MMPP.}
+\label{tab:mmppfeat}
+\begin{tabular}{l p{9.5cm}}
+\toprule
+\textbf{Feature} & \textbf{Propriedade do MMPP que ela captura} \\
+\midrule
+\texttt{iat\_cv}    & Sobre-dispersão da mistura de taxas (2º momento; hiperexponencial $\Rightarrow \text{CV}>1$). \\
+\texttt{hurst\_iat} & Persistência dos estados latentes, que gera dependência de longo alcance / auto-similaridade (Leland et al.\ 1994). \\
+\texttt{frac\_gt3s} & Massa na cauda vinda do estado lento de leitura/deliberação (\textit{think time}, Crovella \& Bestavros 1997). \\
+\texttt{max\_gap}   & Evento extremo da cauda pesada do estado lento no nível individual (Barabási 2005). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Dessa forma, a EDA (Seção~\ref{sec:eda}) não \textit{escolhe} as \textit{features} de forma arbitrária: ela \textbf{mede, no dado real, as quantidades que o MMPP prevê serem discriminantes} e confirma que todas apontam na direção esperada. O modelo generativo dá o \textit{porquê}; a EDA dá o \textit{quanto}.
 
 % ============================================================
 \section{Análise Exploratória de Dados (EDA) do Baseline Humano}
@@ -226,20 +271,92 @@ Por fim, comparam-se as medianas das \textit{features} entre as 48 sessões unid
 \end{figure}
 
 % ============================================================
-\section{Comparação Preliminar: Humano vs.\ \textit{Bot}}
+\section{Comparação Humano vs.\ \textit{Bot}}
+\label{sec:humanobot}
 % ============================================================
 
-\textit{[Pendente: aguarda coleta e processamento do tráfego dos \textit{bots}.]}
-
-Para validar o poder discriminativo das \textit{features}, foram implementados três geradores de \textit{bot} que respondem às provas no Moodle, diferenciados pela distribuição do tempo de espera entre páginas, calibrado para ter ordem de grandeza compatível com a mediana humana:
+Para avaliar o poder discriminativo das \textit{features}, foram implementados três geradores de \textit{bot} que respondem às provas no Moodle, diferenciados pela distribuição do tempo de espera entre páginas, calibrado para ter ordem de grandeza compatível com a mediana humana:
 
 \begin{itemize}[leftmargin=*]
-    \item \textbf{Constante} (\textit{sleep} fixo): $\text{CV} \approx 0$, caso trivial.
+    \item \textbf{Constante} (\textit{sleep} fixo): $\text{CV} \approx 0$, automação trivial.
     \item \textbf{Poisson} (\textit{sleep} exponencial): $\text{CV} \approx 1$, \textit{bot} aleatório simples; é exatamente o regime que Paxson \& Floyd (1995) mostram ser insuficiente para tráfego humano.
-    \item \textbf{Gamma-lognormal} ($\text{CV} > 1$): caso difícil, \textit{bot} sofisticado que tenta imitar a dispersão humana.
+    \item \textbf{Gamma-lognormal} ($\text{CV} > 1$): o caso difícil, um \textit{bot} sofisticado (mímico) que tenta reproduzir a dispersão humana.
 \end{itemize}
 
-Nesta versão, a coleta encontra-se em fase de \textit{teste}. As subseções a seguir (distribuições das quatro \textit{features} por grupo; \textit{scoring} com Isolation Forest treinado apenas no baseline humano; e análise de ablação separando \textit{features} de \textit{timing} de \textit{features} de volume) serão preenchidas após o processamento dos dados de \textit{bot} pela mesma \textit{pipeline} das sessões humanas.
+Coletaram-se \textbf{90 sessões de \textit{bot}} (30 por variante, balanceadas pelas três provas), processadas pela \textbf{mesma \textit{pipeline}} das sessões humanas (recorte, CICFlowMeter e matriz de \textit{features} por sessão). A análise revela um resultado em \textbf{duas camadas}, mais rico do que a hipótese estrita inicial previa.
+
+\subsection{Camada 1 -- \textit{timing} no nível de página: o limite do critério univariado}
+
+Antes de aplicar o modelo multivariado, testou-se a versão mais simples da hipótese: o coeficiente de variação do \textit{gap} entre \textit{páginas} (\texttt{gap\_CV}) separaria humano de \textit{bot}? A Tabela~\ref{tab:pagegap} mostra que \textbf{não para o adversário sofisticado}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Coeficiente de variação do \textit{gap} entre páginas (\texttt{gap\_CV}) e sobreposição com a distribuição humana.}
+\label{tab:pagegap}
+\begin{tabular}{l c c c}
+\toprule
+\textbf{Grupo} & \textbf{\texttt{gap\_CV} mediano} & \textbf{Faixa} & \textbf{Sobreposição c/ humano} \\
+\midrule
+Humano ($N=60$)   & 1,192 & 0,836 -- 4,531 & (referência) \\
+Constante          & 0,000 & 0 -- 0         & 0\,\% \\
+Poisson            & 0,802 & 0,430 -- 1,175 & 48\,\% \\
+Gamma-lognormal    & 1,156 & 0,679 -- 2,011 & \textbf{85\,\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O critério univariado separa a automação determinística de forma perfeita (constante, 0\,\% de sobreposição), mas o \textit{bot} gamma-lognormal, calibrado para imitar a dispersão humana, \textbf{cai dentro da distribuição humana} (mediana 1,156 vs.\ 1,192; 85\,\% de sobreposição), como ilustra a Figura~\ref{fig:pagegap}. Registra-se, portanto, um \textbf{resultado negativo honesto}: a \textit{forma} do \textit{timing} entre páginas, isoladamente, não distingue um mímico estatístico bem construído de um humano.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{page_gap_cv.png}
+\caption{Distribuição de \texttt{gap\_CV} no nível de página. A automação determinística (constante) destaca-se, mas o \textit{bot} gamma-lognormal sobrepõe-se à cauda humana.}
+\label{fig:pagegap}
+\end{figure}
+
+\subsection{Camada 2 -- \textit{timing} no nível de pacote: a estrutura fina separa o mímico}
+
+A tese, contudo, não se apoia em uma métrica única no nível de página, e sim no conjunto \textbf{multivariado} de \textit{features} extraídas no nível de \textbf{pacote}. A Tabela~\ref{tab:humanobot} compara as quatro \textit{features} entre humanos e cada variante de \textit{bot} (teste de Mann--Whitney~U).
+
+\begin{table}[H]
+\centering
+\small
+\caption{Medianas das quatro \textit{features} por grupo e significância vs.\ humano (Mann--Whitney~U). \mbox{*** $= p<0{,}0001$}; \textit{ns} $=$ não significativo.}
+\label{tab:humanobot}
+\begin{tabular}{l c c c c}
+\toprule
+\textbf{Feature} & \textbf{Humano} & \textbf{Constante} & \textbf{Poisson} & \textbf{Gamma-lognormal} \\
+\midrule
+\texttt{iat\_cv}    & 5,37  & 5,32 (\textit{ns})  & 7,01 (***)  & 8,66 (***) \\
+\texttt{hurst\_iat} & 0,625 & 0,428 (***) & 0,495 (***) & 0,506 (***) \\
+\texttt{frac\_gt3s} & 0,080 & 0,034 (***) & 0,032 (***) & 0,027 (***) \\
+\texttt{max\_gap} (s) & 92,9 & 52,5 (sig)  & 155,6 (\textit{ns}) & 174,7 (sig) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O achado central: \texttt{hurst\_iat} e \texttt{frac\_gt3s} separam \textbf{as três variantes} com $p<0{,}0001$, \textbf{inclusive o \textit{bot} gamma-lognormal} que havia derrotado o critério de página. A interpretação é direta: o mímico reproduz a \textit{duração} das pausas entre páginas, mas não reproduz a \textbf{estrutura de dependência de longo alcance dos pacotes} (Hurst 0,506 vs.\ 0,625 humano) nem a fração de \textit{gaps} longos no nível de pacote (0,027 vs.\ 0,080). Nota-se, por outro lado, que \texttt{iat\_cv} não distingue o \textit{bot} constante no nível de pacote (ambos $\approx 5{,}3$): o CV discrimina no nível de página, não de pacote, o que reforça a necessidade de um conjunto \textbf{multivariado} em vez de uma métrica isolada. A Figura~\ref{fig:humanobot} mostra as distribuições das quatro \textit{features} por grupo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{06_human_vs_bot.png}
+\caption{Distribuições (\textit{violin plots}) das quatro \textit{features} finais para humanos e as três variantes de \textit{bot}.}
+\label{fig:humanobot}
+\end{figure}
+
+\subsection{\textit{Scoring} com Isolation Forest}
+
+Por fim, treinou-se um Isolation Forest \textbf{apenas} nas 60 sessões humanas (as quatro \textit{features} de \textit{timing}) e pontuaram-se as 90 sessões de \textit{bot} (Figura~\ref{fig:ifscores}). Os humanos concentram-se em escores mais altos (aproximadamente 0,05 a 0,17) e os \textit{bots} em escores mais baixos (0,00 a 0,05), com parte das sessões gamma-lognormal já em escore negativo (abaixo do limiar padrão). O modelo, treinado sem jamais ver um \textit{bot}, \textbf{aprendeu a direção correta}: as automações são sistematicamente mais anômalas que o baseline humano. A calibração do limiar de decisão (e a consequente análise de falsos positivos e curva ROC) é trabalho da fase de modelagem do segundo semestre.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{07_if_scores.png}
+\caption{Escores do Isolation Forest treinado apenas no baseline humano. Escores mais baixos indicam maior anomalia; os \textit{bots} deslocam-se sistematicamente para a região anômala.}
+\label{fig:ifscores}
+\end{figure}
+
+\paragraph{Síntese.} Emerge uma leitura em \textbf{camadas de sofisticação}: a automação determinística é separável de forma trivial; o mímico estatístico calibrado derrota o critério de \textit{timing} no nível de página, mas é capturado pela estrutura fina do tráfego no nível de pacote (Hurst e fração de \textit{gaps} longos) e pelo modelo multivariado. É um resultado preliminar (o Isolation Forest ainda não foi calibrado), mas indica que a separação humano vs.\ \textit{bot} por padrão temporal é viável mesmo contra um adversário que tenta imitar a dispersão humana.
 
 % ============================================================
 \section{Limitações}
@@ -251,7 +368,8 @@ Em linha com a honestidade metodológica exigida, registram-se as seguintes limi
 \begin{enumerate}[leftmargin=*]
     \item \textbf{Direcionalidade.} Cerca de 80\% das sessões são unidirecionais (servidor$\rightarrow$cliente), consequência do \textit{bug} de captura já descrito. O sinal de \textit{timing} preserva-se nesse sentido (toda resposta é disparada por uma requisição), e o conjunto de \textit{features} foi padronizado nessa direção; a comparação uni vs.\ bi (Seção~\ref{sec:eda}) mostra valores da mesma ordem. Ainda assim, a direção da requisição não está disponível para a maioria das sessões.
     \item \textbf{Tamanho da amostra.} Com 60 sessões de 33 participantes, trata-se de um baseline \textbf{preliminar}, não de um modelo final. A coleta bidirecional prossegue de forma assíncrona rumo à meta ideal.
-    \item \textbf{\textit{Bots} ainda não incorporados.} A comparação humano vs.\ \textit{bot} desta versão é preliminar; a coleta completa de \textit{bots} está prevista para o segundo semestre.
+    \item \textbf{Realismo dos \textit{bots}.} As três variantes são geradas por requisições HTTP diretas (sem navegador), com um único IP de origem. Faltam \textit{bots} baseados em navegador (por exemplo, Selenium, que carregaria CSS/JS/imagens como um cliente real) e de múltiplos IPs. Por isso a análise se apoia deliberadamente nas \textit{features} de \textbf{\textit{timing}}, e não no volume de tráfego, que separaria essas automações minimalistas de forma trivial mas frágil a evasão (\textit{shortcut learning}, Geirhos et al.\ 2020).
+    \item \textbf{Modelo ainda não calibrado.} O Isolation Forest desta versão já pontua os \textit{bots} na direção correta (Seção~\ref{sec:humanobot}), porém o limiar de decisão, a curva ROC e a taxa de falsos positivos são trabalho da fase de modelagem do segundo semestre; os resultados são, portanto, uma validação preliminar do poder discriminativo, não um classificador final.
     \item \textbf{\texttt{max\_gap} e duração.} Esta \textit{feature} correlaciona-se fortemente com a duração da sessão ($r = 0{,}74$) e deve ser usada com cautela ou normalizada na modelagem.
 \end{enumerate}
 
@@ -262,15 +380,16 @@ Em linha com a honestidade metodológica exigida, registram-se as seguintes limi
 Para o segundo semestre (foco em \textit{Machine Learning}), seguindo o cronograma do projeto:
 
 \begin{itemize}[leftmargin=*]
-    \item Concluir a coleta de \textit{bots} (10--20 sessões por variante) e processá-las pela mesma \textit{pipeline}.
-    \item Treinar o Isolation Forest sobre as quatro \textit{features} de \textit{timing} do baseline humano.
-    \item Conduzir a análise de \textbf{ablação}: testar o modelo com \textit{features} de volume (pacotes e \textit{bytes} por página) para confirmar que a detecção se apoia no padrão temporal real, e não em um atalho de volume frágil a evasão.
-    \item Calibrar o Score de Confiança por sessão e analisar a taxa de falsos positivos.
+    \item \textbf{Calibrar o Isolation Forest}: definir o limiar de decisão, levantar a curva ROC e medir a taxa de falsos positivos, convertendo os escores atuais em um Score de Confiança operacional por sessão.
+    \item Conduzir a análise de \textbf{ablação}: comparar o modelo de \textit{timing} com um que inclua \textit{features} de volume (pacotes e \textit{bytes} por página), para confirmar que a detecção se apoia no padrão temporal real, e não em um atalho de volume frágil a evasão.
+    \item Ampliar o realismo dos \textit{bots}: incluir automação baseada em navegador (Selenium) e múltiplos IPs, para mapear onde o sinal de volume se dissolve e o de \textit{timing} permanece.
+    \item Aumentar o baseline humano de forma assíncrona rumo à meta ideal, reforçando a robustez estatística.
     \item Consolidar os resultados na redação da monografia.
 \end{itemize}
 
 % ============================================================
 \section{Curricularização da Extensão}
+\label{sec:extensao}
 % ============================================================
 
 \subsection{Questionário Aplicado}
@@ -314,6 +433,9 @@ Como parte das atividades de curricularização da extensão, formulou-se um que
 
     \item PAXSON, V.; FLOYD, S. \textbf{Wide-Area Traffic: The Failure of Poisson Modeling}. \textit{IEEE/ACM Transactions on Networking}, v.~3, n.~3, 1995.\\
     \textbf{Resumo:} Mostra empiricamente que as chegadas não são Poisson, fundamentando o $\text{CV}>1$ humano e a detectabilidade do \textit{bot} de regime Poisson.
+
+    \item BRADY, P. T. \textbf{A Model for Generating On-Off Speech Patterns in Two-Way Conversation}. \textit{Bell System Technical Journal}, v.~48, n.~7, p.~2445--2472, 1969.\\
+    \textbf{Resumo:} Raiz histórica do MMPP em telecomunicações: modela a conversa como transições de Poisson entre estados de fala/silêncio e já observa que as pausas fogem do exponencial simples, antecipando a dispersão das pausas humanas.
 
     \item SCOTT, S.; SMYTH, P. \textbf{The Markov Modulated Poisson Process and Markov Poisson Cascade with Applications to Web Traffic Modelling}. \textit{Bayesian Statistics}, v.~7, 2003.\\
     \textbf{Resumo:} Aplica o MMPP à taxa de cliques de usuário na web, fornecendo a justificativa generativa de que as \textit{features} são funcionais dos momentos da distribuição.
