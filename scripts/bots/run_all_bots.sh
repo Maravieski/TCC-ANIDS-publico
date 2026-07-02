@@ -38,8 +38,8 @@ PAUSA_BLOCO=30   # segundos entre (bot × prova) consecutivos (separa janelas no
 PROVAS=(A B C)   # cada personalidade roda as 3 provas
 GL_SHAPE=0.5     # shape do Gamma fixo em todos os GL bots
 
-LOG="$ROOT/eda/bot_sessions.jsonl"
-PROGRESS="$ROOT/eda/bot_run_progress.txt"
+LOG="$ROOT/data/eda/bot_sessions.jsonl"
+PROGRESS="$ROOT/data/eda/bot_run_progress.txt"
 
 TOTAL_OK=0
 TOTAL_ERR=0

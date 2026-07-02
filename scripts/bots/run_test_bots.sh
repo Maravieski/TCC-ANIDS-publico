@@ -18,7 +18,7 @@ DELAY_CONSTANTE=75
 SCALE_POISSON=75
 GL_SHAPE=0.5; GL_GSCALE=150; GL_LNMU=3.5; GL_LNSIGMA=1.2
 
-LOG="$ROOT/eda/bot_sessions.jsonl"
+LOG="$ROOT/data/eda/bot_sessions.jsonl"
 TOTAL_OK=0; TOTAL_ERR=0
 
 ts()  { date -u '+%H:%M:%S UTC'; }

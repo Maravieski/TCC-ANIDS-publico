@@ -9,16 +9,16 @@ Para cada sessão `ok` do manifesto:
   - direção (UNI/BI) pela presença de pacotes cliente→servidor
   - n_flows e bytes servidor→cliente do CSV do CICFlowMeter
 
-Saída: eda/feature_matrix_sessao.csv
+Saída: data/eda/feature_matrix_sessao.csv
 """
 import csv, glob, math, os, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SESS = ROOT / "Datasets/sessoes"
-CICF = ROOT / "cicflow_output"
+SESS = ROOT / "data/Datasets/sessoes"
+CICF = ROOT / "data/cicflow_output"
 MAN = SESS / "manifest_recorte.csv"
-OUTDIR = ROOT / "eda"
+OUTDIR = ROOT / "data/eda"
 OUT = OUTDIR / "feature_matrix_sessao.csv"
 SERVER = "10.0.0.59"
 N_PAGES = 12  # todas as provas têm 12 questões/páginas

@@ -94,7 +94,7 @@ def build_parser() -> argparse.ArgumentParser:
                    help="Número de tentativas a executar")
     p.add_argument("--intervalo", type=float, default=60.0,
                    help="Segundos entre sessões consecutivas")
-    p.add_argument("--log", default="eda/bot_sessions.jsonl",
+    p.add_argument("--log", default="data/eda/bot_sessions.jsonl",
                    help="Arquivo de log (JSONL); appenda se já existe")
     p.add_argument("--url", default=MOODLE_URL,
                    help="URL base do Moodle")

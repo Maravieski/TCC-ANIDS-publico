@@ -2,8 +2,8 @@
 # run_cicflow.sh — roda o CICFlowMeter (python, 0.5.0) sobre as sessões válidas.
 #
 # Dirigido pelo manifesto: processa só as linhas status='ok' de
-# Datasets/sessoes/manifest_recorte.csv (exclui backups .contaminated/.multidevice
-# e a pasta _dropped/ automaticamente). Saída: 1 CSV por sessão em cicflow_output/.
+# data/Datasets/sessoes/manifest_recorte.csv (exclui backups .contaminated/.multidevice
+# e a pasta _dropped/ automaticamente). Saída: 1 CSV por sessão em data/cicflow_output/.
 #
 # Os pcaps são HTTP servidor↔cliente; nas sessões unidirecionais (janela do bug)
 # o 1º pacote do flow é do servidor → fwd_* populado, bwd_* zerado (esperado).
@@ -13,8 +13,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SESS=Datasets/sessoes
-OUT=cicflow_output
+SESS=data/Datasets/sessoes
+OUT=data/cicflow_output
 MAN=$SESS/manifest_recorte.csv
 mkdir -p "$OUT"
 

@@ -23,6 +23,8 @@ Bibliografia/*.pdf
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+# exceção: proveniência bruta da coleta de bots (não é auxiliar LaTeX)
+!data/eda/*.log
 
 # === material de estudo pessoal (nao versionar) ===
 # roadmap e fichas de preparacao para a apresentacao; caderno pessoal

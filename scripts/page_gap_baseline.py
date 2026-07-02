@@ -11,18 +11,18 @@ Para cada sessão humana `ok` do manifesto computa, SOBRE OS GAPS (não sobre to
 e compara com os bots (delays ground-truth do bot_sessions.jsonl), aplicando o MESMO
 filtro >1s aos delays do bot para ser maçã-com-maçã.
 
-Saída: eda/page_gap_summary.txt  +  eda/plots/page_gap_cv.png
+Saída: data/eda/page_gap_summary.txt  +  data/eda/plots/page_gap_cv.png
 """
 import csv, json, math, subprocess, sys
 from pathlib import Path
 import statistics as st
 
 ROOT = Path(__file__).resolve().parent.parent
-SESS = ROOT / "Datasets/sessoes"
+SESS = ROOT / "data/Datasets/sessoes"
 MAN = SESS / "manifest_recorte.csv"
-BOTS = ROOT / "eda/bot_sessions.jsonl"
-OUTTXT = ROOT / "eda/page_gap_summary.txt"
-PLOTDIR = ROOT / "eda/plots"
+BOTS = ROOT / "data/eda/bot_sessions.jsonl"
+OUTTXT = ROOT / "data/eda/page_gap_summary.txt"
+PLOTDIR = ROOT / "data/eda/plots"
 SERVER = "10.0.0.59"
 THRESH = 1.0  # s; fronteira página vs intra-burst (DC21)
 

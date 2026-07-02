@@ -51,10 +51,10 @@ Uma linha por tentativa `finished`: `login, prova, timestart, timefinish, win_st
 
 ## `qa_recorte.py` — QA dos recortes (offline)
 
-Auditoria em lote dos pcaps de `Datasets/sessoes/` contra o `manifest_recorte.csv`: para cada sessão `ok`, extrai IPs distintos (+ contagem de pacotes) e a janela temporal real (`tcpdump -ttn`) e cruza com o esperado. Roda **offline** (só precisa de `tcpdump` + os pcaps), útil quando a VPS está inacessível.
+Auditoria em lote dos pcaps de `data/Datasets/sessoes/` contra o `manifest_recorte.csv`: para cada sessão `ok`, extrai IPs distintos (+ contagem de pacotes) e a janela temporal real (`tcpdump -ttn`) e cruza com o esperado. Roda **offline** (só precisa de `tcpdump` + os pcaps), útil quando a VPS está inacessível.
 
 ```bash
-python3 scripts/qa_recorte.py     # lê Datasets/sessoes/ (caminho fixo no topo do script)
+python3 scripts/qa_recorte.py     # lê data/Datasets/sessoes/ (caminho fixo no topo do script)
 ```
 
 Flags: `IP_EXTRA` (vazamento de outra sessão), `IP_FALTANDO`, `FORA_JANELA`, `VAZIO`, `SEM_SERVIDOR`. Entende `split_gap` (cada bloco num IP/sub-janela) e `multi_ip_handover` (vários IPs esperados). Foi como se achou a contaminação do `participante011_A_b2` (DC12).
@@ -63,7 +63,7 @@ Flags: `IP_EXTRA` (vazamento de outra sessão), `IP_FALTANDO`, `FORA_JANELA`, `V
 
 ## `run_cicflow.sh` — CICFlowMeter → CSV por sessão
 
-Roda o `cicflowmeter` (python 0.5.0, no virtualenv `default`) sobre cada sessão `ok` do `manifest_recorte.csv` → 1 CSV de 82 features por sessão em `cicflow_output/`. Dirigido pelo manifesto, então exclui backups (`.contaminated`/`.multidevice`) e `_dropped/` sozinho; idempotente (pula CSV que já existe, `FORCE=1` reprocessa).
+Roda o `cicflowmeter` (python 0.5.0, no virtualenv `default`) sobre cada sessão `ok` do `manifest_recorte.csv` → 1 CSV de 82 features por sessão em `data/cicflow_output/`. Dirigido pelo manifesto, então exclui backups (`.contaminated`/`.multidevice`) e `_dropped/` sozinho; idempotente (pula CSV que já existe, `FORCE=1` reprocessa).
 
 ```bash
 scripts/run_cicflow.sh            # processa as 60 sessões válidas
@@ -76,7 +76,7 @@ Nas sessões unidirecionais (janela do bug) o 1º pacote do flow é do servidor 
 
 ## `build_feature_matrix.py` — matriz de features por sessão (EDA)
 
-Monta `eda/feature_matrix_sessao.csv` (1 linha por sessão `ok`). Núcleo = timing servidor→cliente extraído dos **timestamps dos pacotes** (`src=10.0.0.59`), não das colunas `*_iat` por flow (que zeram no dado uni). Features: `rate_pps`, `iat_mean/std/cv`, `max_gap`, `frac_gt1s/3s/5s`, `burstiness`=(σ−μ)/(σ+μ), `hurst_iat` (R/S, exploratório) + metadados (participante, prova, direção) + `n_flows`/`bytes_s2c` do CSV. Requer `numpy` (venv `default`).
+Monta `data/eda/feature_matrix_sessao.csv` (1 linha por sessão `ok`). Núcleo = timing servidor→cliente extraído dos **timestamps dos pacotes** (`src=10.0.0.59`), não das colunas `*_iat` por flow (que zeram no dado uni). Features: `rate_pps`, `iat_mean/std/cv`, `max_gap`, `frac_gt1s/3s/5s`, `burstiness`=(σ−μ)/(σ+μ), `hurst_iat` (R/S, exploratório) + metadados (participante, prova, direção) + `n_flows`/`bytes_s2c` do CSV. Requer `numpy` (venv `default`).
 
 ```bash
 python3 scripts/build_feature_matrix.py
@@ -130,16 +130,16 @@ Cada sessão é registrada em `bot_sessions.jsonl` com `t_start`/`t_end` (UTC) p
 Usar os campos `t_start` e `t_end` do `bot_sessions.jsonl` nos mesmos comandos `editcap`/`tcpdump`
 da pipeline humana (ver [docs/referencia-tecnica.md](../docs/referencia-tecnica.md)).
 Convenção de nome: `bot_<variante>_<NN>_<PROVA>.pcap`
-(ex: `bot_constante_01_A.pcap`) em `Datasets/sessoes/` e `cicflow_output/`.
+(ex: `bot_constante_01_A.pcap`) em `data/Datasets/sessoes/` e `data/cicflow_output/`.
 
 ### 5. Feature matrix de bot
 
 ```bash
-python3 scripts/build_feature_matrix_bots.py   # lê Datasets/sessoes/bot_*.pcap
-# Saída: eda/feature_matrix_bots.csv (mesmas features + coluna `label`)
+python3 scripts/build_feature_matrix_bots.py   # lê data/Datasets/sessoes/bot_*.pcap
+# Saída: data/eda/feature_matrix_bots.csv (mesmas features + coluna `label`)
 ```
 
-O notebook `eda/eda_baseline.ipynb` (seções 9 e 10) carrega este CSV automaticamente
+O notebook `data/eda/eda_baseline.ipynb` (seções 9 e 10) carrega este CSV automaticamente
 para a comparação humano/bot e o scoring do Isolation Forest.
 
 ### Parâmetros de sleep por variante
@@ -158,11 +158,11 @@ para a comparação humano/bot e o scoring do Isolation Forest.
 ## `build_feature_matrix_bots.py` — matriz de features das sessões de bot
 
 Análogo ao `build_feature_matrix.py`, mas sem manifesto: lê todos os
-`Datasets/sessoes/bot_*.pcap` e infere a variante do nome do arquivo.
+`data/Datasets/sessoes/bot_*.pcap` e infere a variante do nome do arquivo.
 
 ```bash
 python3 scripts/build_feature_matrix_bots.py
-# Saída: eda/feature_matrix_bots.csv
+# Saída: data/eda/feature_matrix_bots.csv
 ```
 
 Convenção de nome obrigatória: `bot_(constante|poisson|gamma_lognormal)_<NN>_<PROVA>.pcap`

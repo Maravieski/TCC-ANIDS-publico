@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """Monta a matriz de features das sessões de bot (análoga a build_feature_matrix.py).
 
-Lê pcaps em Datasets/sessoes/bot_*.pcap e CSVs em cicflow_output/bot_*.csv.
+Lê pcaps em data/Datasets/sessoes/bot_*.pcap e CSVs em data/cicflow_output/bot_*.csv.
 Infere a variante a partir do nome do arquivo:
   bot_constante_01_A.pcap   → label = bot_constante
   bot_poisson_03_B.pcap     → label = bot_poisson
   bot_gamma_lognormal_02_C  → label = bot_gamma_lognormal
 
-Saída: eda/feature_matrix_bots.csv
+Saída: data/eda/feature_matrix_bots.csv
   (mesmas colunas de feature_matrix_sessao.csv + coluna `label`)
 
 Uso:
   python3 scripts/build_feature_matrix_bots.py
-  python3 scripts/build_feature_matrix_bots.py --sess-dir Datasets/sessoes --out eda/feature_matrix_bots.csv
+  python3 scripts/build_feature_matrix_bots.py --sess-dir data/Datasets/sessoes --out data/eda/feature_matrix_bots.csv
 """
 import argparse
 import csv
@@ -23,9 +23,9 @@ import sys
 from pathlib import Path
 
 ROOT    = Path(__file__).resolve().parent.parent
-SESS    = ROOT / "Datasets/sessoes"
-CICF    = ROOT / "cicflow_output"
-OUTDIR  = ROOT / "eda"
+SESS    = ROOT / "data/Datasets/sessoes"
+CICF    = ROOT / "data/cicflow_output"
+OUTDIR  = ROOT / "data/eda"
 OUT     = OUTDIR / "feature_matrix_bots.csv"
 SERVER  = "10.0.0.59"
 N_PAGES = 12  # todas as provas têm 12 questões/páginas

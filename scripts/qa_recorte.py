@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""QA fino dos recortes (offline) — cruza cada pcap de Datasets/sessoes/ com o manifesto.
+"""QA fino dos recortes (offline) — cruza cada pcap de data/Datasets/sessoes/ com o manifesto.
 
 Para cada linha 'ok' do manifesto:
   - extrai IPs distintos (+ contagem de pacotes) e janela [t0,t1] real do pcap (tcpdump -ttn)
@@ -12,7 +12,7 @@ import csv, subprocess, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-SESS = Path("/home/maravieski/Documents/Poli/TCC/Datasets/sessoes")
+SESS = Path(__file__).resolve().parent.parent / "data/Datasets/sessoes"
 MANIFEST = SESS / "manifest_recorte.csv"
 SERVER = "10.0.0.59"
 MARGIN = 120  # editcap cortou com ±2 min

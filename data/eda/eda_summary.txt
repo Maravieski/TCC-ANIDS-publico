@@ -1,0 +1,72 @@
+==============================================================
+EDA BASELINE HUMANO  —  N=60 sessões / 33 participantes
+==============================================================
+
+--- Estatísticas descritivas ---
+                   média           std         mín       mediana           máx
+iat_cv      6.516000e+00  4.512100e+00      2.6702  5.366600e+00  2.571260e+01
+burstiness  6.764000e-01  1.181000e-01      0.4551  6.859000e-01  9.251000e-01
+hurst_iat   6.126000e-01  6.640000e-02      0.4019  6.247000e-01  7.240000e-01
+frac_gt1s   1.006000e-01  5.690000e-02      0.0221  9.390000e-02  2.327000e-01
+frac_gt3s   8.340000e-02  4.850000e-02      0.0157  8.010000e-02  1.891000e-01
+frac_gt5s   5.600000e-02  3.660000e-02      0.0099  5.410000e-02  1.458000e-01
+max_gap     1.559473e+02  2.210219e+02     26.6830  9.293650e+01  1.309413e+03
+rate_pps    1.000400e+00  8.013000e-01      0.3149  6.832000e-01  4.789800e+00
+duration_s  1.028162e+03  3.964537e+02    395.9820  9.379740e+02  2.248396e+03
+n_pkts_s2c  9.308333e+02  6.005353e+02    269.0000  7.040000e+02  2.588000e+03
+n_flows     3.796670e+01  1.069290e+01     20.0000  3.550000e+01  7.500000e+01
+bytes_s2c   1.921500e+06  1.766447e+06  63937.0000  1.464666e+06  6.433203e+06
+
+CV > 1:  60/60 sessões  (med=5.367, min=2.670, max=25.713)
+
+B > 0:  60/60 sessões  (med=0.686, min=0.455, max=0.925)
+
+H > 0.5:  56/60 sessões  (med=0.625, min=0.402, max=0.724)
+
+  ATENÇÃO: iat_cv difere entre provas (KW p=0.0022)
+
+  ATENÇÃO: burstiness difere entre provas (KW p=0.0022)
+
+  ATENÇÃO: frac_gt1s difere entre provas (KW p=0.0003)
+
+  ATENÇÃO: frac_gt3s difere entre provas (KW p=0.0002)
+
+  ATENÇÃO: frac_gt5s difere entre provas (KW p=0.0011)
+
+--- Mediana por prova ---
+       iat_cv  burstiness  hurst_iat  frac_gt1s  frac_gt3s  frac_gt5s  max_gap
+prova                                                                         
+A       6.358       0.728       0.63      0.065      0.048      0.029   90.478
+B       4.019       0.601       0.61      0.147      0.122      0.075   92.260
+C       4.145       0.611       0.61      0.128      0.117      0.076   99.408
+
+  iat_cv sensível à duração: r=0.504 p=0.0000
+
+  max_gap sensível à duração: r=0.737 p=0.0000
+
+--- Correlação de Spearman (|r| > 0.70) ---
+  iat_cv x burstiness: r=1.000
+  iat_cv x frac_gt1s: r=-0.894
+  iat_cv x frac_gt3s: r=-0.898
+  iat_cv x frac_gt5s: r=-0.879
+  iat_cv x n_pkts_s2c: r=0.763
+  burstiness x frac_gt1s: r=-0.894
+  burstiness x frac_gt3s: r=-0.898
+  burstiness x frac_gt5s: r=-0.879
+  burstiness x n_pkts_s2c: r=0.763
+  frac_gt1s x frac_gt3s: r=0.988
+  frac_gt1s x frac_gt5s: r=0.974
+  frac_gt1s x rate_pps: r=-0.822
+  frac_gt1s x n_pkts_s2c: r=-0.789
+  frac_gt3s x frac_gt5s: r=0.980
+  frac_gt3s x rate_pps: r=-0.841
+  frac_gt3s x n_pkts_s2c: r=-0.816
+  frac_gt5s x rate_pps: r=-0.836
+  frac_gt5s x n_pkts_s2c: r=-0.796
+  rate_pps x n_pkts_s2c: r=0.814
+
+--- Medianas UNI vs BI ---
+         iat_cv  burstiness  hurst_iat  frac_gt1s  frac_gt3s  frac_gt5s  max_gap
+direcao                                                                         
+BI        7.010       0.750      0.630      0.108      0.086      0.064   55.033
+UNI       5.181       0.676      0.619      0.091      0.080      0.051   95.120
