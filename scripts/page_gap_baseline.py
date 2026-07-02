@@ -13,9 +13,12 @@ filtro >1s aos delays do bot para ser maçã-com-maçã.
 
 Saída: data/eda/page_gap_summary.txt  +  data/eda/plots/page_gap_cv.png
 """
-import csv, json, math, subprocess, sys
+import csv, json, math, sys
 from pathlib import Path
 import statistics as st
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from feature_common import read_pcap
 
 ROOT = Path(__file__).resolve().parent.parent
 SESS = ROOT / "data/Datasets/sessoes"
@@ -23,24 +26,11 @@ MAN = SESS / "manifest_recorte.csv"
 BOTS = ROOT / "data/eda/bot_sessions.jsonl"
 OUTTXT = ROOT / "data/eda/page_gap_summary.txt"
 PLOTDIR = ROOT / "data/eda/plots"
-SERVER = "10.0.0.59"
 THRESH = 1.0  # s; fronteira página vs intra-burst (DC21)
 
 
 def s2c_iats(pcap):
-    p = subprocess.run(["tcpdump", "-ttnr", str(pcap)], capture_output=True, text=True)
-    ts = []
-    for line in p.stdout.splitlines():
-        tok = line.split()
-        if len(tok) < 5 or tok[1] != "IP":
-            continue
-        try:
-            t = float(tok[0])
-        except ValueError:
-            continue
-        if tok[2].rsplit(".", 1)[0] == SERVER:
-            ts.append(t)
-    ts.sort()
+    ts, _c2s = read_pcap(pcap)
     return [ts[i + 1] - ts[i] for i in range(len(ts) - 1)]
 
 

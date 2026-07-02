@@ -16,53 +16,28 @@ Uso:
 """
 
 import argparse
-import glob
 import json
 import os
 import re
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from recorte_common import log, run as _run, index_pcaps as _index_pcaps, pcaps_for_window
 
 BOT_IP   = "198.18.0.20"
-PCAP_RE  = re.compile(r"coleta_(\d{8})_(\d{6})\.pcap$")
 FMT_EDIT = "%Y-%m-%d %H:%M:%S"   # formato do editcap (UTC na VPS)
 
 
-def log(msg):
-    print(msg, file=sys.stderr)
-
-
 def run(cmd, dry):
-    printable = " ".join(cmd)
-    if dry:
-        print(f"  [dry] {printable}")
-        return 0
-    log(f"  $ {printable}")
-    r = subprocess.run(cmd, capture_output=True, text=True)
-    if r.returncode != 0:
-        log(r.stderr.strip())
-    return r.returncode
+    rc, _out = _run(cmd, dry)
+    return rc
 
 
 def index_pcaps(pcap_dir):
-    out = []
-    for p in glob.glob(os.path.join(pcap_dir, "coleta_*.pcap")):
-        m = PCAP_RE.search(os.path.basename(p))
-        if not m:
-            continue
-        dt = datetime.strptime(m.group(1) + m.group(2), "%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)
-        out.append((dt, p))
-    return sorted(out)
-
-
-def pcaps_for_window(pcaps, ws, we):
-    res = []
-    for i, (start, path) in enumerate(pcaps):
-        end = pcaps[i + 1][0] if i + 1 < len(pcaps) else None
-        if start <= we and (end is None or end > ws):
-            res.append(path)
-    return res
+    return _index_pcaps(pcap_dir, tz=timezone.utc)
 
 
 def parse_iso(s):
