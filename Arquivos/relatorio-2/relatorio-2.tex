@@ -367,7 +367,7 @@ Em linha com a honestidade metodológica exigida, registram-se as seguintes limi
 
 \begin{enumerate}[leftmargin=*]
     \item \textbf{Direcionalidade.} Cerca de 80\% das sessões são unidirecionais (servidor$\rightarrow$cliente), consequência do \textit{bug} de captura já descrito. O sinal de \textit{timing} preserva-se nesse sentido (toda resposta é disparada por uma requisição), e o conjunto de \textit{features} foi padronizado nessa direção; a comparação uni vs.\ bi (Seção~\ref{sec:eda}) mostra valores da mesma ordem. Ainda assim, a direção da requisição não está disponível para a maioria das sessões.
-    \item \textbf{Tamanho da amostra.} Com 60 sessões de 33 participantes, trata-se de um baseline \textbf{preliminar}, não de um modelo final. A coleta bidirecional prossegue de forma assíncrona rumo à meta ideal.
+    \item \textbf{Tamanho da amostra.} Com 60 sessões de 33 participantes, trata-se de um baseline \textbf{preliminar}, não de um modelo final. A coleta segue aberta, mas um salto grande no N humano não é algo que se possa prometer; a análise deste relatório deve ser lida como válida para esse tamanho de amostra.
     \item \textbf{Realismo dos \textit{bots}.} As três variantes são geradas por requisições HTTP diretas (sem navegador), com um único IP de origem. Faltam \textit{bots} baseados em navegador (por exemplo, Selenium, que carregaria CSS/JS/imagens como um cliente real) e de múltiplos IPs. Por isso a análise se apoia deliberadamente nas \textit{features} de \textbf{\textit{timing}}, e não no volume de tráfego, que separaria essas automações minimalistas de forma trivial mas frágil a evasão (\textit{shortcut learning}, Geirhos et al.\ 2020).
     \item \textbf{Modelo ainda não calibrado.} O Isolation Forest desta versão já pontua os \textit{bots} na direção correta (Seção~\ref{sec:humanobot}), porém o limiar de decisão, a curva ROC e a taxa de falsos positivos são trabalho da fase de modelagem do segundo semestre; os resultados são, portanto, uma validação preliminar do poder discriminativo, não um classificador final.
     \item \textbf{\texttt{max\_gap} e duração.} Esta \textit{feature} correlaciona-se fortemente com a duração da sessão ($r = 0{,}74$) e deve ser usada com cautela ou normalizada na modelagem.
@@ -383,7 +383,6 @@ Para o segundo semestre (foco em \textit{Machine Learning}), seguindo o cronogra
     \item \textbf{Calibrar o Isolation Forest}: definir o limiar de decisão, levantar a curva ROC e medir a taxa de falsos positivos, convertendo os \textit{scores} atuais em um \textit{Score} de Confiança operacional por sessão.
     \item Conduzir a análise de \textbf{ablação}: comparar o modelo de \textit{timing} com um que inclua \textit{features} de volume (pacotes e \textit{bytes} por página), para confirmar que a detecção se apoia no padrão temporal real, e não em um atalho de volume frágil a evasão.
     \item Ampliar o realismo dos \textit{bots}: incluir automação baseada em navegador (Selenium) e múltiplos IPs, para mapear onde o sinal de volume se dissolve e o de \textit{timing} permanece.
-    \item Aumentar o baseline humano de forma assíncrona rumo à meta ideal, reforçando a robustez estatística.
     \item Consolidar os resultados na redação da monografia.
 \end{itemize}
 
