@@ -145,29 +145,29 @@
   }
   \node[right, font=\small\bfseries, color=HumanGreen!60!black] at (12.2,2.4) {CV $>1$};
 
-  % --- Linha 2: Bot gamma-lognormal (mimico, bursty) ---
+  % --- Linha 2: Bot ritmico ---
   \draw[->, thick, gray] (0,0.8) -- (12,0.8);
-  \node[left=0.1cm, font=\small\bfseries, color=BotGL] at (0,0.8) {\faRobot\ Bot $\gamma$-LogNorm};
-  \foreach \x in {0.5,0.7,0.9,1.2,3.6,3.9,4.1,4.4,6.6,6.9,7.1,7.4,9.7,9.9,10.2}{
-    \draw[evento, BotGL] (\x,0.6) -- (\x,1.0);
-  }
-  \node[right, font=\small\bfseries, color=BotGL] at (12.2,0.8) {CV $>1$};
-
-  % --- Linha 3: Bot ritmico ---
-  \draw[->, thick, gray] (0,-0.8) -- (12,-0.8);
-  \node[left=0.1cm, font=\small\bfseries, color=BotRed] at (0,-0.8) {\faRobot\ Bot rítmico};
+  \node[left=0.1cm, font=\small\bfseries, color=BotRed] at (0,0.8) {\faRobot\ Bot rítmico};
   \foreach \x in {0.6,1.4,2.2,3.0,3.8,4.6,5.4,6.2,7.0,7.8,8.6,9.4,10.2}{
-    \draw[evento, BotRed] (\x,-1.0) -- (\x,-0.6);
+    \draw[evento, BotRed] (\x,0.6) -- (\x,1.0);
   }
-  \node[right, font=\small\bfseries, color=BotRed] at (12.2,-0.8) {CV $\approx 0$};
+  \node[right, font=\small\bfseries, color=BotRed] at (12.2,0.8) {CV $\approx 0$};
 
-  % --- Linha 4: Bot poissoniano ---
-  \draw[->, thick, gray] (0,-2.4) -- (12,-2.4);
-  \node[left=0.1cm, font=\small\bfseries, color=AccentColor] at (0,-2.4) {\faRobot\ Bot Poisson};
+  % --- Linha 3: Bot poissoniano ---
+  \draw[->, thick, gray] (0,-0.8) -- (12,-0.8);
+  \node[left=0.1cm, font=\small\bfseries, color=AccentColor] at (0,-0.8) {\faRobot\ Bot Poisson};
   \foreach \x in {0.5,1.1,1.4,2.6,3.3,4.1,4.4,5.9,7.2,7.5,8.1,9.4,10.0}{
-    \draw[evento, AccentColor] (\x,-2.6) -- (\x,-2.2);
+    \draw[evento, AccentColor] (\x,-1.0) -- (\x,-0.6);
   }
-  \node[right, font=\small\bfseries, color=AccentColor] at (12.2,-2.4) {CV $\approx 1$};
+  \node[right, font=\small\bfseries, color=AccentColor] at (12.2,-0.8) {CV $\approx 1$};
+
+  % --- Linha 4: Bot gamma-lognormal (mimico, bursty) ---
+  \draw[->, thick, gray] (0,-2.4) -- (12,-2.4);
+  \node[left=0.1cm, font=\small\bfseries, color=BotGL] at (0,-2.4) {\faRobot\ Bot $\gamma$-LogNorm};
+  \foreach \x in {0.5,0.7,0.9,1.2,3.6,3.9,4.1,4.4,6.6,6.9,7.1,7.4,9.7,9.9,10.2}{
+    \draw[evento, BotGL] (\x,-2.6) -- (\x,-2.2);
+  }
+  \node[right, font=\small\bfseries, color=BotGL] at (12.2,-2.4) {CV $>1$};
 
   \node[font=\small, color=gray] at (10.8,-3.0) {tempo $\to$};
 \end{tikzpicture}
