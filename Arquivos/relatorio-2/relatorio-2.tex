@@ -9,7 +9,6 @@
 \usepackage{graphicx}
 \usepackage{amsmath}
 \usepackage{amssymb}
-\usepackage{xcolor}
 \usepackage{float}
 
 % caminho dos gráficos relativo à raiz do projeto (de onde o pdflatex é executado)
@@ -21,22 +20,6 @@
 
 \begin{document}
 \maketitle
-
-% ============================================================
-% AVISO DE DOCUMENTO EM ELABORAÇÃO
-% ============================================================
-\begin{center}
-\fcolorbox{red}{red!8}{%
-\parbox{0.92\textwidth}{%
-\begin{center}
-{\Large\textbf{\textcolor{red}{DOCUMENTO EM ELABORAÇÃO: NÃO É A VERSÃO FINAL}}}
-\end{center}
-\vspace{4pt}
-\small Esta é uma versão de trabalho do 2º Relatório Parcial. As seções já preenchidas refletem resultados consolidados (infraestrutura, coleta, gate de qualidade, pipeline, Análise Exploratória de Dados do baseline humano e comparação humano vs.\ \textit{bot} com Isolation Forest). O único conteúdo ainda \textit{[Pendente]} são as \textbf{respostas ao questionário de extensão} (Seção~\ref{sec:extensao}), aguardando o retorno do público-alvo. Números, figuras e redação estão sujeitos a revisão até a entrega.
-}}
-\end{center}
-
-\vspace{8pt}
 
 % ============================================================
 \section{Informações Gerais}
@@ -322,21 +305,21 @@ A tese, contudo, não se apoia em uma métrica única no nível de página, e si
 \begin{table}[H]
 \centering
 \small
-\caption{Medianas das quatro \textit{features} por grupo e significância vs.\ humano (Mann--Whitney~U). \mbox{*** $= p<0{,}0001$}; \textit{ns} $=$ não significativo.}
+\caption{Medianas das quatro \textit{features} por grupo e significância vs.\ humano (Mann--Whitney~U). \mbox{*** $= p<0{,}0001$}; \mbox{** $= p<0{,}001$}; \mbox{* $= p<0{,}05$}; \textit{ns} $=$ não significativo.}
 \label{tab:humanobot}
 \begin{tabular}{l c c c c}
 \toprule
 \textbf{Feature} & \textbf{Humano} & \textbf{Constante} & \textbf{Poisson} & \textbf{Gamma-lognormal} \\
 \midrule
-\texttt{iat\_cv}    & 5,37  & 5,32 (\textit{ns})  & 7,01 (***)  & 8,66 (***) \\
+\texttt{iat\_cv}    & 5,37  & 5,32 (\textit{ns})  & 7,01 (**)  & 8,66 (***) \\
 \texttt{hurst\_iat} & 0,625 & 0,428 (***) & 0,495 (***) & 0,506 (***) \\
 \texttt{frac\_gt3s} & 0,080 & 0,034 (***) & 0,032 (***) & 0,027 (***) \\
-\texttt{max\_gap} (s) & 92,9 & 52,5 (sig)  & 155,6 (\textit{ns}) & 174,7 (sig) \\
+\texttt{max\_gap} (s) & 92,9 & 52,5 (**)  & 155,6 (\textit{ns}) & 174,7 (*) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-O achado central: \texttt{hurst\_iat} e \texttt{frac\_gt3s} separam \textbf{as três variantes} com $p<0{,}0001$, \textbf{inclusive o \textit{bot} gamma-lognormal} que havia derrotado o critério de página (Hurst 0,506 vs.\ 0,625 humano; fração de \textit{gaps} longos 0,027 vs.\ 0,080). Nota-se, por outro lado, que \texttt{iat\_cv} não distingue o \textit{bot} constante no nível de pacote (ambos $\approx 5{,}3$) e chega a ser \textit{maior} nas variantes Poisson e gamma-lognormal (7,0 e 8,7) do que no humano (5,4): a série de pacotes do \textit{bot} é bimodal extrema (micro-intervalos dentro da rajada de cada página, seguidos dos \textit{gaps} de \textit{sleep}), o que infla o CV por construção. O CV discrimina no nível de página, não de pacote, o que reforça a necessidade de um conjunto \textbf{multivariado} em vez de uma métrica isolada. A Figura~\ref{fig:humanobot} mostra as distribuições das quatro \textit{features} por grupo.
+O achado central: \texttt{hurst\_iat} e \texttt{frac\_gt3s} separam \textbf{as três variantes} com $p<0{,}0001$, \textbf{inclusive o \textit{bot} gamma-lognormal} que havia derrotado o critério de página (Hurst 0,506 vs.\ 0,625 humano; fração de \textit{gaps} longos 0,027 vs.\ 0,080). Essas seis significâncias (todas $\leq 10^{-6}$) sobrevivem com folga à correção de Bonferroni para as doze comparações da tabela. Nota-se, por outro lado, que \texttt{iat\_cv} não distingue o \textit{bot} constante no nível de pacote (ambos $\approx 5{,}3$) e chega a ser \textit{maior} nas variantes Poisson e gamma-lognormal (7,0 e 8,7) do que no humano (5,4): a série de pacotes do \textit{bot} é bimodal extrema (micro-intervalos dentro da rajada de cada página, seguidos dos \textit{gaps} de \textit{sleep}), o que infla o CV por construção. O CV discrimina no nível de página, não de pacote, o que reforça a necessidade de um conjunto \textbf{multivariado} em vez de uma métrica isolada. A Figura~\ref{fig:humanobot} mostra as distribuições das quatro \textit{features} por grupo.
 
 A interpretação desse resultado, contudo, exige cuidado. Uma \textit{feature} que medisse apenas a \textit{forma} do \textit{timing} deveria variar quando a distribuição dos \textit{sleeps} muda de determinística para cauda pesada; no entanto, \texttt{frac\_gt3s} é praticamente idêntica nas três variantes (0,034, 0,032 e 0,027), o que indica que boa parte do sinal vem da \textbf{estrutura de sessão do cliente}, não da forma do \textit{timing}. O \textit{bot}, por fazer requisições HTTP diretas, gera uma única rajada de pacotes por página e cerca de 12 \textit{gaps} longos por sessão, qualquer que seja a variante; o humano, operando um navegador real, gera \textbf{tráfego intra-página} contínuo (recursos da página, \textit{autosave}, navegação), com mediana de aproximadamente 57 \textit{gaps} $>3$\,s por sessão. O mesmo raciocínio se aplica, em menor grau, a \texttt{hurst\_iat}: a série do \textit{bot} tem estrutura quase determinística (rajada seguida de \textit{gap}, repetida a cada página), o que puxa $H$ para $\approx 0{,}5$ por construção. O que a Camada 2 demonstra, portanto, é que o nível de pacote adiciona um sinal de \textbf{estrutura de sessão} que o mímico de \textit{timing} puro não falsifica: ele reproduz a distribuição das pausas \textit{entre} páginas, mas não o tráfego \textit{dentro} delas. Falsificar esse sinal exigiria um \textit{bot} que opere um navegador real (por exemplo, via Selenium), exatamente o teste planejado para o segundo semestre.
 
@@ -411,11 +394,33 @@ Como parte das atividades de curricularização da extensão, formulou-se um que
 
 \subsection{Respostas Obtidas}
 
-\textit{[Pendente: aguarda as respostas do formulário.]}
+\begin{enumerate}
+
+    \item \textbf{Benefício Social:} \textit{``Hoje fraude em prova online é difícil de provar, login compartilhado ou script não deixam rastro visível. Um alerta automático ajudaria, desde que sirva para revisão humana e não vire punição direta.''}
+
+    \item \textbf{Acessibilidade:} \textit{``Faz sentido. Câmera e microfone excluem quem não tem webcam ou internet boa, exatamente o público da escola pública. Perder um pouco de cobertura é preço aceitável para não barrar aluno por falta de equipamento.''}
+
+    \item \textbf{Sustentabilidade:} \textit{``Vídeo e áudio custam caro para armazenar e transmitir em escala, e exigem boa conexão do aluno, o que aprofunda desigualdade (ODS 10). Analisar apenas o tráfego do servidor é mais barato e não impõe barreira nova, o que aproxima do ODS 4.''}
+
+    \item \textbf{Desdobramentos Éticos:} \textit{``O risco é confundir velocidade com fraude: aluno que já domina o conteúdo não pode virar suspeito automático. O score nunca deveria ser prova isolada, sempre precisa de revisão humana antes de qualquer consequência.''}
+
+\end{enumerate}
 
 \subsection{Reflexões e Ajustes ao Projeto}
 
-\textit{[A preencher após o recebimento das respostas.]} Esta subseção discutirá, para cada um dos quatro aspectos, como o projeto se enquadra, o que as respostas revelaram e que ajustes de escopo ou implementação elas sugerem.
+As respostas obtidas confirmam, em geral, as premissas de projeto já registradas nas decisões de arquitetura, sem apontar mudança de escopo. Os quatro pontos a seguir resumem o enquadramento e os ajustes que decorrem de cada aspecto.
+
+\begin{enumerate}
+
+    \item \textbf{Benefício Social:} a resposta reforça que o valor do sistema está em apoiar, não substituir, a decisão humana. Isso já está refletido na escolha de expor um \textit{score} contínuo de anomalia (Seção~\ref{sec:humanobot}) em vez de um veredito binário: o sistema sinaliza sessões para revisão, e a decisão de mérito permanece com a coordenação pedagógica.
+
+    \item \textbf{Acessibilidade:} a resposta valida diretamente a decisão de projeto de analisar apenas tráfego de rede, sem instalação de \textit{software} ou hardware adicional no dispositivo do aluno. A perda de cobertura sobre fraudes sem rastro de rede (por exemplo, consulta externa por outro dispositivo) já está registrada como limitação conhecida (Seção~\ref{sec:limitacoes}), e a resposta confirma que essa troca é aceitável frente ao ganho de equidade de acesso.
+
+    \item \textbf{Sustentabilidade:} a resposta corrobora a escolha de uma coleta leve (registros de tráfego em vez de vídeo/áudio), compatível com a infraestrutura de baixo custo já em uso (VPS única, captura contínua via \texttt{captura.service}). Não motiva mudança na arquitetura atual; reforça o argumento de viabilidade para o setor público a ser retomado na monografia final.
+
+    \item \textbf{Desdobramentos Éticos:} este é o ponto com ajuste mais concreto. A preocupação com falso positivo em aluno de leitura rápida reforça que o \textit{score} de risco não deve ser usado como evidência isolada, e que a calibração de limiar (\textit{threshold}/ROC), já prevista para o 2º semestre (Seção~\ref{sec:limitacoes}), deve incluir uma verificação explícita de taxa de falso positivo por perfil de tempo de resposta, não apenas a métrica agregada de separação entre classes.
+
+\end{enumerate}
 
 % ============================================================
 \section{Principais Referências Bibliográficas}
