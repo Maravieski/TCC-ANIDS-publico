@@ -214,20 +214,24 @@ O mímico \textit{gamma-lognormal} reproduz esse regime: \alert{distinguir os do
 \begin{frame}{Humano vs.\ \textit{Bot}: Um Achado em Camadas}
     \begin{columns}[T]
         \begin{column}{0.5\textwidth}
-            \begin{alertblock}{Camada 1 -- \textit{timing} por página}
-            O CV separa a automação ingênua, mas o \textbf{mímico engana} (85\% de sobreposição).
+            \begin{alertblock}{Camada 1 -- CV \textbf{entre páginas}}
+            Separa a automação ingênua (constante: $\text{CV}=0$), mas o \textbf{mímico engana} (85\% de sobreposição).
             \end{alertblock}
+            \begin{center}
+            \includegraphics[width=0.92\linewidth]{page_gap_cv.png}
+            \end{center}
         \end{column}
         \begin{column}{0.5\textwidth}
-            \begin{block}{Camada 2 -- estrutura por pacote}
+            \begin{block}{Camada 2 -- estrutura \textbf{por pacote}}
             A \textbf{estrutura intra-página} separa o mímico ($p<0{,}0001$); falsificá-la exige \textit{bot}-navegador: próximo teste.
             \end{block}
+            \begin{center}
+            \includegraphics[width=0.92\linewidth]{06_human_vs_bot_hurst_frac.png}
+            \end{center}
         \end{column}
     \end{columns}
-
     \begin{center}
-    \includegraphics[width=0.9\textwidth]{06_human_vs_bot.png}\\
-    {\footnotesize Em Hurst e fração de \textit{gaps} $>$3\,s, todos os \textit{bots} (inclusive o mímico $\gamma$/LogNorm) caem abaixo do humano.}
+    {\footnotesize No nível de pacote (dir.), Hurst e fração de \textit{gaps} $>$3\,s separam todos os \textit{bots}, inclusive o mímico.}
     \end{center}
 \end{frame}
 
