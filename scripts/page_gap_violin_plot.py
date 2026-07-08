@@ -7,7 +7,7 @@ só muda a forma do gráfico. Salva em data/eda/plots/page_gap_cv_violin.png.
 import csv, json, sys
 from pathlib import Path
 
-ROOT = Path("/home/maravieski/Documents/Poli/TCC")
+ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from page_gap_baseline import s2c_iats, gap_feats, THRESH, SESS, MAN, BOTS
 
