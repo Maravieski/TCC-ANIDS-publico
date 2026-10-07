@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """run_bot.py — Roda sessões de bot contra o Moodle com variante de sleep configurável.
 
-Uso básico:
-  python3 run_bot.py --variante constante      --usuario bot_constante_01 --prova A --cmid 3
-  python3 run_bot.py --variante poisson         --usuario bot_poisson_01   --prova B --cmid 4 --sessoes 5
-  python3 run_bot.py --variante gamma_lognormal --usuario bot_gl_01         --prova C --cmid 5 --sessoes 5
+Uso básico (da raiz do repo; o --log default é relativo a ela):
+  python3 scripts/bots/run_bot.py --variante constante       --usuario bot_constante_01       --prova A
+  python3 scripts/bots/run_bot.py --variante poisson         --usuario bot_poisson_01         --prova B --sessoes 5
+  python3 scripts/bots/run_bot.py --variante gamma_lognormal --usuario bot_gamma_lognormal_01 --prova C --sessoes 5
 
-O CMID do quiz é o `id` na URL /mod/quiz/view.php?id=<CMID>.
-Preencha QUIZ_CMID abaixo ou passe --cmid em cada chamada.
+O CMID de cada prova já está em QUIZ_CMID abaixo (A=8, B=9, C=10); --cmid só sobrescreve.
 
 Requisitos: pip install requests  (só a stdlib `random` para os sorteios)
 """
@@ -22,7 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from bot_base import MOODLE_URL, MoodleBot
 
-# ── CMIDs das provas (preencher após criar os quizzes no Moodle admin) ────────
+# ── CMIDs das provas ──────────────────────────────────────────────────────────
 # Encontrar em: /mod/quiz/view.php?id=<CMID>  ou  /course/view.php?id=<courseid>
 QUIZ_CMID: dict[str, int | None] = {
     "A": 8,    # Prova A — lógica       /mod/quiz/view.php?id=8

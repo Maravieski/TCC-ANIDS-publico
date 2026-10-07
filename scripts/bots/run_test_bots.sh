@@ -3,7 +3,7 @@
 # USA OS MESMOS PARÂMETROS DE TIMING do run_all_bots.sh — valida antes de rodar de noite.
 #
 # Uso:
-#   bash scripts/bots/run_test_bots.sh 2>&1 | tee bot_test_$(date +%Y%m%d_%H%M%S).log
+#   bash scripts/bots/run_test_bots.sh 2>&1 | tee data/eda/bot_test_$(date +%Y%m%d_%H%M%S).log
 
 set -uo pipefail
 

@@ -21,7 +21,8 @@
 #   lnmu   = ln(mean_alvo) − sigma²/2  (para E[LogNormal] = mean_alvo também)
 #
 # Uso:
-#   bash scripts/bots/run_all_bots.sh 2>&1 | tee bot_run_$(date +%Y%m%d_%H%M%S).log
+#   bash scripts/bots/run_all_bots.sh 2>&1 | tee data/eda/bot_run_$(date +%Y%m%d_%H%M%S).log
+#   (para rodar destacado do terminal, ver COMO_RODAR.md)
 #
 # Resume automático: cada (bot × prova) concluído é registrado em bot_run_progress.txt
 # como "usuario:prova" e pulado em execuções posteriores. Ctrl+C é seguro.

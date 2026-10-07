@@ -10,7 +10,7 @@ Todos os comandos usam caminho absoluto: rode de qualquer diretório, sem `cd`.
 
 ```bash
 nohup bash /home/maravieski/Documents/Poli/TCC/scripts/bots/run_all_bots.sh \
-  > "/home/maravieski/Documents/Poli/TCC/bot_run_$(date +%Y%m%d_%H%M%S).log" 2>&1 &
+  > "/home/maravieski/Documents/Poli/TCC/data/eda/bot_run_$(date +%Y%m%d_%H%M%S).log" 2>&1 &
 echo "PID: $!"
 ```
 
@@ -21,10 +21,10 @@ O `PID` é do orquestrador. Para parar de verdade, ver **Como parar** abaixo
 
 ```bash
 # log ao vivo (qualquer terminal novo)
-tail -f /home/maravieski/Documents/Poli/TCC/bot_run_*.log
+tail -f /home/maravieski/Documents/Poli/TCC/data/eda/bot_run_*.log
 
 # progresso: quantos (bot × prova) já fecharam, de 90
-wc -l < /home/maravieski/Documents/Poli/TCC/eda/bot_run_progress.txt
+wc -l < /home/maravieski/Documents/Poli/TCC/data/eda/bot_run_progress.txt
 ```
 
 ## Como parar
