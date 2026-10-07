@@ -26,10 +26,6 @@ Bibliografia/*.pdf
 # exceção: proveniência bruta da coleta de bots (não é auxiliar LaTeX)
 !data/eda/*.log
 
-# === material de estudo pessoal (nao versionar) ===
-# roadmap e fichas de preparacao para a apresentacao; caderno pessoal
-estudo-r2/
-
 # === harness / SO ===
 .claude/
 .DS_Store
