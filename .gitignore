@@ -26,6 +26,9 @@ Bibliografia/*.pdf
 # exceção: proveniência bruta da coleta de bots (não é auxiliar LaTeX)
 !data/eda/*.log
 
+# === grafo do graphify (removido do projeto no DC30; evita re-adicionar por engano) ===
+graphify-out/
+
 # === harness / SO ===
 .claude/
 .DS_Store
