@@ -137,7 +137,7 @@ FORCE=1 scripts/run_cicflow.sh    # reprocessa tudo
 
 O script só percorre o manifesto humano. Os 90 CSVs de bot (`bot_*.csv`, DC24) saíram do mesmo `cicflowmeter` no mesmo venv, rodado à mão: `cicflowmeter -f data/Datasets/sessoes/<stem>.pcap -c data/cicflow_output/<stem>.csv`.
 
-Nas sessões unidirecionais (janela do bug) o 1º pacote do flow é do servidor: `fwd_*` populado, `bwd_*` zerado. É esperado; por isso o timing vem dos timestamps do pcap, não das colunas `*_iat` por flow (DC8, [docs/features-cicflowmeter.md](../docs/features-cicflowmeter.md)).
+Nas sessões unidirecionais (janela do bug) o 1º pacote do flow é do servidor: `fwd_*` populado, `bwd_*` zerado. É esperado; por isso o timing vem dos timestamps do pcap, não das colunas `*_iat` por flow (DC8).
 
 ---
 
