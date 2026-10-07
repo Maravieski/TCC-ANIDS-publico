@@ -5,7 +5,7 @@ Compute/
 *.pem
 *.pub
 
-# === DADOS PESADOS / BINÁRIOS (ficam locais; ver docs/dados-e-restauracao.md) ===
+# === DADOS PESADOS / BINÁRIOS (ficam locais; ver docs/referencia-tecnica.md, seção Dados e Restauração) ===
 # capturas brutas e sessões recortadas (restaurar da VPS via scp / recorte.py)
 *.pcap
 # benchmarks públicos CIC-IDS2017 (re-download, ver docs/datasets.md)
