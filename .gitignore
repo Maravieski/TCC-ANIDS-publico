@@ -30,6 +30,7 @@ Bibliografia/*.pdf
 graphify-out/
 
 # === harness / SO ===
+.obsidian/
 .claude/
 .DS_Store
 __pycache__/
