@@ -2,7 +2,9 @@
 
 Tudo o que transforma os dados congelados (pcaps por sessão, CSVs do CICFlowMeter, `bot_sessions.jsonl`) em resultados. O porquê de cada etapa mora em [docs/protocolo-experimental.md](../docs/protocolo-experimental.md); este README é só o mapa de execução. A coleta vive em [scripts/](../scripts/README.md) e não muda.
 
-**Estado:** a implementar. A ordem e as dependências estão em [protocolo §6](../docs/protocolo-experimental.md#6-estrutura-da-camada-de-experimentos).
+**Convenção:** todo script abre com um subtítulo de uma linha dizendo a fase e o que faz (ex.: `01_paginas.py: dados, fronteiras de página pelo oráculo de payload`).
+
+**Estado:** a implementar; acompanhamento por fase em [docs/roadmap.md](../docs/roadmap.md). A ordem e as dependências estão em [protocolo §6](../docs/protocolo-experimental.md#6-estrutura-da-camada-de-experimentos).
 
 | Script | Faz | Status |
 |---|---|---|
