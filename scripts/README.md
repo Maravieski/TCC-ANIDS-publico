@@ -14,6 +14,7 @@ Tudo o que leva o tráfego capturado na VPS até as matrizes de features que o n
 │ 2b. recorte.py cut      → humanos.pcap │─────►│ 5. build_feature_matrix.py       (humano) │
 │ 2c. recorte_bots.py     → bot_*.pcap   │      │    build_feature_matrix_bots.py  (bot)    │
 │     (recorte_common.py, overrides.json)│      │ 6. page_gap_baseline.py / _violin_plot.py │
+│                                        │      │ 7. ablacao_volume_timing.py   (ablação IF)│
 └────────────────────────────────────────┘      └───────────────────────────────────────────┘
 ```
 
@@ -27,6 +28,7 @@ Tudo o que leva o tráfego capturado na VPS até as matrizes de features que o n
 | 4 | `run_cicflow.sh` | notebook | pcaps `ok` do manifesto | `data/cicflow_output/*.csv` |
 | 5 | `build_feature_matrix.py` / `_bots.py` | notebook | pcaps + CSVs do CICFlowMeter | `data/eda/feature_matrix_sessao.csv` / `feature_matrix_bots.csv` |
 | 6 | `page_gap_baseline.py` / `page_gap_violin_plot.py` | notebook | pcaps humanos + `bot_sessions.jsonl` | `data/eda/page_gap_summary.txt` + plots |
+| 7 | `ablacao_volume_timing.py` | notebook | as duas matrizes + CSVs do CICFlowMeter | `data/eda/ablacao_summary.txt` |
 
 Entre o passo 2 e o 3, os pcaps recortados vêm da VPS para `data/Datasets/sessoes/` por `scp` (comando em [docs/referencia-tecnica.md](../docs/referencia-tecnica.md)). O estado atual: 60 sessões humanas e 90 de bot já recortadas, processadas e com matriz pronta; os passos só precisam rodar de novo se entrar sessão nova ou mudar uma feature.
 
@@ -180,6 +182,28 @@ Ressalva registrada na revisão de 01/jul: humano usa gaps observados no pcap, b
 ### `page_gap_violin_plot.py`
 
 Mesma conta (importa as funções do anterior), só troca o boxplot por violinos na estética das figuras do R2. Saída: `data/eda/plots/page_gap_cv_violin.png`. Requer `matplotlib` e `seaborn`.
+
+---
+
+## 7. `ablacao_volume_timing.py`: ablação volume vs. timing do IF
+
+Item 3 de [docs/proximos-passos.md](../docs/proximos-passos.md). Treina o Isolation Forest (mesmos parâmetros da seção 10 do notebook) em quatro conjuntos de features e compara a separação humano/bot:
+
+| Conjunto | Features |
+|---|---|
+| `timing` | `iat_cv`, `hurst_iat`, `frac_gt3s`, `max_gap` (o IF da tese) |
+| `timing+volume` | timing + `n_pkts_c2s`, `pkts_s2c_per_page`, `bytes_s2c_per_page` |
+| `timing+vol_s2c` | timing + `pkts_s2c_per_page`, `bytes_s2c_per_page` (sem `n_pkts_c2s`, que é zero nas 48 humanas da janela do bug de captura e separa por artefato) |
+| `volume` | só as 3 de volume |
+
+A avaliação é fora da amostra: `GroupKFold` por participante nos humanos (nenhuma sessão é pontuada por um modelo que viu o mesmo participante), bots pontuados pela média dos modelos de fold, repetido em várias seeds. Reporta ROC AUC (geral e por variante) e a detecção no limiar do 5º percentil do score humano (FPR ~5%).
+
+```bash
+python3 scripts/ablacao_volume_timing.py                       # 5 folds, 10 seeds (~30 s)
+python3 scripts/ablacao_volume_timing.py --seeds 20 --folds 10
+```
+
+**Depende do fix do `bytes_s2c` (item 1) e das matrizes regeneradas.** Antes de treinar, o script recalcula os bytes servidor→cliente de cada sessão a partir dos CSVs do CICFlowMeter (direção decidida pelo `src_ip` de cada flow) e aborta se a matriz divergir; `--skip-check` desliga a conferência. Também aborta se faltarem colunas de volume, o que acontece com a `feature_matrix_sessao.csv` versionada hoje (gerada antes de `n_pkts_c2s`, `pkts_s2c_per_page` e `bytes_s2c_per_page` existirem). Requer `numpy`, `pandas` e `scikit-learn`.
 
 ---
 
