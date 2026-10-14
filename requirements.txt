@@ -1,0 +1,14 @@
+# Dependências da camada de experimentos (experimentos/) e da implementação final (scripts/6x).
+# Versões fixas para a execução ser reproduzível (protocolo §6). Testado com Python 3.12.3.
+#
+#   python3 -m venv .venv
+#   .venv/bin/pip install -r requirements.txt
+#
+# A coleta (scripts/0x, scripts/bots/) roda na VPS e não depende deste arquivo.
+
+numpy==2.5.4
+pandas==3.0.6
+scipy==1.18.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+jupyterlab==4.6.4
