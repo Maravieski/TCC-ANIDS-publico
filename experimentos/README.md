@@ -1,0 +1,16 @@
+# experimentos/: camada de análise do estudo comparativo
+
+Tudo o que transforma os dados congelados (pcaps por sessão, CSVs do CICFlowMeter, `bot_sessions.jsonl`) em resultados. O porquê de cada etapa mora em [docs/protocolo-experimental.md](../docs/protocolo-experimental.md); este README é só o mapa de execução. A coleta vive em [scripts/](../scripts/README.md) e não muda.
+
+**Estado:** a implementar. A ordem e as dependências estão em [protocolo §6](../docs/protocolo-experimental.md#6-estrutura-da-camada-de-experimentos).
+
+| Script | Faz | Status |
+|---|---|---|
+| `comum.py` | protocolo em código | a implementar |
+| `01_paginas.py` | fronteiras de página pelo oráculo | a implementar |
+| `02_features.py` | extração de todas as famílias | a implementar |
+| `03_eda.ipynb` | EDA sem rótulo + descritiva | a implementar |
+| `04_hibridos.py` | gerador de híbridos + validação | a implementar |
+| `05_groupkfold.py` | sustentação do GroupKFold | a implementar |
+| `06_grade.py` | grade de experimentos | a implementar (só após o commit de pré-registro) |
+| `07_figuras.py` | figuras e tabelas | a implementar |
