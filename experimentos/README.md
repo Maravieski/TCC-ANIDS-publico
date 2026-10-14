@@ -2,17 +2,17 @@
 
 Tudo o que transforma os dados congelados (pcaps por sessão, CSVs do CICFlowMeter, `bot_sessions.jsonl`) em resultados. O porquê de cada etapa mora em [docs/protocolo-experimental.md](../docs/protocolo-experimental.md); este README é só o mapa de execução. A coleta vive em [scripts/](../scripts/README.md) e não muda.
 
-**Convenção:** todo script abre com um subtítulo de uma linha dizendo a fase e o que faz (ex.: `01_paginas.py: dados, fronteiras de página pelo oráculo de payload`).
+**Convenção:** todo script abre com um subtítulo de uma linha dizendo a fase e o que faz (ex.: `20_paginas.py: dados, fronteiras de página pelo oráculo de payload`).
 
 **Estado:** a implementar; acompanhamento por fase em [docs/roadmap.md](../docs/roadmap.md). A ordem e as dependências estão em [protocolo §6](../docs/protocolo-experimental.md#6-estrutura-da-camada-de-experimentos).
 
 | Script | Faz | Status |
 |---|---|---|
 | `comum.py` | protocolo em código | a implementar |
-| `01_paginas.py` | fronteiras de página pelo oráculo | a implementar |
-| `02_features.py` | extração de todas as famílias | a implementar |
-| `03_eda.ipynb` | EDA sem rótulo + descritiva | a implementar |
-| `04_hibridos.py` | gerador de híbridos + validação | a implementar |
-| `05_groupkfold.py` | sustentação do GroupKFold | a implementar |
-| `06_grade.py` | grade de experimentos | a implementar (só após o commit de pré-registro) |
-| `07_figuras.py` | figuras e tabelas | a implementar |
+| `20_paginas.py` | fronteiras de página pelo oráculo | a implementar |
+| `21_features.py` | extração de todas as famílias | a implementar |
+| `22_eda.ipynb` | EDA sem rótulo + descritiva | a implementar |
+| `30_hibridos.py` | gerador de híbridos + validação | a implementar |
+| `40_groupkfold.py` | sustentação do GroupKFold | a implementar |
+| `50_grade.py` | grade de experimentos | a implementar (só após o commit de pré-registro) |
+| `60_figuras.py` | figuras e tabelas | a implementar |

@@ -15,7 +15,7 @@ VPS (UTC)                                        Notebook
                       --- scp --->
 ```
 
-**Numeração:** o primeiro dígito é a fase (`0` = aquisição; as fases seguintes, `1x`, `2x`, serão a implementação final escolhida pelo estudo, criada só depois da grade e importando o código de [experimentos/](../experimentos/README.md), sem reimplementar). O segundo dígito é a ordem dentro da fase. Módulos importados (`recorte_common.py`) ficam sem número, porque Python não importa nome que começa com dígito. Cada script abre com uma linha de subtítulo dizendo a fase e o que faz.
+**Numeração:** o primeiro dígito é a fase do [roadmap](../docs/roadmap.md) (`0` = aquisição, anterior ao estudo; a implementação final escolhida pelo estudo será `6x`, por ser produto da F6, criada só depois da grade e importando o código de [experimentos/](../experimentos/README.md), sem reimplementar). O segundo dígito é a ordem dentro da fase. Módulos importados (`recorte_common.py`) ficam sem número, porque Python não importa nome que começa com dígito. Cada script abre com uma linha de subtítulo dizendo a fase e o que faz.
 
 **Na VPS os nomes são os antigos** (`~/scripts/smoke_test.sh` no cron, `recorte.py`, `recorte_bots.py`): a renumeração foi feita só no repo (DC35), depois do fim da coleta.
 
