@@ -1,0 +1,303 @@
+#!/usr/bin/env python3
+"""comum.py: F1, protocolo em código (dados congelados, folds, seeds, métricas, cenários)
+
+Módulo importado por todos os scripts de experimentos/ (sem número). O porquê de
+cada regra mora em docs/protocolo-experimental.md; aqui fica só a implementação:
+  - §1  leitura dos dados congelados: catálogo das 150 sessões e flows do CICFlowMeter
+  - §3  folds agrupados (participante / conta de bot), 20 seeds, variante de fora
+  - §2  métricas: detecção a 5% de FPR e ROC AUC por variante (média por fold); cenários
+
+Convenção de score: quanto MAIOR, mais parecido com bot. Detectores do sklearn
+que devolvem "maior = mais normal" (ex.: IsolationForest.score_samples) precisam
+ser negados antes de entrar aqui.
+
+A lista de configurações da grade NÃO mora aqui ainda: entra na F5, no commit de
+pré-registro (roadmap).
+
+Rodar `python -I experimentos/comum.py` faz só as checagens estruturais (contagens,
+folds sem vazamento, limiar em scores sintéticos). Nenhum detector roda em dado real.
+"""
+
+import csv
+import json
+from itertools import combinations
+from math import floor
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import (GroupKFold, KFold, StratifiedGroupKFold,
+                                     StratifiedKFold)
+from sklearn.metrics import roc_auc_score
+
+# ---------------------------------------------------------------------------
+# Caminhos e constantes do protocolo
+# ---------------------------------------------------------------------------
+
+RAIZ = Path(__file__).resolve().parent.parent
+DIR_CSV = RAIZ / "data" / "cicflow_output"
+DIR_PCAP = RAIZ / "data" / "Datasets" / "sessoes"
+MANIFESTO = DIR_PCAP / "manifest_recorte.csv"
+BOT_SESSIONS = RAIZ / "data" / "eda" / "bot_sessions.jsonl"
+DIR_RESULTADOS = RAIZ / "experimentos" / "resultados"
+
+IP_SERVIDOR = "10.0.0.59"  # §1: direção por flow sempre pela coluna src_ip
+
+VARIANTES = ("constante", "poisson", "gamma_lognormal")
+
+# §3, parâmetros da validação (DC39)
+K_FOLDS = 5
+SEEDS = tuple(range(20))
+
+# §2
+FPR_ALVO = 0.05
+
+# §2, cenários de prevalência sobre as variantes reais (fixados antes dos resultados).
+# "pior_caso" não tem pesos: é o mínimo entre as variantes.
+PESOS_CENARIOS = {
+    "igualmente_comuns": {"constante": 1 / 3, "poisson": 1 / 3, "gamma_lognormal": 1 / 3},
+    "realista": {"constante": 0.2, "poisson": 0.7, "gamma_lognormal": 0.1},
+}
+CENARIOS = ("pior_caso", "igualmente_comuns", "realista")
+
+# Contagens esperadas do dado congelado (§1); o catálogo falha se não bater.
+N_HUMANOS, N_PARTICIPANTES = 60, 33
+N_BOTS, N_CONTAS = 90, 30
+
+
+# ---------------------------------------------------------------------------
+# §1 Leitura dos dados congelados
+# ---------------------------------------------------------------------------
+
+def catalogo():
+    """Uma linha por sessão (150), na ordem humanos e depois bots.
+
+    Colunas: sessao (nome do CSV/pcap sem extensão), tipo ('humano'/'bot'),
+    grupo (login do participante ou conta do bot: é o que o GroupKFold agrupa),
+    variante (None nos humanos), prova, tag (do manifesto, só humanos),
+    delays (lista de esperas programadas, só bots), csv, pcap.
+    """
+    linhas = []
+    with open(MANIFESTO, newline="") as f:
+        for r in csv.DictReader(f):
+            if r["status"] != "ok":
+                continue
+            sessao = Path(r["out"]).stem
+            linhas.append(dict(sessao=sessao, tipo="humano", grupo=r["login"],
+                               variante=None, prova=r["prova"], tag=r["tag"] or None,
+                               delays=None))
+    with open(BOT_SESSIONS) as f:
+        for l in f:
+            r = json.loads(l)
+            linhas.append(dict(sessao=f"{r['username']}_{r['prova']}", tipo="bot",
+                               grupo=r["username"], variante=r["variante"],
+                               prova=r["prova"], tag=None, delays=r["delays"]))
+    cat = pd.DataFrame(linhas)
+    cat["csv"] = [DIR_CSV / f"{s}.csv" for s in cat["sessao"]]
+    cat["pcap"] = [DIR_PCAP / f"{s}.pcap" for s in cat["sessao"]]
+
+    hum, bot = cat[cat["tipo"] == "humano"], cat[cat["tipo"] == "bot"]
+    assert len(hum) == N_HUMANOS and hum["grupo"].nunique() == N_PARTICIPANTES
+    assert len(bot) == N_BOTS and bot["grupo"].nunique() == N_CONTAS
+    assert set(bot["variante"]) == set(VARIANTES)
+    assert cat["sessao"].is_unique
+    faltando = [p.name for p in cat["csv"] if not p.exists()]
+    assert not faltando, f"CSVs do CICFlowMeter faltando: {faltando}"
+    return cat.set_index("sessao", drop=False)
+
+
+def ler_flows(sessao):
+    """Flows do CICFlowMeter de uma sessão, com a coluna booleana `fwd_e_s2c`.
+
+    Cuidado (§1): nas 48 humanas unidirecionais o fwd é servidor→cliente; nas
+    bidirecionais (12 humanas e os 90 bots) o fwd é cliente→servidor. Toda coluna
+    fwd_*/bwd_* precisa ser lida através de `fwd_e_s2c`, nunca pelo nome.
+    """
+    df = pd.read_csv(DIR_CSV / f"{sessao}.csv")
+    df["fwd_e_s2c"] = df["src_ip"] == IP_SERVIDOR
+    return df
+
+
+# ---------------------------------------------------------------------------
+# §3 Folds
+# ---------------------------------------------------------------------------
+
+def folds(cat, seed, agrupado=True):
+    """Fold de teste (0..K-1) de cada sessão, para uma seed.
+
+    Humanos e bots são divididos separadamente e o fold k junta os dois:
+      agrupado=True  (padrão do estudo): GroupKFold por participante nos humanos;
+                     StratifiedGroupKFold por conta nos bots, estratificado por
+                     variante (2 contas de cada variante por fold).
+      agrupado=False (só para o 40_groupkfold.py): KFold comum por sessão nos
+                     humanos e StratifiedKFold por variante nos bots, ignorando
+                     participante e conta.
+    """
+    fold = pd.Series(-1, index=cat.index, name="fold")
+    hum = cat[cat["tipo"] == "humano"]
+    bot = cat[cat["tipo"] == "bot"]
+    if agrupado:
+        div_h = GroupKFold(n_splits=K_FOLDS, shuffle=True, random_state=seed)
+        div_b = StratifiedGroupKFold(n_splits=K_FOLDS, shuffle=True, random_state=seed)
+        it_h = div_h.split(hum, groups=hum["grupo"])
+        it_b = div_b.split(bot, bot["variante"], groups=bot["grupo"])
+    else:
+        it_h = KFold(n_splits=K_FOLDS, shuffle=True, random_state=seed).split(hum)
+        it_b = StratifiedKFold(n_splits=K_FOLDS, shuffle=True,
+                               random_state=seed).split(bot, bot["variante"])
+    for k, (_, te) in enumerate(it_h):
+        fold.loc[hum.index[te]] = k
+    for k, (_, te) in enumerate(it_b):
+        fold.loc[bot.index[te]] = k
+    assert (fold >= 0).all()
+    return fold
+
+
+def variantes_de_fora():
+    """As 3 combinações (vistas, fora) da regra da variante de fora (§3)."""
+    return [(tuple(v for v in VARIANTES if v != fora), fora) for fora in VARIANTES]
+
+
+def scores_fora_da_amostra(cat, X, pontuar, seed, supervisionado=False,
+                           variantes_treino=None, agrupado=True):
+    """Score fora da amostra de cada sessão, para uma seed.
+
+    X: DataFrame de features indexado por sessao (mesmo índice do catálogo).
+    pontuar(X_treino, y_treino, X_teste) -> array de scores (maior = mais bot).
+      y_treino é 1 para bot e 0 para humano.
+    supervisionado=False: o treino usa só os humanos fora do fold (one-class).
+    supervisionado=True: o treino usa humanos e bots fora do fold; com
+      `variantes_treino`, só bots dessas variantes entram no treino (variante de fora).
+
+    Devolve DataFrame com sessao, tipo, variante, fold, score. Sessões sintéticas
+    (híbridos) nunca entram aqui como treino: chegam só como teste, pela F3.
+    """
+    X = X.loc[cat.index]
+    fold = folds(cat, seed, agrupado=agrupado)
+    y = (cat["tipo"] == "bot").astype(int)
+    score = pd.Series(np.nan, index=cat.index)
+    for k in range(K_FOLDS):
+        teste = fold == k
+        treino = ~teste
+        if supervisionado:
+            if variantes_treino is not None:
+                treino &= (cat["tipo"] == "humano") | cat["variante"].isin(variantes_treino)
+        else:
+            treino &= cat["tipo"] == "humano"
+        score[teste] = pontuar(X[treino], y[treino], X[teste])
+    assert score.notna().all()
+    return pd.DataFrame({"sessao": cat.index, "tipo": cat["tipo"].values,
+                         "variante": cat["variante"].values, "fold": fold.values,
+                         "score": score.values})
+
+
+# ---------------------------------------------------------------------------
+# §2 Métricas
+# ---------------------------------------------------------------------------
+
+def limiar_fpr(scores_humanos, fpr=FPR_ALVO):
+    """Maior limiar t que deixa no máximo floor(fpr·n) humanos com score > t.
+
+    Com n=60 e 5%, no máximo 3 humanos ficam acima. Empates no limiar ficam
+    abaixo, então o FPR realizado nunca passa do alvo.
+    """
+    s = np.sort(np.asarray(scores_humanos, dtype=float))[::-1]
+    return float(s[floor(fpr * len(s))])
+
+
+def metricas(oof, fpr=FPR_ALVO):
+    """Métricas de uma seed a partir dos scores fora da amostra.
+
+    oof: saída de `scores_fora_da_amostra` (ou o mesmo formato, com híbridos como
+    variantes extras). Devolve dict com limiar, fpr_realizado e, por variante,
+    deteccao[v] (fração acima do limiar) e auc[v] (humanos vs. bots da variante).
+
+    O limiar junta os humanos de todos os folds (não há alternativa por fold);
+    a AUC é calculada dentro de cada fold e depois tirada a média (AUC_avg,
+    Forman & Scholz 2010), para não misturar escalas de modelos diferentes (§3).
+    """
+    humanos = oof["tipo"] == "humano"
+    hum = oof.loc[humanos, "score"].to_numpy()
+    t = limiar_fpr(hum, fpr)
+    out = {"limiar": t, "fpr_realizado": float(np.mean(hum > t)),
+           "deteccao": {}, "auc": {}}
+    for v, g in oof[~humanos].groupby("variante"):
+        out["deteccao"][v] = float(np.mean(g["score"].to_numpy() > t))
+        aucs = []
+        for k, gk in g.groupby("fold"):
+            h = oof.loc[humanos & (oof["fold"] == k), "score"].to_numpy()
+            b = gk["score"].to_numpy()
+            y = np.r_[np.zeros(len(h)), np.ones(len(b))]
+            aucs.append(roc_auc_score(y, np.r_[h, b]))
+        out["auc"][v] = float(np.mean(aucs))
+    return out
+
+
+def resumo_cenarios(deteccao):
+    """Resumo entre variantes nos três cenários do §2.
+
+    deteccao: {variante: taxa}. Com 2 variantes (escolha pela variante de fora),
+    os pesos são renormalizados sobre as vistas. Só cobre as variantes reais: os
+    pesos dos híbridos ainda não foram fixados (roadmap F5).
+    """
+    vs = set(deteccao)
+    if not vs <= set(VARIANTES):
+        raise NotImplementedError(
+            f"pesos de cenário para {sorted(vs - set(VARIANTES))} ainda não fixados (roadmap F5)")
+    out = {"pior_caso": min(deteccao.values())}
+    for nome, pesos in PESOS_CENARIOS.items():
+        total = sum(pesos[v] for v in vs)
+        out[nome] = sum(pesos[v] / total * deteccao[v] for v in vs)
+    return out
+
+
+def resumo_seeds(valores):
+    """Média, desvio, mínimo e máximo de uma métrica ao longo das seeds."""
+    a = np.asarray(valores, dtype=float)
+    return {"media": float(a.mean()), "desvio": float(a.std(ddof=1)) if len(a) > 1 else 0.0,
+            "min": float(a.min()), "max": float(a.max())}
+
+
+# ---------------------------------------------------------------------------
+# Checagens estruturais (sem rodar detector em dado real)
+# ---------------------------------------------------------------------------
+
+def _checar():
+    cat = catalogo()
+    print(f"catálogo: {len(cat)} sessões, "
+          f"{(cat['tipo'] == 'humano').sum()} humanas / {cat.loc[cat['tipo'] == 'humano', 'grupo'].nunique()} participantes, "
+          f"{(cat['tipo'] == 'bot').sum()} bots / {cat.loc[cat['tipo'] == 'bot', 'grupo'].nunique()} contas")
+
+    vistos = set()
+    for seed in SEEDS:
+        f = folds(cat, seed)
+        # nenhum participante ou conta em mais de um fold
+        assert (pd.DataFrame({"g": cat["grupo"], "f": f}).groupby("g")["f"].nunique() == 1).all()
+        bots = cat["tipo"] == "bot"
+        contas = pd.DataFrame({"f": f[bots], "v": cat.loc[bots, "variante"],
+                               "g": cat.loc[bots, "grupo"]}).drop_duplicates("g")
+        # 2 contas de cada variante por fold
+        assert (contas.groupby(["f", "v"]).size() == 2).all() and len(contas.groupby(["f", "v"])) == K_FOLDS * 3
+        vistos.add(tuple(f))
+    print(f"folds: {len(SEEDS)} seeds, {len(vistos)} divisões distintas, sem grupo partido, 2 contas/variante/fold")
+    tam = folds(cat, 0).groupby(cat["tipo"]).value_counts().unstack()
+    print("tamanho dos folds de teste (seed 0):\n" + tam.to_string())
+
+    # limiar em scores sintéticos: 60 humanos distintos, 3 acima do limiar
+    h = np.arange(60, dtype=float)
+    t = limiar_fpr(h)
+    assert t == 56 and (h > t).sum() == 3
+    # empate no limiar não estoura o FPR
+    h2 = np.r_[np.zeros(55), np.full(5, 10.0)]
+    assert (h2 > limiar_fpr(h2)).mean() <= FPR_ALVO
+
+    r = resumo_cenarios({"constante": 1.0, "poisson": 0.5, "gamma_lognormal": 0.0})
+    assert r["pior_caso"] == 0.0 and abs(r["igualmente_comuns"] - 0.5) < 1e-12
+    assert abs(r["realista"] - 0.55) < 1e-12
+    r2 = resumo_cenarios({"constante": 1.0, "poisson": 0.0})  # renormaliza 0,2/0,7
+    assert abs(r2["realista"] - 0.2 / 0.9) < 1e-12
+    print("limiar e cenários: ok (scores sintéticos)")
+
+
+if __name__ == "__main__":
+    _checar()
