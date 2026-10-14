@@ -1,6 +1,6 @@
 # scripts/: pipeline de dados do A-NIDS
 
-Tudo o que leva o tráfego capturado na VPS até as matrizes de features que o notebook `data/eda/eda_baseline.ipynb` usa. Este README é o mapa: o que cada arquivo faz, onde roda e em que ordem. Os bots têm documentação própria em [bots/README.md](bots/README.md).
+Tudo o que leva o tráfego capturado na VPS até os pcaps por sessão e os CSVs do CICFlowMeter. É a parte congelada do projeto: dados e coleta não mudam mais. O feature engineering e as análises herdadas foram removidos no DC33 (estado anterior na tag `pre-estudo-comparativo`) e serão refeitos na camada de experimentos. Este README é o mapa: o que cada arquivo faz, onde roda e em que ordem. Os bots têm documentação própria em [bots/README.md](bots/README.md).
 
 ## Visão geral
 
@@ -11,10 +11,9 @@ Tudo o que leva o tráfego capturado na VPS até as matrizes de features que o n
 │ smoke_test.sh (cron, qualidade diária) │      │                                           │
 │                                        │      │ 3. qa_recorte.py         (confere cortes) │
 │ 2a. recorte.py manifest → sessoes.csv  │ scp  │ 4. run_cicflow.sh        (82 feat./flow)  │
-│ 2b. recorte.py cut      → humanos.pcap │─────►│ 5. build_feature_matrix.py       (humano) │
-│ 2c. recorte_bots.py     → bot_*.pcap   │      │    build_feature_matrix_bots.py  (bot)    │
-│     (recorte_common.py, overrides.json)│      │ 6. page_gap_baseline.py / _violin_plot.py │
-│                                        │      │ 7. ablacao_volume_timing.py   (ablação IF)│
+│ 2b. recorte.py cut      → humanos.pcap │─────►│                                           │
+│ 2c. recorte_bots.py     → bot_*.pcap   │      │                                           │
+│     (recorte_common.py, overrides.json)│      │                                           │
 └────────────────────────────────────────┘      └───────────────────────────────────────────┘
 ```
 
@@ -26,13 +25,10 @@ Tudo o que leva o tráfego capturado na VPS até as matrizes de features que o n
 | 2c | `recorte_bots.py` | VPS | `bot_sessions.jsonl` + pcaps diários | `~/capturas/sessoes/bot_*.pcap` |
 | 3 | `qa_recorte.py` | notebook | pcaps em `data/Datasets/sessoes/` + manifesto | relatório de flags no terminal |
 | 4 | `run_cicflow.sh` | notebook | pcaps `ok` do manifesto | `data/cicflow_output/*.csv` |
-| 5 | `build_feature_matrix.py` / `_bots.py` | notebook | pcaps + CSVs do CICFlowMeter | `data/eda/feature_matrix_sessao.csv` / `feature_matrix_bots.csv` |
-| 6 | `page_gap_baseline.py` / `page_gap_violin_plot.py` | notebook | pcaps humanos + `bot_sessions.jsonl` | `data/eda/page_gap_summary.txt` + plots |
-| 7 | `ablacao_volume_timing.py` | notebook | as duas matrizes + CSVs do CICFlowMeter | `data/eda/ablacao_summary.txt` |
 
-Entre o passo 2 e o 3, os pcaps recortados vêm da VPS para `data/Datasets/sessoes/` por `scp` (comando em [docs/referencia-tecnica.md](../docs/referencia-tecnica.md)). O estado atual: 60 sessões humanas e 90 de bot já recortadas, processadas e com matriz pronta; os passos só precisam rodar de novo se entrar sessão nova ou mudar uma feature.
+Entre o passo 2 e o 3, os pcaps recortados vêm da VPS para `data/Datasets/sessoes/` por `scp` (comando em [docs/referencia-tecnica.md](../docs/referencia-tecnica.md)). O estado atual: 60 sessões humanas e 90 de bot já recortadas e processadas pelo CICFlowMeter. A coleta está encerrada; estes passos só rodam de novo para restaurar dado perdido.
 
-Módulos importados (não rodam sozinhos): `recorte_common.py` (passo 2) e `feature_common.py` (passos 5 e 6).
+Módulo importado (não roda sozinho): `recorte_common.py` (passo 2).
 
 ---
 
@@ -83,7 +79,7 @@ python3 recorte.py cut --manifest sessoes.csv --overrides recorte_overrides.json
 3. Acha os pcaps diários que cobrem a janela; se a sessão cruza a rotação, junta com `mergecap`.
 4. `editcap -A/-B` corta o tempo; `tcpdump -r ... host <IP>` filtra pelo participante. Com mais de um IP, usa `host A or host B` e marca a tag `multi_ip_handover` (Item 4 do gate, automático).
 5. Tentativas repetidas da mesma prova recebem a data no nome (ex.: `participante004_A_0610-2254.pcap`).
-6. Grava `manifest_recorte.csv`: o manifesto mais `status` (`ok`, `dropped`, `exists`, `no_source`, `bad_window`, `error`), `source_pcap`, `out` e `tag`. **É esse arquivo que dirige os passos 3 a 6.**
+6. Grava `manifest_recorte.csv`: o manifesto mais `status` (`ok`, `dropped`, `exists`, `no_source`, `bad_window`, `error`), `source_pcap`, `out` e `tag`. **É esse arquivo que dirige os passos 3 e 4.**
 
 É idempotente: pula o pcap que já existe (`--force` re-corta). Outras flags: `--margin N`, `--pcap-dir` (default `~/capturas/humano`), `--out-dir` (default `~/capturas/sessoes`), `--audit FILE`.
 
@@ -139,77 +135,13 @@ FORCE=1 scripts/run_cicflow.sh    # reprocessa tudo
 
 O script só percorre o manifesto humano. Os 90 CSVs de bot (`bot_*.csv`, DC24) saíram do mesmo `cicflowmeter` no mesmo venv, rodado à mão: `cicflowmeter -f data/Datasets/sessoes/<stem>.pcap -c data/cicflow_output/<stem>.csv`.
 
-Nas sessões unidirecionais (janela do bug) o 1º pacote do flow é do servidor: `fwd_*` populado, `bwd_*` zerado. É esperado; por isso o timing vem dos timestamps do pcap, não das colunas `*_iat` por flow (DC8).
-
----
-
-## 5. Matrizes de features
-
-### `feature_common.py` (módulo)
-
-O núcleo da extração, compartilhado por humano e bot para que os dois grupos sejam medidos exatamente do mesmo jeito.
-
-- `read_pcap`: uma passada no pcap (`tcpdump -ttnr`); devolve os timestamps servidor→cliente (`src=10.0.0.59`) e a contagem de pacotes cliente→servidor.
-- `hurst_rs`: expoente de Hurst por rescaled range multi-escala (NaN se a série tiver menos de 32 pontos).
-- `compute_features`: a partir da série de IATs servidor→cliente calcula `duration_s`, `rate_pps`, `iat_mean/std/cv`, `max_gap`, `frac_gt1s/3s/5s`, `burstiness` = (σ−μ)/(σ+μ), `hurst_iat`, `pkts_s2c_per_page` e a direção (`UNI`/`BI`).
-- `csv_struct`: lê `n_flows` e `bytes_s2c` do CSV do CICFlowMeter. **Tem o bug pendente:** assume `fwd` = servidor→cliente, o que só vale nas sessões unidirecionais. Ver item 1 de [docs/proximos-passos.md](../docs/proximos-passos.md).
-
-O IF usa só `iat_cv`, `hurst_iat`, `frac_gt3s` e `max_gap`; as demais colunas servem à EDA e à ablação de volume.
-
-### `build_feature_matrix.py`
-
-Uma linha por sessão humana `ok` do manifesto → `data/eda/feature_matrix_sessao.csv` (hoje 60 linhas). Acrescenta `sessao`, `participante` e `prova` às features de `compute_features`. Requer `numpy`.
-
-### `build_feature_matrix_bots.py`
-
-Lê todos os `data/Datasets/sessoes/bot_*.pcap` (sem manifesto) e infere a variante pelo nome, que precisa seguir `bot_(constante|poisson|gamma_lognormal)_<NN>_<PROVA>.pcap`. Saída: `data/eda/feature_matrix_bots.csv` (hoje 90 linhas), com as mesmas colunas mais `label`.
-
-```bash
-python3 scripts/build_feature_matrix.py
-python3 scripts/build_feature_matrix_bots.py
-```
-
----
-
-## 6. Análise no nível de página (DC22)
-
-### `page_gap_baseline.py`
-
-Testa se o tempo **entre páginas** separa humano de bot. Gap entre páginas = IAT maior que 1 s: para humanos, extraído do pcap; para bots, dos delays programados no `bot_sessions.jsonl`, com o mesmo filtro. Calcula o CV dos gaps por sessão e quantos humanos caem abaixo do bot mais "humano" de cada variante. Saída: `data/eda/page_gap_summary.txt` (constante 0%, Poisson 48%, gamma-lognormal 85% de sobreposição) e o boxplot `data/eda/plots/page_gap_cv.png`.
-
-Ressalva registrada na revisão de 01/jul: humano usa gaps observados no pcap, bot usa delays programados, então a comparação não é exatamente maçã com maçã ([docs/arquivo/analise-fable5.md](../docs/arquivo/analise-fable5.md), item 3b).
-
-### `page_gap_violin_plot.py`
-
-Mesma conta (importa as funções do anterior), só troca o boxplot por violinos na estética das figuras do R2. Saída: `data/eda/plots/page_gap_cv_violin.png`. Requer `matplotlib` e `seaborn`.
-
----
-
-## 7. `ablacao_volume_timing.py`: ablação volume vs. timing do IF
-
-Item 3 de [docs/proximos-passos.md](../docs/proximos-passos.md). Treina o Isolation Forest (mesmos parâmetros da seção 10 do notebook) em quatro conjuntos de features e compara a separação humano/bot:
-
-| Conjunto | Features |
-|---|---|
-| `timing` | `iat_cv`, `hurst_iat`, `frac_gt3s`, `max_gap` (o IF da tese) |
-| `timing+volume` | timing + `n_pkts_c2s`, `pkts_s2c_per_page`, `bytes_s2c_per_page` |
-| `timing+vol_s2c` | timing + `pkts_s2c_per_page`, `bytes_s2c_per_page` (sem `n_pkts_c2s`, que é zero nas 48 humanas da janela do bug de captura e separa por artefato) |
-| `volume` | só as 3 de volume |
-
-A avaliação é fora da amostra: `GroupKFold` por participante nos humanos (nenhuma sessão é pontuada por um modelo que viu o mesmo participante), bots pontuados pela média dos modelos de fold, repetido em várias seeds. Reporta ROC AUC (geral e por variante) e a detecção no limiar do 5º percentil do score humano (FPR ~5%).
-
-```bash
-python3 scripts/ablacao_volume_timing.py                       # 5 folds, 10 seeds (~30 s)
-python3 scripts/ablacao_volume_timing.py --seeds 20 --folds 10
-```
-
-**Depende do fix do `bytes_s2c` (item 1) e das matrizes regeneradas.** Antes de treinar, o script recalcula os bytes servidor→cliente de cada sessão a partir dos CSVs do CICFlowMeter (direção decidida pelo `src_ip` de cada flow) e aborta se a matriz divergir; `--skip-check` desliga a conferência. Também aborta se faltarem colunas de volume, o que acontece com a `feature_matrix_sessao.csv` versionada hoje (gerada antes de `n_pkts_c2s`, `pkts_s2c_per_page` e `bytes_s2c_per_page` existirem). Requer `numpy`, `pandas` e `scikit-learn`.
+Nas sessões unidirecionais (janela do bug, DC8) o 1º pacote do flow é do servidor: `fwd_*` populado, `bwd_*` zerado. Nas bidirecionais (12 humanas e os 90 bots) o 1º pacote é o SYN do cliente, então `fwd` = cliente→servidor. **Qualquer extração nova tem que decidir a direção por flow pela coluna `src_ip`** (`10.0.0.59` = servidor); o `csv_struct()` antigo assumia `fwd` = servidor→cliente sempre e gravava `bytes_s2c` errado nas sessões bidirecionais.
 
 ---
 
 ## `bots/`: geração das sessões de bot
 
-Bots em Python puro (`requests`, sem navegador) que fazem a prova no Moodle da VPS com três padrões de espera entre páginas: `constante` (CV≈0), `poisson` (CV≈1) e `gamma_lognormal` (CV>1, o mímico difícil). Rodam do notebook; a captura acontece sozinha pelo `captura.service`. Cada sessão é registrada em `data/eda/bot_sessions.jsonl`, que alimenta os passos 2c e 6.
+Bots em Python puro (`requests`, sem navegador) que fazem a prova no Moodle da VPS com três padrões de espera entre páginas: `constante` (CV≈0), `poisson` (CV≈1) e `gamma_lognormal` (CV>1, o mímico difícil). Rodam do notebook; a captura acontece sozinha pelo `captura.service`. Cada sessão é registrada em `data/eda/bot_sessions.jsonl`, que alimenta o passo 2c.
 
 | Arquivo | Papel |
 |---|---|
