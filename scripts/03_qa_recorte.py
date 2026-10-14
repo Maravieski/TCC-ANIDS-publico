@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""QA fino dos recortes (offline) — cruza cada pcap de data/Datasets/sessoes/ com o manifesto.
+"""03_qa_recorte.py: aquisição, conferência dos recortes (offline)
+
+QA fino dos recortes: cruza cada pcap de data/Datasets/sessoes/ com o manifesto.
 
 Para cada linha 'ok' do manifesto:
   - extrai IPs distintos (+ contagem de pacotes) e janela [t0,t1] real do pcap (tcpdump -ttn)

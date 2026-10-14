@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """
-recorte.py — Recorte automatizado das sessões de prova para o dataset A-NIDS/EAD.
+01_recorte.py: aquisição, recorte das sessões humanas (VPS)
+
+Recorte automatizado das sessões de prova para o dataset A-NIDS/EAD.
 
 Roda NA VPS (UTC), onde estão os pcaps brutos (~/capturas/humano/), o editcap e o
 MariaDB do Moodle. Stdlib apenas — não instala nada.
@@ -17,10 +19,10 @@ Dois subcomandos (pipeline em 2 etapas, pensado para escalar a novas sessões):
                  Multi-IP é tratado automaticamente (host A or host B + tag handover).
 
 Fluxo típico na VPS:
-    python3 recorte.py manifest --config /var/www/html/moodle/config.php -o sessoes.csv
+    python3 01_recorte.py manifest --config /var/www/html/moodle/config.php -o sessoes.csv
     # revisar sessoes.csv
-    python3 recorte.py cut --manifest sessoes.csv --overrides recorte_overrides.json   # dry-run
-    python3 recorte.py cut --manifest sessoes.csv --overrides recorte_overrides.json --run
+    python3 01_recorte.py cut --manifest sessoes.csv --overrides recorte_overrides.json   # dry-run
+    python3 01_recorte.py cut --manifest sessoes.csv --overrides recorte_overrides.json --run
 
 Ver scripts/README.md para detalhes e tratamento dos casos do gate.
 """

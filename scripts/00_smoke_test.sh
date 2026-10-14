@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# smoke_test.sh — teste diário de qualidade de captura (direcionalidade)
+# 00_smoke_test.sh: aquisição, monitor diário da captura (VPS)
+#
+# Teste diário de qualidade de captura (direcionalidade).
 #
 # Por que existe: o bug do filtro BPF (10–12/jun, DC8) fez os pcaps capturarem
 # SÓ o sentido servidor->cliente. O servidor ficou no ar o tempo todo, então o
@@ -8,8 +10,8 @@
 # zerar (sinal exato do bug).
 #
 # Uso:
-#   ./smoke_test.sh                 # avalia o pcap mais recente em ~/capturas/humano
-#   ./smoke_test.sh caminho.pcap    # avalia um pcap específico
+#   ./00_smoke_test.sh              # avalia o pcap mais recente em ~/capturas/humano
+#   ./00_smoke_test.sh caminho.pcap # avalia um pcap específico
 #
 # Saída: relatório + exit code (0=OK, 1=CRÍTICO unidirecional, 2=vazio/sem tráfego,
 # 3=assimetria suspeita). Pensado para cron diário com alerta por e-mail no exit!=0.

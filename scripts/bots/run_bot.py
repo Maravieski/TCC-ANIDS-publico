@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""run_bot.py — Roda sessões de bot contra o Moodle com variante de sleep configurável.
+"""run_bot.py: aquisição, roda sessões de bot com a variante de espera escolhida
+
+Roda sessões de bot contra o Moodle com variante de sleep configurável.
 
 Uso básico (da raiz do repo; o --log default é relativo a ela):
   python3 scripts/bots/run_bot.py --variante constante       --usuario bot_constante_01       --prova A

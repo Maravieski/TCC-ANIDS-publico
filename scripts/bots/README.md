@@ -43,7 +43,7 @@ O `gamma_lognormal` sorteia, a cada página, gamma ou lognormal com 50% de chanc
 
 ## Saída
 
-Cada sessão vira uma linha em `data/eda/bot_sessions.jsonl`: `username`, `variante`, `prova`, `attempt_id`, `t_start`/`t_end` (UTC), `n_pages` e a lista de `delays` sorteados. Esse arquivo alimenta o recorte (`../recorte_bots.py`) e guarda o ground truth de cada sessão (delays programados). Pipeline completo em [../README.md](../README.md).
+Cada sessão vira uma linha em `data/eda/bot_sessions.jsonl`: `username`, `variante`, `prova`, `attempt_id`, `t_start`/`t_end` (UTC), `n_pages` e a lista de `delays` sorteados. Esse arquivo alimenta o recorte (`../02_recorte_bots.py`) e guarda o ground truth de cada sessão (delays programados). Pipeline completo em [../README.md](../README.md).
 
 ## Antes de disparar
 

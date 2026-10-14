@@ -5,26 +5,28 @@ Tudo o que leva o tráfego capturado na VPS até os pcaps por sessão e os CSVs 
 ## Visão geral
 
 ```
-                 VPS (UTC)                                       Notebook
-┌────────────────────────────────────────┐      ┌───────────────────────────────────────────┐
-│ captura.service → coleta_*.pcap diário │      │ bots/ ──HTTP──► Moodle (gera sessões bot) │
-│ smoke_test.sh (cron, qualidade diária) │      │                                           │
-│                                        │      │ 3. qa_recorte.py         (confere cortes) │
-│ 2a. recorte.py manifest → sessoes.csv  │ scp  │ 4. run_cicflow.sh        (82 feat./flow)  │
-│ 2b. recorte.py cut      → humanos.pcap │─────►│                                           │
-│ 2c. recorte_bots.py     → bot_*.pcap   │      │                                           │
-│     (recorte_common.py, overrides.json)│      │                                           │
-└────────────────────────────────────────┘      └───────────────────────────────────────────┘
+VPS (UTC)                                        Notebook
+  captura.service  -> coleta_*.pcap diário         bots/ --HTTP--> Moodle (gera as sessões de bot)
+  00_smoke_test.sh    (cron, qualidade diária)
+  01_recorte.py       manifest -> sessoes.csv      03_qa_recorte.py   (confere os cortes)
+  01_recorte.py       cut -> <login>_<prova>.pcap  04_run_cicflow.sh  (82 features por flow)
+  02_recorte_bots.py  -> bot_*.pcap
+      (recorte_common.py, recorte_overrides.json)
+                      --- scp --->
 ```
 
-| Passo | Arquivo | Onde roda | Entrada | Saída |
+**Numeração:** o primeiro dígito é a fase (`0` = aquisição; as fases seguintes, `1x`, `2x`, serão a implementação final escolhida pelo estudo, criada só depois da grade e importando o código de [experimentos/](../experimentos/README.md), sem reimplementar). O segundo dígito é a ordem dentro da fase. Módulos importados (`recorte_common.py`) ficam sem número, porque Python não importa nome que começa com dígito. Cada script abre com uma linha de subtítulo dizendo a fase e o que faz.
+
+**Na VPS os nomes são os antigos** (`~/scripts/smoke_test.sh` no cron, `recorte.py`, `recorte_bots.py`): a renumeração foi feita só no repo (DC35), depois do fim da coleta.
+
+| Etapa | Arquivo | Onde roda | Entrada | Saída |
 |---|---|---|---|---|
-| 1 | `smoke_test.sh` | VPS (cron) | pcap mais recente | `~/smoke.log` + exit code |
-| 2a | `recorte.py manifest` | VPS | logstore do Moodle | `sessoes.csv` |
-| 2b | `recorte.py cut` | VPS | `sessoes.csv` + `recorte_overrides.json` + pcaps diários | `~/capturas/sessoes/<login>_<prova>.pcap` + `manifest_recorte.csv` |
-| 2c | `recorte_bots.py` | VPS | `bot_sessions.jsonl` + pcaps diários | `~/capturas/sessoes/bot_*.pcap` |
-| 3 | `qa_recorte.py` | notebook | pcaps em `data/Datasets/sessoes/` + manifesto | relatório de flags no terminal |
-| 4 | `run_cicflow.sh` | notebook | pcaps `ok` do manifesto | `data/cicflow_output/*.csv` |
+| 1 | `00_smoke_test.sh` | VPS (cron) | pcap mais recente | `~/smoke.log` + exit code |
+| 2a | `01_recorte.py manifest` | VPS | logstore do Moodle | `sessoes.csv` |
+| 2b | `01_recorte.py cut` | VPS | `sessoes.csv` + `recorte_overrides.json` + pcaps diários | `~/capturas/sessoes/<login>_<prova>.pcap` + `manifest_recorte.csv` |
+| 2c | `02_recorte_bots.py` | VPS | `bot_sessions.jsonl` + pcaps diários | `~/capturas/sessoes/bot_*.pcap` |
+| 3 | `03_qa_recorte.py` | notebook | pcaps em `data/Datasets/sessoes/` + manifesto | relatório de flags no terminal |
+| 4 | `04_run_cicflow.sh` | notebook | pcaps `ok` do manifesto | `data/cicflow_output/*.csv` |
 
 Entre o passo 2 e o 3, os pcaps recortados vêm da VPS para `data/Datasets/sessoes/` por `scp` (comando em [docs/referencia-tecnica.md](../docs/referencia-tecnica.md)). O estado atual: 60 sessões humanas e 90 de bot já recortadas e processadas pelo CICFlowMeter. A coleta está encerrada; estes passos só rodam de novo para restaurar dado perdido.
 
@@ -32,13 +34,13 @@ Módulo importado (não roda sozinho): `recorte_common.py` (passo 2).
 
 ---
 
-## 1. `smoke_test.sh`: qualidade diária da captura
+## `00_smoke_test.sh`: qualidade diária da captura
 
 Conta pacotes por sentido no pcap mais recente e alerta se um lado zerar. Existe por causa do bug do filtro BPF (DC8): por dois dias só as respostas do servidor foram capturadas, e o UptimeRobot não viu nada porque o servidor seguiu no ar. Só usa `tcpdump`.
 
 ```bash
-./smoke_test.sh                 # avalia o pcap mais recente em ~/capturas/humano
-./smoke_test.sh caminho.pcap    # avalia um pcap específico
+./00_smoke_test.sh                 # avalia o pcap mais recente em ~/capturas/humano
+./00_smoke_test.sh caminho.pcap    # avalia um pcap específico
 ```
 
 - **Exit codes:** `0` OK bidirecional · `1` CRÍTICO unidirecional (o bug) · `2` vazio/sem tráfego · `3` assimetria suspeita (`req/resp < MIN_RATIO`).
@@ -52,23 +54,23 @@ Conta pacotes por sentido no pcap mais recente e alerta se um lado zerar. Existe
 
 ---
 
-## 2. Recorte: do pcap diário ao pcap por sessão
+## Recorte: do pcap diário ao pcap por sessão
 
 A captura grava um pcap por dia com o tráfego de todo mundo. Recortar é extrair um pcap por tentativa de prova, pela janela de tempo e pelo IP de quem fez. Tudo roda **na VPS** (UTC), onde estão os pcaps brutos, o `editcap` e o MariaDB, e usa só a stdlib do Python 3.
 
 **Pré-requisitos na VPS:** `python3`, `editcap`/`mergecap`/`capinfos` (pacote `wireshark-common`), `tcpdump`, cliente `mysql`. Instalar pacote na VPS é mudança de infra: pedir aprovação antes.
 
-### 2a/2b. `recorte.py`: sessões humanas
+### `01_recorte.py`: sessões humanas
 
 Dois subcomandos:
 
 ```bash
 # a) Manifesto a partir da logstore (read-only no banco). Aplica o Item 1 do gate (só 'finished').
-python3 recorte.py manifest --config /var/www/html/moodle/config.php -o sessoes.csv
+python3 01_recorte.py manifest --config /var/www/html/moodle/config.php -o sessoes.csv
 
 # b) Revisar sessoes.csv e o recorte_overrides.json. Depois:
-python3 recorte.py cut --manifest sessoes.csv --overrides recorte_overrides.json          # DRY-RUN (default)
-python3 recorte.py cut --manifest sessoes.csv --overrides recorte_overrides.json --run     # executa
+python3 01_recorte.py cut --manifest sessoes.csv --overrides recorte_overrides.json          # DRY-RUN (default)
+python3 01_recorte.py cut --manifest sessoes.csv --overrides recorte_overrides.json --run     # executa
 ```
 
 **`manifest`** emite uma linha por tentativa `finished`: `login, prova, timestart, timefinish, win_start, win_end, ips`. A janela vem dos eventos da logstore (inclui o login antes da tentativa; `--pre-roll 300`/`--post-roll 60` s por padrão); `ips` separados por `;`. O `participante001` (teste) é excluído por padrão. Credenciais do banco, nesta ordem: flags `--db-name/--db-user/--db-pass` → env `MDL_DBNAME/MDL_DBUSER/MDL_DBPASS` → leitura do `config.php` (que exige `sudo`, pois é do www-data).
@@ -94,14 +96,14 @@ python3 recorte.py cut --manifest sessoes.csv --overrides recorte_overrides.json
 
 Detalhe de cada item: [docs/gate-qualidade.md](../docs/gate-qualidade.md).
 
-### 2c. `recorte_bots.py`: sessões de bot
+### `02_recorte_bots.py`: sessões de bot
 
 Mesmo recorte para os pcaps de bot, mas sem banco: as janelas vêm do `bot_sessions.jsonl` (`t_start`/`t_end` gravados pelo próprio bot) e o filtro é o IP fixo dos bots (`198.18.0.20`). A margem é de **5 s**, não 120, porque as sessões de bot rodaram coladas (~30 s de intervalo) do mesmo IP.
 
 ```bash
-python3 recorte_bots.py                  # dry-run
-python3 recorte_bots.py --run            # executa
-python3 recorte_bots.py --force --run    # re-corta mesmo se já existir
+python3 02_recorte_bots.py                  # dry-run
+python3 02_recorte_bots.py --run            # executa
+python3 02_recorte_bots.py --force --run    # re-corta mesmo se já existir
 ```
 
 Defaults: `--jsonl ~/bot_sessions.jsonl` (copiar de `data/eda/` para a VPS antes), `--pcap-dir ~/capturas/humano`, `--out-dir ~/capturas/sessoes`. Saída: `bot_<variante>_<NN>_<PROVA>.pcap`.
@@ -112,25 +114,25 @@ Funções compartilhadas pelos dois recortes: indexar os pcaps diários pelo nom
 
 ---
 
-## 3. `qa_recorte.py`: conferência dos recortes
+## `03_qa_recorte.py`: conferência dos recortes
 
 Roda **offline** sobre `data/Datasets/sessoes/` (só precisa de `tcpdump` e dos pcaps). Para cada linha `ok` do manifesto, extrai os IPs presentes e a janela real do pcap e cruza com o esperado.
 
 ```bash
-python3 scripts/qa_recorte.py
+python3 scripts/03_qa_recorte.py
 ```
 
 Flags: `IP_EXTRA` (tráfego de outra sessão vazou), `IP_FALTANDO`, `FORA_JANELA`, `VAZIO`, `SEM_SERVIDOR`. Entende `split_gap` (cada bloco num IP e sub-janela) e `multi_ip_handover`. Foi como se achou a contaminação do `participante011_A_b2` (DC12).
 
 ---
 
-## 4. `run_cicflow.sh`: CICFlowMeter → CSV por sessão
+## `04_run_cicflow.sh`: CICFlowMeter → CSV por sessão
 
 Roda o `cicflowmeter` (Python 0.5.0, virtualenv `default`) em cada sessão `ok` do `manifest_recorte.csv` e grava um CSV de 82 features por flow TCP em `data/cicflow_output/`. Por ser dirigido pelo manifesto, ignora sozinho os backups (`.contaminated`, `.multidevice`) e a pasta `_dropped/`.
 
 ```bash
-scripts/run_cicflow.sh            # processa as que faltam
-FORCE=1 scripts/run_cicflow.sh    # reprocessa tudo
+scripts/04_run_cicflow.sh            # processa as que faltam
+FORCE=1 scripts/04_run_cicflow.sh    # reprocessa tudo
 ```
 
 O script só percorre o manifesto humano. Os 90 CSVs de bot (`bot_*.csv`, DC24) saíram do mesmo `cicflowmeter` no mesmo venv, rodado à mão: `cicflowmeter -f data/Datasets/sessoes/<stem>.pcap -c data/cicflow_output/<stem>.csv`.

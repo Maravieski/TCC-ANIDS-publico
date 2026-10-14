@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""recorte_common.py — helpers compartilhados por recorte.py e recorte_bots.py.
+"""recorte_common.py: aquisição, módulo comum dos recortes (importado, sem número)
+
+Helpers compartilhados por 01_recorte.py e 02_recorte_bots.py.
 
 Ambos rodam NA VPS: indexam os pcaps diários (coleta_*.pcap), acham quais cobrem
 uma janela de tempo e executam (ou só imprimem, em dry-run) os comandos externos

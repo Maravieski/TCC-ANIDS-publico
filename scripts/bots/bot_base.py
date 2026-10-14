@@ -1,4 +1,6 @@
-"""bot_base.py — MoodleBot: login + navegação de quiz para coleta de tráfego A-NIDS.
+"""bot_base.py: aquisição, cliente HTTP do bot (login e navegação do quiz)
+
+MoodleBot: login + navegação de quiz para coleta de tráfego A-NIDS.
 
 Usa apenas stdlib + requests (sem Selenium/BeautifulSoup).
 Depende de: requests  (só isso; sorteios via stdlib `random` em run_bot.py)

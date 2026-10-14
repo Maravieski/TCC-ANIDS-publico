@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """
-recorte_bots.py — Recorta as sessões de bot a partir do bot_sessions.jsonl.
+02_recorte_bots.py: aquisição, recorte das sessões de bot (VPS)
+
+Recorta as sessões de bot a partir do bot_sessions.jsonl.
 
 Todos os bots rodaram do mesmo IP (198.18.0.20) com janelas precisas
 registradas no JSONL. Usa margem pequena (default 5s) para não contaminar
@@ -9,10 +11,10 @@ sessões adjacentes (back-to-back com ~30s de gap).
 Roda NA VPS onde estão os pcaps brutos.
 
 Uso:
-  python3 recorte_bots.py                        # dry-run
-  python3 recorte_bots.py --run                  # executa
-  python3 recorte_bots.py --force --run          # re-corta mesmo se já existir
-  python3 recorte_bots.py --margin 10 --run      # margem de 10s (default: 5)
+  python3 02_recorte_bots.py                        # dry-run
+  python3 02_recorte_bots.py --run                  # executa
+  python3 02_recorte_bots.py --force --run          # re-corta mesmo se já existir
+  python3 02_recorte_bots.py --margin 10 --run      # margem de 10s (default: 5)
 """
 
 import argparse

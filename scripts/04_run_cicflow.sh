@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# run_cicflow.sh — roda o CICFlowMeter (python, 0.5.0) sobre as sessões válidas.
+# 04_run_cicflow.sh: aquisição, CICFlowMeter sobre as sessões válidas
+#
+# Roda o CICFlowMeter (python, 0.5.0) sobre as sessões válidas.
 #
 # Dirigido pelo manifesto: processa só as linhas status='ok' de
 # data/Datasets/sessoes/manifest_recorte.csv (exclui backups .contaminated/.multidevice
@@ -8,8 +10,8 @@
 # Os pcaps são HTTP servidor↔cliente; nas sessões unidirecionais (janela do bug)
 # o 1º pacote do flow é do servidor → fwd_* populado, bwd_* zerado (esperado).
 #
-# Uso: scripts/run_cicflow.sh            # processa as que faltam
-#      FORCE=1 scripts/run_cicflow.sh    # reprocessa mesmo se o CSV já existir
+# Uso: scripts/04_run_cicflow.sh            # processa as que faltam
+#      FORCE=1 scripts/04_run_cicflow.sh    # reprocessa mesmo se o CSV já existir
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

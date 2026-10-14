@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# run_all_bots.sh — 3 variantes × 10 "personalidades" × 3 provas = 90 sessões de bot
+# run_all_bots.sh: aquisição, coleta completa dos bots (90 sessões)
+#
+# 3 variantes × 10 "personalidades" × 3 provas = 90 sessões de bot.
 #
 # Cada conta bot tem parâmetros de timing únicos ("personalidade") e faz as 3 provas
 # (A, B, C) com a MESMA personalidade — máxima gama de comportamento:

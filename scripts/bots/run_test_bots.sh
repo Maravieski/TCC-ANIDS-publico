@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# run_test_bots.sh — smoke test completo: 1 sessão por variante × prova (9 no total)
+# run_test_bots.sh: aquisição, teste rápido dos bots (9 sessões)
+#
+# Smoke test completo: 1 sessão por variante × prova (9 no total).
 # USA OS MESMOS PARÂMETROS DE TIMING do run_all_bots.sh — valida antes de rodar de noite.
 #
 # Uso:
