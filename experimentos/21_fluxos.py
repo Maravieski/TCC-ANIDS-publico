@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""21_fluxos.py: F2, CICFlowMeter determinístico sobre os pcaps recortados na tentativa
+
+Implementa docs/protocolo-experimental.md §1.1 (flows na borda da tentativa).
+Os flows do CSV congelado não podem ser cortados depois de prontos (média,
+desvio e duração de um flow não se desmontam), então o corte é feito antes:
+  1. para cada sessão e versão, um pcap só com os pacotes das páginas que ficam
+     (paginas.csv do 20_paginas.py): "corte" sem o resumo, "sem_corte" com ele
+  2. o mesmo CICFlowMeter da coleta (python 0.5.0) roda sobre esse pcap
+
+O CICFlowMeter 0.5.0 tem uma thread de coleta de lixo que usa a hora atual
+(time.time()) contra o horário do pcap e escreve flows fora do lock: a mesma
+entrada dá saídas diferentes, com linhas duplicadas. O runner abaixo desliga só
+essa thread; os flows continuam sendo fechados por FIN, a cada 1000 pacotes e
+no fim, sempre pelo horário do pacote.
+
+Checagens:
+  - coleta: o runner sobre o pcap original reproduz o CSV congelado, tirando
+    as linhas duplicadas
+  - determinismo: rodar de novo dá arquivos idênticos
+  - conexões partidas pelo corte (limitação): contadas por sessão e versão
+
+Saídas em experimentos/resultados/21_fluxos/: corte/ e sem_corte/ (um CSV por
+sessão; os pcaps recortados ficam em pcap/, fora do git), sessoes.csv,
+checagem_coleta.csv.
+
+Rodar: python experimentos/21_fluxos.py
+"""
+
+import filecmp
+import os
+import subprocess
+import tempfile
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+import comum
+
+DIR_SAIDA = comum.DIR_FLUXOS
+DIR_PAGINAS = comum.DIR_RESULTADOS / "20_paginas"
+
+# Mesmo ambiente do scripts/04_run_cicflow.sh.
+CICFLOW_PYTHON = Path.home() / ".virtualenvs" / "default" / "bin" / "python"
+CICFLOW_VERSAO = "0.5.0"
+RUNNER = """
+import sys
+from cicflowmeter import sniffer
+sniffer._start_periodic_gc = lambda session, interval=None: None
+sys.argv = ["cicflowmeter", "-f", sys.argv[1], "-c", sys.argv[2]]
+sniffer.main()
+"""
+
+
+def cicflow(pcap, csv):
+    """CICFlowMeter determinístico (sem a thread de coleta por relógio)."""
+    subprocess.run([str(CICFLOW_PYTHON), "-c", RUNNER, str(pcap), str(csv)],
+                   check=True, capture_output=True)
+
+
+def intervalos(paginas):
+    """União das páginas, juntando as contíguas."""
+    out = []
+    for a, b in paginas.sort_values("t_ini")[["t_ini", "t_fim"]].itertuples(index=False):
+        if out and a == out[-1][1]:
+            out[-1][1] = b
+        else:
+            out.append([a, b])
+    return out
+
+
+def conexoes_partidas(pcap, ivs):
+    """Conexões (cliente ip, porta) com pacotes dentro e fora dos intervalos.
+
+    Devolve (conexões com algum pacote dentro, partidas, partidas com payload
+    servidor→cliente dos dois lados), contadas no pcap original. Só o payload
+    servidor→cliente conta para o último número porque é o que as features usam
+    (§1): nos bots, o POST de abertura e o de fechamento caem do lado oposto ao
+    303 que responde a eles, e isso não parte nenhum dado de feature.
+    """
+    iv = np.asarray(ivs)
+    lados = defaultdict(lambda: [False, False, False, False])  # dentro, fora, payload s2c dentro, payload s2c fora
+    for p in comum.pacotes(pcap):
+        d = bool(((p.t >= iv[:, 0]) & (p.t < iv[:, 1])).any())
+        x = lados[p.cliente]
+        x[0 if d else 1] = True
+        if p.s2c and p.n_payload:
+            x[2 if d else 3] = True
+    partidas = [x for x in lados.values() if x[0] and x[1]]
+    tocadas = sum(1 for x in lados.values() if x[0])
+    return tocadas, len(partidas), sum(1 for x in partidas if x[2] and x[3])
+
+
+def distintas(csv):
+    return set(map(tuple, pd.read_csv(csv).astype(str).values))
+
+
+def main():
+    versao = subprocess.run([str(CICFLOW_PYTHON), "-c",
+                             "import importlib.metadata as m; print(m.version('cicflowmeter'))"],
+                            check=True, capture_output=True, text=True).stdout.strip()
+    assert versao == CICFLOW_VERSAO, f"cicflowmeter {versao}, esperado {CICFLOW_VERSAO}"
+
+    cat = comum.catalogo()
+    pag = pd.read_csv(DIR_PAGINAS / "paginas.csv")
+    tarefas, linhas = [], []
+    for s in cat.index:
+        g = pag[pag["sessao"] == s]
+        for v in comum.VERSOES_FLUXOS:
+            ivs = intervalos(g[g["no_corte"]] if v == "corte" else g)
+            pcap = DIR_SAIDA / "pcap" / v / f"{s}.pcap"
+            n = comum.recortar_pcap(cat.loc[s, "pcap"], pcap, ivs)
+            conexoes, partidas, dois_lados = conexoes_partidas(cat.loc[s, "pcap"], ivs)
+            linhas.append(dict(sessao=s, tipo=cat.loc[s, "tipo"], versao=v, pacotes=n,
+                               conexoes_tocadas=conexoes, conexoes_partidas=partidas,
+                               partidas_payload_s2c_dois_lados=dois_lados))
+            (DIR_SAIDA / v).mkdir(parents=True, exist_ok=True)
+            tarefas.append((pcap, DIR_SAIDA / v / f"{s}.csv"))
+
+    tmp = Path(tempfile.mkdtemp())
+    for s in cat.index:
+        tarefas.append((cat.loc[s, "pcap"], tmp / f"{s}.csv"))
+    with ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as ex:
+        list(ex.map(lambda t: cicflow(*t), tarefas))
+
+    ses = pd.DataFrame(linhas)
+    ses["flows"] = [len(pd.read_csv(DIR_SAIDA / v / f"{s}.csv")) for s, v in zip(ses["sessao"], ses["versao"])]
+
+    # coleta: runner sobre o pcap original contra o CSV congelado
+    chk = []
+    for s in cat.index:
+        congelado = pd.read_csv(comum.DIR_CSV / f"{s}.csv")
+        novo = tmp / f"{s}.csv"
+        chk.append(dict(sessao=s, linhas_congelado=len(congelado),
+                        duplicadas_congelado=int(congelado.duplicated().sum()),
+                        linhas_runner=len(pd.read_csv(novo)),
+                        mesmo_conjunto=distintas(comum.DIR_CSV / f"{s}.csv") == distintas(novo)))
+    chk = pd.DataFrame(chk)
+
+    # determinismo: segunda execução sobre 3 pcaps recortados
+    repetidos = [t for t in tarefas if t[1].parent.name == "corte"][:3]
+    iguais = []
+    for pcap, csv in repetidos:
+        cicflow(pcap, tmp / "repetido.csv")
+        iguais.append(filecmp.cmp(csv, tmp / "repetido.csv", shallow=False))
+
+    ses.to_csv(DIR_SAIDA / "sessoes.csv", index=False)
+    chk.to_csv(DIR_SAIDA / "checagem_coleta.csv", index=False)
+
+    print(f"cicflowmeter {versao}, {len(tarefas)} execuções")
+    print(f"coleta: {chk['mesmo_conjunto'].sum()}/{len(chk)} sessões com o mesmo conjunto de flows do CSV congelado; "
+          f"duplicadas no congelado: {chk['duplicadas_congelado'].sum()} linhas em "
+          f"{(chk['duplicadas_congelado'] > 0).sum()} sessões; no runner: "
+          f"{(chk['linhas_runner'] != chk['linhas_congelado'] - chk['duplicadas_congelado']).sum()} sessões fora disso")
+    print(f"determinismo: {sum(iguais)}/{len(iguais)} reexecuções idênticas")
+    for (t, v), g in ses.groupby(["tipo", "versao"]):
+        print(f"{t:6s} {v:9s} flows {g['flows'].sum():5d} | conexões partidas {g['conexoes_partidas'].sum():4d} "
+              f"de {g['conexoes_tocadas'].sum():5d} tocadas, com payload s2c dos dois lados "
+              f"{g['partidas_payload_s2c_dois_lados'].sum():3d}")
+    print(f"saídas em {DIR_SAIDA.relative_to(comum.RAIZ)}/")
+
+
+if __name__ == "__main__":
+    main()

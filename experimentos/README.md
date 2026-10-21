@@ -10,8 +10,9 @@ Tudo o que transforma os dados congelados (pcaps por sessão, CSVs do CICFlowMet
 |---|---|---|
 | `comum.py` | protocolo em código, leitura dos pcaps | primeira versão (F1); configurações da grade entram na F5 |
 | `20_paginas.py` | fronteiras de página pelo oráculo, recorte da tentativa, checagem contra os delays dos bots; saídas em `resultados/20_paginas/` | pronto (F2) |
-| `21_features.py` | extração de todas as famílias | a implementar |
-| `22_eda.ipynb` | EDA sem rótulo + descritiva | a implementar |
+| `21_fluxos.py` | pcap recortado na tentativa + CICFlowMeter determinístico, com e sem corte do resumo; saídas em `resultados/21_fluxos/` (pcaps fora do git) | pronto (F2) |
+| `22_features.py` | extração de todas as famílias | a implementar |
+| `23_eda.ipynb` | EDA sem rótulo + descritiva | a implementar |
 | `30_hibridos.py` | gerador de híbridos + validação | a implementar |
 | `40_groupkfold.py` | sustentação do GroupKFold | a implementar |
 | `50_grade.py` | grade de experimentos | a implementar (só após o commit de pré-registro) |
