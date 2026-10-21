@@ -120,9 +120,11 @@ def ler_flows(sessao, versao="corte"):
     """Flows do CICFlowMeter de uma sessão, com a coluna booleana `fwd_e_s2c`.
 
     versao: "corte" (padrão do estudo: pcap recortado na tentativa, sem o
-    resumo), "sem_corte" (recortado na tentativa, com o resumo) ou "coleta" (CSV
-    congelado da janela inteira, só como registro; tem 19 linhas duplicadas pelo
-    bug do CICFlowMeter, §1.1). As duas primeiras saem do 21_fluxos.py.
+    resumo), "sem_corte" (recortado na tentativa, com o resumo), "janela" (pcap
+    original, janela inteira da coleta: a versão com o atalho do pré-roll, §7)
+    ou "coleta" (CSV congelado da janela inteira, só como registro; tem 19
+    linhas duplicadas pelo bug do CICFlowMeter, §1.3). As três primeiras saem
+    do 21_fluxos.py, pelo CICFlowMeter determinístico.
 
     Cuidado (§1): nas 48 humanas unidirecionais o fwd é servidor→cliente; nas
     bidirecionais (12 humanas e os 90 bots) o fwd é cliente→servidor. Toda coluna
@@ -130,7 +132,7 @@ def ler_flows(sessao, versao="corte"):
     """
     if versao == "coleta":
         caminho = DIR_CSV / f"{sessao}.csv"
-    elif versao in VERSOES_FLUXOS:
+    elif versao in VERSOES_FLUXOS + ("janela",):
         caminho = DIR_FLUXOS / versao / f"{sessao}.csv"
     else:
         raise ValueError(f"versão de flows desconhecida: {versao}")

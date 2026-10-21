@@ -14,14 +14,18 @@ entrada dá saídas diferentes, com linhas duplicadas. O runner abaixo desliga s
 essa thread; os flows continuam sendo fechados por FIN, a cada 1000 pacotes e
 no fim, sempre pelo horário do pacote.
 
+O runner também roda sobre o pcap original (janela inteira da coleta): a
+versão "janela" é o atalho do pré-roll (§1.1, catálogo de atalhos §7), guardado
+para mostrar que ele existia.
+
 Checagens:
   - coleta: o runner sobre o pcap original reproduz o CSV congelado, tirando
     as linhas duplicadas
   - determinismo: rodar de novo dá arquivos idênticos
   - conexões partidas pelo corte (limitação): contadas por sessão e versão
 
-Saídas em experimentos/resultados/21_fluxos/: corte/ e sem_corte/ (um CSV por
-sessão; os pcaps recortados ficam em pcap/, fora do git), sessoes.csv,
+Saídas em experimentos/resultados/21_fluxos/: corte/, sem_corte/ e janela/ (um
+CSV por sessão; os pcaps recortados ficam em pcap/, fora do git), sessoes.csv,
 checagem_coleta.csv.
 
 Rodar: python experimentos/21_fluxos.py
@@ -121,8 +125,9 @@ def main():
             tarefas.append((pcap, DIR_SAIDA / v / f"{s}.csv"))
 
     tmp = Path(tempfile.mkdtemp())
+    (DIR_SAIDA / "janela").mkdir(parents=True, exist_ok=True)
     for s in cat.index:
-        tarefas.append((cat.loc[s, "pcap"], tmp / f"{s}.csv"))
+        tarefas.append((cat.loc[s, "pcap"], DIR_SAIDA / "janela" / f"{s}.csv"))
     with ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as ex:
         list(ex.map(lambda t: cicflow(*t), tarefas))
 
@@ -133,7 +138,7 @@ def main():
     chk = []
     for s in cat.index:
         congelado = pd.read_csv(comum.DIR_CSV / f"{s}.csv")
-        novo = tmp / f"{s}.csv"
+        novo = DIR_SAIDA / "janela" / f"{s}.csv"
         chk.append(dict(sessao=s, linhas_congelado=len(congelado),
                         duplicadas_congelado=int(congelado.duplicated().sum()),
                         linhas_runner=len(pd.read_csv(novo)),
