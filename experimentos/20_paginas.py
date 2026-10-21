@@ -2,7 +2,7 @@
 """20_paginas.py: F2, fronteiras de página pelo oráculo de payload e recorte da tentativa
 
 Implementa docs/protocolo-experimental.md §1.1 (unidade de análise: só a
-tentativa) e §4.3 (oráculo de payload). Para cada uma das 150 sessões:
+tentativa), §1.2 (corte do resumo) e §4.3 (oráculo de payload). Para cada uma das 150 sessões:
   - eventos de quiz: respostas 3xx do servidor com Location para
     mod/quiz/attempt.php, summary.php ou review.php (só servidor→cliente)
   - tentativa própria: bots pelo attempt_id do bot_sessions.jsonl; humanos pela
@@ -15,6 +15,9 @@ tentativa) e §4.3 (oráculo de payload). Para cada uma das 150 sessões:
     a união das páginas próprias. Humano: número da página pelo page= do
     Location (ausente = 0; summary = 'resumo'). Bot: o Location não traz page=,
     então a página é a ordem.
+  - corte do resumo (§1.2): a versão principal tira as páginas de resumo, que
+    só o humano tem (coluna no_corte = False). A versão sem corte é a lista
+    inteira, guardada para mostrar depois que o corte é necessário.
 
 Checagens:
   - bots (primeiro teste do estudo): maior intervalo entre pacotes
@@ -115,10 +118,11 @@ def processar(r):
         else:
             rotulo = str(e["pagina"] or 0)
         x = t_payload[(t_payload >= e["t"]) & (t_payload <= t_fim)]
-        pkts_dentro += int(((t_s2c >= e["t"]) & (t_s2c < t_fim)).sum())
+        n_pkts = int(((t_s2c >= e["t"]) & (t_s2c < t_fim)).sum())
+        pkts_dentro += n_pkts
         paginas.append(dict(sessao=r["sessao"], k=k, pagina=rotulo, t_ini=e["t"], t_fim=t_fim,
-                            duracao=t_fim - e["t"],
-                            completa=i + 1 < len(dentro),
+                            duracao=t_fim - e["t"], no_corte=rotulo != "resumo",
+                            pkts_s2c=n_pkts, completa=i + 1 < len(dentro),
                             gap_max=float(np.diff(x).max()) if len(x) > 1 else np.nan))
 
     rotulos = [p["pagina"] for p in paginas]
@@ -129,6 +133,7 @@ def processar(r):
         ini_menos_timestart=ini - r["timestart"] if r["tipo"] == "humano" else np.nan,
         fim_no_review=fechamento is not None,
         n_paginas=len(paginas),
+        n_paginas_corte=sum(1 for p in paginas if p["no_corte"]),
         n_revisitas=sum(1 for i, p in enumerate(rotulos) if p in rotulos[:i]),
         n_resumo=rotulos.count("resumo"),
         sequencia=" ".join(rotulos),
@@ -137,6 +142,7 @@ def processar(r):
         pre_s=ini - t_s2c[0], pos_s=t_s2c[-1] - fim,
         pkts_s2c=len(t_s2c),
         pkts_s2c_dentro=pkts_dentro + (0 if fechamento else int((t_s2c == fim).sum())),
+        pkts_s2c_corte=sum(p["pkts_s2c"] for p in paginas if p["no_corte"]),
     )
     eventos = [dict(sessao=r["sessao"], ordem=i, **e, propria=e["tentativa"] == propria,
                     no_intervalo=ini <= e["t"] <= fim)
@@ -187,6 +193,11 @@ def main():
     print(f"  páginas por sessão: {hum['n_paginas'].min()} a {hum['n_paginas'].max()} "
           f"(mediana {hum['n_paginas'].median():.0f}); com revisita: {(hum['n_revisitas'] > 0).sum()}; "
           f"sem resumo: {(hum['n_resumo'] == 0).sum()}")
+    res = pag[pag["pagina"] == "resumo"]
+    print(f"  corte do resumo: {len(res)} páginas de resumo fora, duração mediana "
+          f"{res['duracao'].median():.1f} s ({res['duracao'].quantile(.1):.1f} a "
+          f"{res['duracao'].quantile(.9):.1f} s, p10 a p90); pacotes s2c da tentativa no resumo: "
+          f"mediana {(1 - hum['pkts_s2c_corte'] / hum['pkts_s2c_dentro']).median():.1%}")
     print(f"bots: {len(bot)} sessões, páginas por sessão: {sorted(bot['n_paginas'].unique())}, "
           f"todas com review: {bot['fim_no_review'].all()}, fora da tentativa: "
           f"mediana {(1 - bot['pkts_s2c_dentro'] / bot['pkts_s2c']).median():.1%}")
