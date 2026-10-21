@@ -3,7 +3,7 @@
 
 Módulo importado por todos os scripts de experimentos/ (sem número). O porquê de
 cada regra mora em docs/protocolo-experimental.md; aqui fica só a implementação:
-  - §1  leitura dos dados congelados: catálogo das 150 sessões e flows do CICFlowMeter
+  - §1  leitura dos dados congelados: catálogo das 150 sessões, flows do CICFlowMeter, pacotes dos pcaps
   - §3  folds agrupados (participante / conta de bot), 20 seeds, variante de fora
   - §2  métricas: detecção a 5% de FPR e ROC AUC por variante (média por fold); cenários
 
@@ -20,6 +20,9 @@ folds sem vazamento, limiar em scores sintéticos). Nenhum detector roda em dado
 
 import csv
 import json
+import struct
+from collections import namedtuple
+from datetime import datetime, timezone
 from itertools import combinations
 from math import floor
 from pathlib import Path
@@ -75,7 +78,8 @@ def catalogo():
     Colunas: sessao (nome do CSV/pcap sem extensão), tipo ('humano'/'bot'),
     grupo (login do participante ou conta do bot: é o que o GroupKFold agrupa),
     variante (None nos humanos), prova, tag (do manifesto, só humanos),
-    delays (lista de esperas programadas, só bots), csv, pcap.
+    delays (lista de esperas programadas, só bots), tentativa (attempt_id do
+    Moodle, só bots), timestart (epoch UTC do manifesto, só humanos), csv, pcap.
     """
     linhas = []
     with open(MANIFESTO, newline="") as f:
@@ -83,15 +87,18 @@ def catalogo():
             if r["status"] != "ok":
                 continue
             sessao = Path(r["out"]).stem
+            ts = datetime.strptime(r["timestart"], "%Y-%m-%d %H:%M:%S")
             linhas.append(dict(sessao=sessao, tipo="humano", grupo=r["login"],
                                variante=None, prova=r["prova"], tag=r["tag"] or None,
-                               delays=None))
+                               delays=None, tentativa=None,
+                               timestart=ts.replace(tzinfo=timezone.utc).timestamp()))
     with open(BOT_SESSIONS) as f:
         for l in f:
             r = json.loads(l)
             linhas.append(dict(sessao=f"{r['username']}_{r['prova']}", tipo="bot",
                                grupo=r["username"], variante=r["variante"],
-                               prova=r["prova"], tag=None, delays=r["delays"]))
+                               prova=r["prova"], tag=None, delays=r["delays"],
+                               tentativa=r["attempt_id"], timestart=None))
     cat = pd.DataFrame(linhas)
     cat["csv"] = [DIR_CSV / f"{s}.csv" for s in cat["sessao"]]
     cat["pcap"] = [DIR_PCAP / f"{s}.pcap" for s in cat["sessao"]]
@@ -116,6 +123,49 @@ def ler_flows(sessao):
     df = pd.read_csv(DIR_CSV / f"{sessao}.csv")
     df["fwd_e_s2c"] = df["src_ip"] == IP_SERVIDOR
     return df
+
+
+Pacote = namedtuple("Pacote", "t s2c cliente seq n_payload payload")
+
+
+def pacotes(pcap):
+    """Pacotes TCP/IPv4 de um pcap, na ordem do arquivo, só com a biblioteca padrão.
+
+    Cada Pacote traz t (epoch), s2c (True se saiu do servidor), cliente (ip, porta
+    do outro lado), seq (número de sequência TCP), n_payload (bytes de payload
+    pelo cabeçalho IP, não afetado pelo snaplen) e payload (bytes capturados).
+    Lê pcap clássico (micro ou nanossegundo); pcapng dá erro.
+    """
+    b = Path(pcap).read_bytes()
+    magic = b[:4]
+    if magic in (b"\xd4\xc3\xb2\xa1", b"\x4d\x3c\xb2\xa1"):
+        fim = "<"
+    elif magic in (b"\xa1\xb2\xc3\xd4", b"\xa1\xb2\x3c\x4d"):
+        fim = ">"
+    else:
+        raise ValueError(f"{pcap}: não é pcap clássico (magic {magic.hex()})")
+    escala = 1e9 if magic in (b"\x4d\x3c\xb2\xa1", b"\xa1\xb2\x3c\x4d") else 1e6
+    link = struct.unpack(fim + "I", b[20:24])[0]
+    cab_link = {1: 14, 113: 16, 276: 20}  # Ethernet, Linux SLL, Linux SLL2
+    if link not in cab_link:
+        raise ValueError(f"{pcap}: link-type {link} não suportado")
+    srv = bytes(int(x) for x in IP_SERVIDOR.split("."))
+    off = 24
+    while off + 16 <= len(b):
+        seg, frac, incl, _ = struct.unpack(fim + "IIII", b[off:off + 16])
+        ip = b[off + 16 + cab_link[link]:off + 16 + incl]
+        off += 16 + incl
+        if len(ip) < 20 or ip[0] >> 4 != 4 or ip[9] != 6:
+            continue
+        ihl = (ip[0] & 15) * 4
+        total = struct.unpack(">H", ip[2:4])[0]
+        tcp = ip[ihl:total]
+        doff = (tcp[12] >> 4) * 4
+        porta_src, porta_dst, seq = struct.unpack(">HHI", tcp[:8])
+        s2c = ip[12:16] == srv
+        outro, porta = (ip[16:20], porta_dst) if s2c else (ip[12:16], porta_src)
+        yield Pacote(seg + frac / escala, s2c, (".".join(map(str, outro)), porta), seq,
+                     total - ihl - doff, tcp[doff:])
 
 
 # ---------------------------------------------------------------------------
