@@ -3,7 +3,8 @@
 
 Módulo importado por todos os scripts de experimentos/ (sem número). O porquê de
 cada regra mora em docs/protocolo-experimental.md; aqui fica só a implementação:
-  - §1  leitura dos dados congelados: catálogo das 150 sessões, flows do CICFlowMeter, pacotes dos pcaps
+  - §1  leitura dos dados congelados: catálogo das 150 sessões, flows do CICFlowMeter, pacotes dos pcaps;
+        recorte de pcap na tentativa (§1.1)
   - §3  folds agrupados (participante / conta de bot), 20 seeds, variante de fora
   - §2  métricas: detecção a 5% de FPR e ROC AUC por variante (média por fold); cenários
 
@@ -43,6 +44,8 @@ DIR_PCAP = RAIZ / "data" / "Datasets" / "sessoes"
 MANIFESTO = DIR_PCAP / "manifest_recorte.csv"
 BOT_SESSIONS = RAIZ / "data" / "eda" / "bot_sessions.jsonl"
 DIR_RESULTADOS = RAIZ / "experimentos" / "resultados"
+DIR_FLUXOS = DIR_RESULTADOS / "21_fluxos"  # CSVs do CICFlowMeter sobre o pcap recortado (§1.1)
+VERSOES_FLUXOS = ("corte", "sem_corte")     # com e sem o corte do resumo (§1.2)
 
 IP_SERVIDOR = "10.0.0.59"  # §1: direção por flow sempre pela coluna src_ip
 
@@ -113,14 +116,25 @@ def catalogo():
     return cat.set_index("sessao", drop=False)
 
 
-def ler_flows(sessao):
+def ler_flows(sessao, versao="corte"):
     """Flows do CICFlowMeter de uma sessão, com a coluna booleana `fwd_e_s2c`.
+
+    versao: "corte" (padrão do estudo: pcap recortado na tentativa, sem o
+    resumo), "sem_corte" (recortado na tentativa, com o resumo) ou "coleta" (CSV
+    congelado da janela inteira, só como registro; tem 19 linhas duplicadas pelo
+    bug do CICFlowMeter, §1.1). As duas primeiras saem do 21_fluxos.py.
 
     Cuidado (§1): nas 48 humanas unidirecionais o fwd é servidor→cliente; nas
     bidirecionais (12 humanas e os 90 bots) o fwd é cliente→servidor. Toda coluna
     fwd_*/bwd_* precisa ser lida através de `fwd_e_s2c`, nunca pelo nome.
     """
-    df = pd.read_csv(DIR_CSV / f"{sessao}.csv")
+    if versao == "coleta":
+        caminho = DIR_CSV / f"{sessao}.csv"
+    elif versao in VERSOES_FLUXOS:
+        caminho = DIR_FLUXOS / versao / f"{sessao}.csv"
+    else:
+        raise ValueError(f"versão de flows desconhecida: {versao}")
+    df = pd.read_csv(caminho)
     df["fwd_e_s2c"] = df["src_ip"] == IP_SERVIDOR
     return df
 
@@ -166,6 +180,29 @@ def pacotes(pcap):
         outro, porta = (ip[16:20], porta_dst) if s2c else (ip[12:16], porta_src)
         yield Pacote(seg + frac / escala, s2c, (".".join(map(str, outro)), porta), seq,
                      total - ihl - doff, tcp[doff:])
+
+
+def recortar_pcap(origem, destino, intervalos):
+    """Copia para `destino` só os registros de `origem` com tempo em algum [a, b).
+
+    Os registros são copiados byte a byte (cabeçalho do pcap e de cada pacote),
+    sem reescrever nada. Devolve quantos pacotes ficaram.
+    """
+    b = Path(origem).read_bytes()
+    fim = "<" if b[:4] in (b"\xd4\xc3\xb2\xa1", b"\x4d\x3c\xb2\xa1") else ">"
+    escala = 1e9 if b[:4] in (b"\x4d\x3c\xb2\xa1", b"\xa1\xb2\x3c\x4d") else 1e6
+    iv = np.asarray(intervalos, dtype=float).reshape(-1, 2)
+    partes, n, off = [b[:24]], 0, 24
+    while off + 16 <= len(b):
+        seg, frac, incl, _ = struct.unpack(fim + "IIII", b[off:off + 16])
+        t = seg + frac / escala
+        if ((t >= iv[:, 0]) & (t < iv[:, 1])).any():
+            partes.append(b[off:off + 16 + incl])
+            n += 1
+        off += 16 + incl
+    Path(destino).parent.mkdir(parents=True, exist_ok=True)
+    Path(destino).write_bytes(b"".join(partes))
+    return n
 
 
 # ---------------------------------------------------------------------------
