@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""20_paginas.py: F2, fronteiras de página pelo oráculo de payload e recorte da tentativa
+
+Implementa docs/protocolo-experimental.md §1.1 (unidade de análise: só a
+tentativa) e §4.3 (oráculo de payload). Para cada uma das 150 sessões:
+  - eventos de quiz: respostas 3xx do servidor com Location para
+    mod/quiz/attempt.php, summary.php ou review.php (só servidor→cliente)
+  - tentativa própria: bots pelo attempt_id do bot_sessions.jsonl; humanos pela
+    tentativa com o evento mais perto do timestart do manifesto
+  - intervalo da tentativa: do primeiro evento próprio até o primeiro redirect
+    próprio para review.php; o que o pcap não contém fica na borda do pcap
+  - páginas: cada evento dentro do intervalo abre um segmento, que pertence à
+    tentativa do evento; os de outra tentativa ficam fora (só o
+    participante012_B, que fez a C inteira no meio da B). O tráfego da sessão é
+    a união das páginas próprias. Humano: número da página pelo page= do
+    Location (ausente = 0; summary = 'resumo'). Bot: o Location não traz page=,
+    então a página é a ordem.
+
+Checagens:
+  - bots (primeiro teste do estudo): maior intervalo entre pacotes
+    servidor→cliente com payload dentro de cada página contra o delay
+    programado. Espera-se gap >= delay, com excesso de dezenas de ms (POST até
+    o 303).
+  - humanos: sequência de páginas (revisitas, resumo), que a F3 usa.
+
+Saídas em experimentos/resultados/20_paginas/: eventos.csv, sessoes.csv,
+paginas.csv, checagem_bots.csv.
+
+Rodar: python experimentos/20_paginas.py
+"""
+
+import re
+from urllib.parse import parse_qs
+
+import numpy as np
+import pandas as pd
+
+import comum
+
+DIR_SAIDA = comum.DIR_RESULTADOS / "20_paginas"
+
+RE_STATUS_3XX = re.compile(rb"HTTP/1\.[01] 3\d\d ")
+RE_LOCATION = re.compile(rb"\r\nLocation: \S*/mod/quiz/(attempt|summary|review)\.php\?(\S*)")
+
+# Excesso do gap sobre o delay acima disso é listado (atraso do lado do bot).
+LIMITE_EXCESSO_S = 0.5
+
+
+def eventos_quiz(pcap):
+    """Eventos de quiz de um pcap, em ordem de tempo.
+
+    Retransmissões (mesmo cliente e mesmo seq) contam uma vez só.
+    """
+    out, vistos = [], set()
+    for p in comum.pacotes(pcap):
+        if not p.s2c or not RE_STATUS_3XX.match(p.payload):
+            continue
+        m = RE_LOCATION.search(p.payload)
+        if not m:
+            continue
+        chave = (p.cliente, p.seq)
+        if chave in vistos:
+            continue
+        vistos.add(chave)
+        q = parse_qs(m.group(2).decode())
+        out.append(dict(t=p.t, destino=m.group(1).decode(),
+                        pagina=int(q["page"][0]) if "page" in q else None,
+                        tentativa=int(q["attempt"][0])))
+    return sorted(out, key=lambda e: e["t"])
+
+
+def tempos_s2c(pcap):
+    """Tempos dos pacotes servidor→cliente: todos e só os com payload."""
+    todos, com_payload = [], []
+    for p in comum.pacotes(pcap):
+        if p.s2c:
+            todos.append(p.t)
+            if p.n_payload > 0:
+                com_payload.append(p.t)
+    return np.sort(todos), np.sort(com_payload)
+
+
+def processar(r):
+    """Eventos, resumo e páginas de uma sessão do catálogo."""
+    ev = eventos_quiz(r["pcap"])
+    t_s2c, t_payload = tempos_s2c(r["pcap"])
+    assert ev, f"{r['sessao']}: nenhum evento de quiz"
+
+    if r["tipo"] == "bot":
+        propria = int(r["tentativa"])
+    else:
+        propria = min(ev, key=lambda e: abs(e["t"] - r["timestart"]))["tentativa"]
+    proprios = [e for e in ev if e["tentativa"] == propria]
+    assert proprios, f"{r['sessao']}: tentativa {propria} não aparece no pcap"
+
+    ini = proprios[0]["t"]
+    fechamento = next((e for e in proprios if e["destino"] == "review"), None)
+    fim = fechamento["t"] if fechamento else float(t_s2c[-1])
+    dentro = [e for e in ev if ini <= e["t"] <= fim]
+
+    # páginas: cada evento abre um segmento; o fechamento só fecha o último
+    abertura = dentro[:-1] if fechamento else dentro
+    paginas, n_alheios, alheio_s, pkts_dentro = [], 0, 0.0, 0
+    for i, e in enumerate(abertura):
+        t_fim = dentro[i + 1]["t"] if i + 1 < len(dentro) else fim
+        if e["tentativa"] != propria:
+            n_alheios += 1
+            alheio_s += t_fim - e["t"]
+            continue
+        k = len(paginas)
+        if r["tipo"] == "bot":
+            rotulo = str(k)
+        elif e["destino"] == "summary":
+            rotulo = "resumo"
+        else:
+            rotulo = str(e["pagina"] or 0)
+        x = t_payload[(t_payload >= e["t"]) & (t_payload <= t_fim)]
+        pkts_dentro += int(((t_s2c >= e["t"]) & (t_s2c < t_fim)).sum())
+        paginas.append(dict(sessao=r["sessao"], k=k, pagina=rotulo, t_ini=e["t"], t_fim=t_fim,
+                            duracao=t_fim - e["t"],
+                            completa=i + 1 < len(dentro),
+                            gap_max=float(np.diff(x).max()) if len(x) > 1 else np.nan))
+
+    rotulos = [p["pagina"] for p in paginas]
+    sessao = dict(
+        sessao=r["sessao"], tipo=r["tipo"], tentativa=propria,
+        outras_tentativas=" ".join(str(a) for a in sorted({e["tentativa"] for e in ev} - {propria})),
+        t_ini=ini, t_fim=fim,
+        ini_menos_timestart=ini - r["timestart"] if r["tipo"] == "humano" else np.nan,
+        fim_no_review=fechamento is not None,
+        n_paginas=len(paginas),
+        n_revisitas=sum(1 for i, p in enumerate(rotulos) if p in rotulos[:i]),
+        n_resumo=rotulos.count("resumo"),
+        sequencia=" ".join(rotulos),
+        segmentos_alheios=n_alheios, alheio_s=alheio_s,
+        eventos_proprios_depois=sum(1 for e in proprios if e["t"] > fim),
+        pre_s=ini - t_s2c[0], pos_s=t_s2c[-1] - fim,
+        pkts_s2c=len(t_s2c),
+        pkts_s2c_dentro=pkts_dentro + (0 if fechamento else int((t_s2c == fim).sum())),
+    )
+    eventos = [dict(sessao=r["sessao"], ordem=i, **e, propria=e["tentativa"] == propria,
+                    no_intervalo=ini <= e["t"] <= fim)
+               for i, e in enumerate(ev)]
+    return eventos, sessao, paginas
+
+
+def checagem_bots(cat, pag):
+    """Gap máximo por página contra o delay programado (uma linha por página de bot)."""
+    linhas = []
+    for s, g in pag[pag["sessao"].isin(cat.index[cat["tipo"] == "bot"])].groupby("sessao"):
+        delays = cat.loc[s, "delays"]
+        assert len(g) == len(delays), f"{s}: {len(g)} páginas, {len(delays)} delays"
+        for (_, p), d in zip(g.sort_values("k").iterrows(), delays):
+            linhas.append(dict(sessao=s, variante=cat.loc[s, "variante"], k=p["k"],
+                               delay=d, gap_max=p["gap_max"], excesso=p["gap_max"] - d))
+    return pd.DataFrame(linhas)
+
+
+def main():
+    cat = comum.catalogo()
+    eventos, sessoes, paginas = [], [], []
+    for _, r in cat.iterrows():
+        e, s, p = processar(r)
+        eventos += e
+        sessoes.append(s)
+        paginas += p
+    ev, ses, pag = pd.DataFrame(eventos), pd.DataFrame(sessoes), pd.DataFrame(paginas)
+    chk = checagem_bots(cat, pag)
+
+    DIR_SAIDA.mkdir(parents=True, exist_ok=True)
+    for nome, df in [("eventos", ev), ("sessoes", ses), ("paginas", pag), ("checagem_bots", chk)]:
+        df.to_csv(DIR_SAIDA / f"{nome}.csv", index=False, float_format="%.6f")
+
+    hum, bot = ses[ses["tipo"] == "humano"], ses[ses["tipo"] == "bot"]
+    fora = 1 - hum["pkts_s2c_dentro"] / hum["pkts_s2c"]
+    print(f"humanos: {len(hum)} sessões, {(hum['outras_tentativas'] != '').sum()} com outra tentativa no pcap; "
+          f"pacotes s2c fora da tentativa: mediana {fora.median():.1%} ({fora.min():.1%} a {fora.max():.1%})")
+    print(f"  sem review no pcap: {', '.join(hum.loc[~hum['fim_no_review'], 'sessao'])}")
+    normal = hum["ini_menos_timestart"].abs() < 60
+    print(f"  início - timestart: {hum.loc[normal, 'ini_menos_timestart'].min():.1f} a "
+          f"{hum.loc[normal, 'ini_menos_timestart'].max():.1f} s; fora disso: "
+          f"{', '.join(hum.loc[~normal, 'sessao'])}")
+    alh = hum[hum["segmentos_alheios"] > 0]
+    print("  com outra tentativa dentro do intervalo: " + ", ".join(
+        f"{s} ({n} segmentos, {a:.0f} s)" for s, n, a in
+        zip(alh["sessao"], alh["segmentos_alheios"], alh["alheio_s"])))
+    print(f"  páginas por sessão: {hum['n_paginas'].min()} a {hum['n_paginas'].max()} "
+          f"(mediana {hum['n_paginas'].median():.0f}); com revisita: {(hum['n_revisitas'] > 0).sum()}; "
+          f"sem resumo: {(hum['n_resumo'] == 0).sum()}")
+    print(f"bots: {len(bot)} sessões, páginas por sessão: {sorted(bot['n_paginas'].unique())}, "
+          f"todas com review: {bot['fim_no_review'].all()}, fora da tentativa: "
+          f"mediana {(1 - bot['pkts_s2c_dentro'] / bot['pkts_s2c']).median():.1%}")
+    x = chk["excesso"]
+    print(f"checagem bots ({len(chk)} páginas): excesso gap - delay mín {x.min():.3f} s, "
+          f"p50 {x.median():.3f}, p95 {x.quantile(.95):.3f}, p99 {x.quantile(.99):.3f}, máx {x.max():.3f}")
+    print(f"  excesso > {LIMITE_EXCESSO_S} s:")
+    print(chk[x > LIMITE_EXCESSO_S].to_string(index=False))
+    print(f"saídas em {DIR_SAIDA.relative_to(comum.RAIZ)}/")
+
+
+if __name__ == "__main__":
+    main()
