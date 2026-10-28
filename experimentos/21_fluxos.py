@@ -24,14 +24,19 @@ Checagens:
   - determinismo: rodar de novo dá arquivos idênticos
   - conexões partidas pelo corte (limitação): contadas por sessão e versão
 
+A contagem dupla do primeiro pacote de cada flow (outro defeito do 0.5.0, DC43,
+§7 atalho 10) é corrigida numa segunda execução, em <versao>_sem_dup/; a
+original fica como a versão com o atalho. `--so-sem-dup` roda só essa parte.
+
 Saídas em experimentos/resultados/21_fluxos/: corte/, sem_corte/ e janela/ (um
 CSV por sessão; os pcaps recortados ficam em pcap/, fora do git), sessoes.csv,
 checagem_coleta.csv.
 
-Rodar: python experimentos/21_fluxos.py
+Rodar: python experimentos/21_fluxos.py [--so-sem-dup]
 """
 
 import filecmp
+import sys
 import tempfile
 from collections import defaultdict
 from pathlib import Path
@@ -82,7 +87,21 @@ def distintas(csv):
     return set(map(tuple, pd.read_csv(csv).astype(str).values))
 
 
+def sem_dup(tarefas):
+    """As mesmas tarefas, com saída na pasta <versao>_sem_dup."""
+    return [(pcap, csv.parent.parent / f"{csv.parent.name}_sem_dup" / csv.name) for pcap, csv in tarefas]
+
+
 def main():
+    if "--so-sem-dup" in sys.argv:
+        # só a versão corrigida, sobre os pcaps recortados que já existem
+        cat = comum.catalogo()
+        tarefas = [(DIR_SAIDA / "pcap" / v / f"{s}.pcap", DIR_SAIDA / v / f"{s}.csv")
+                   for s in cat.index for v in comum.VERSOES_FLUXOS]
+        tarefas += [(cat.loc[s, "pcap"], DIR_SAIDA / "janela" / f"{s}.csv") for s in cat.index]
+        comum.cicflow_varios(sem_dup(tarefas), sem_dup=True)
+        print(f"{len(tarefas)} execuções sem a contagem dupla, em <versao>_sem_dup/")
+        return
     versao = comum.cicflow_versao()
     assert versao == comum.CICFLOW_VERSAO, f"cicflowmeter {versao}, esperado {comum.CICFLOW_VERSAO}"
 
@@ -107,6 +126,8 @@ def main():
     for s in cat.index:
         tarefas.append((cat.loc[s, "pcap"], DIR_SAIDA / "janela" / f"{s}.csv"))
     comum.cicflow_varios(tarefas)
+    # versão com a correção da contagem dupla do primeiro pacote (DC43, §7 atalho 10)
+    comum.cicflow_varios(sem_dup(tarefas), sem_dup=True)
 
     ses = pd.DataFrame(linhas)
     ses["flows"] = [len(pd.read_csv(DIR_SAIDA / v / f"{s}.csv")) for s, v in zip(ses["sessao"], ses["versao"])]

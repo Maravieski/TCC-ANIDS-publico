@@ -121,7 +121,7 @@ def catalogo():
     return cat.set_index("sessao", drop=False)
 
 
-def ler_flows(sessao, versao="corte"):
+def ler_flows(sessao, versao="corte", sem_dup=False):
     """Flows do CICFlowMeter de uma sessão, com a coluna booleana `fwd_e_s2c`.
 
     versao: "corte" (padrão do estudo: pcap recortado na tentativa, sem o
@@ -129,7 +129,8 @@ def ler_flows(sessao, versao="corte"):
     original, janela inteira da coleta: a versão com o atalho do pré-roll, §7)
     ou "coleta" (CSV congelado da janela inteira, só como registro; tem 19
     linhas duplicadas pelo bug do CICFlowMeter, §1.3). As três primeiras saem
-    do 21_fluxos.py, pelo CICFlowMeter determinístico.
+    do 21_fluxos.py, pelo CICFlowMeter determinístico; sem_dup=True lê a versão
+    com a correção da contagem dupla do primeiro pacote (pasta <versao>_sem_dup).
 
     Cuidado (§1): nas 48 humanas unidirecionais o fwd é servidor→cliente; nas
     bidirecionais (12 humanas e os 90 bots) o fwd é cliente→servidor. Toda coluna
@@ -138,7 +139,7 @@ def ler_flows(sessao, versao="corte"):
     if versao == "coleta":
         caminho = DIR_CSV / f"{sessao}.csv"
     elif versao in VERSOES_FLUXOS + ("janela",):
-        caminho = DIR_FLUXOS / versao / f"{sessao}.csv"
+        caminho = DIR_FLUXOS / (versao + ("_sem_dup" if sem_dup else "")) / f"{sessao}.csv"
     else:
         raise ValueError(f"versão de flows desconhecida: {versao}")
     df = pd.read_csv(caminho)
@@ -227,6 +228,18 @@ sniffer._start_periodic_gc = lambda session, interval=None: None
 sys.argv = ["cicflowmeter", "-f", sys.argv[1], "-c", sys.argv[2]]
 sniffer.main()
 """
+# Correção opcional (DC43, decisão pendente na ficha): o 0.5.0 conta duas vezes o
+# primeiro pacote de cada flow (FlowSession.process cria o Flow com o pacote e
+# chama add_packet com ele de novo). Começar o Flow com a lista vazia deixa o
+# add_packet seguinte contar o pacote uma vez; o resto do Flow não muda.
+CICFLOW_SEM_DUPLICATA = """
+from cicflowmeter import flow as _f
+_init = _f.Flow.__init__
+def _sem_dup(self, packet, direction):
+    _init(self, packet, direction)
+    self.packets = []
+_f.Flow.__init__ = _sem_dup
+"""
 
 
 def cicflow_versao():
@@ -235,19 +248,21 @@ def cicflow_versao():
                           check=True, capture_output=True, text=True).stdout.strip()
 
 
-def cicflow(pcap, csv):
-    """CICFlowMeter determinístico sobre um pcap (sem a thread de coleta por relógio)."""
+def cicflow(pcap, csv, sem_dup=False):
+    """CICFlowMeter determinístico sobre um pcap (sem a thread de coleta por relógio);
+    sem_dup=True também corrige a contagem dupla do primeiro pacote de cada flow."""
     Path(csv).parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run([str(CICFLOW_PYTHON), "-c", CICFLOW_RUNNER, str(pcap), str(csv)],
+    codigo = (CICFLOW_SEM_DUPLICATA if sem_dup else "") + CICFLOW_RUNNER
+    subprocess.run([str(CICFLOW_PYTHON), "-c", codigo, str(pcap), str(csv)],
                    check=True, capture_output=True)
 
 
-def cicflow_varios(tarefas):
+def cicflow_varios(tarefas, sem_dup=False):
     """cicflow em paralelo sobre uma lista de (pcap, csv), conferindo a versão antes."""
     versao = cicflow_versao()
     assert versao == CICFLOW_VERSAO, f"cicflowmeter {versao}, esperado {CICFLOW_VERSAO}"
     with ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as ex:
-        list(ex.map(lambda t: cicflow(*t), tarefas))
+        list(ex.map(lambda t: cicflow(*t, sem_dup=sem_dup), tarefas))
 
 
 def registros(pcap):
