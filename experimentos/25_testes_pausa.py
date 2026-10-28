@@ -7,8 +7,8 @@ medida. Os bots entram como checagem de medida contra uma verdade conhecida (o
 delay programado) e de coleta (o tráfego depois da carga), nunca em comparação
 de distribuição com os humanos (§4.2, cuidados do passo 0).
 
-Por página completa da versão com corte (§1.2), medidas sobre os pacotes
-servidor→cliente com payload do pcap recortado pelo 21_fluxos.py:
+Por página completa da versão com corte (§1.2), medidas por comum.pausas sobre os
+pacotes servidor→cliente com payload do pcap recortado pelo 21_fluxos.py:
   duracao      303 a 303 (t_fim - t_ini)
   pausa        último pacote com payload até t_fim (DC41; versão com atalho, §7 atalho 9)
   pausa_carga  fim da carga até t_fim; a carga acaba no primeiro intervalo > X
@@ -44,8 +44,8 @@ from scipy.stats import spearmanr
 import comum
 
 DIR_SAIDA = comum.DIR_RESULTADOS / "25_testes_pausa"
-X_CARGA = [1.0, 2.0, 3.0, 5.0]
-X_PRINCIPAL = 3.0
+X_CARGA = (1.0, 2.0, 3.0, 5.0)
+X_PRINCIPAL = comum.X_CARGA
 LIMITE_FUNDO_S = 5.0  # mudança da pausa acima disso = tráfego de fundo, abaixo = carga esticada
 
 RE_RESPOSTA = re.compile(rb"HTTP/1\.\d (\d+)")
@@ -53,36 +53,34 @@ RE_TIPO = re.compile(rb"Content-Type: ([\w/+-]+)")
 
 
 def medir(cat, pag):
-    """Uma linha por página completa da versão com corte, nas 150 sessões."""
-    linhas = []
-    for s, g in pag[pag["no_corte"] & pag["completa"]].groupby("sessao"):
+    """Uma linha por página completa da versão com corte, nas 150 sessões (comum.pausas)."""
+    partes = []
+    for s in cat.index:
         r = cat.loc[s]
-        pacotes = sorted((p for p in comum.pacotes(comum.DIR_FLUXOS / "pcap" / "corte" / f"{s}.pcap")
-                          if p.s2c and p.n_payload), key=lambda p: p.t)
-        t_all = np.array([p.t for p in pacotes])
-        delays = r["delays"] if r["tipo"] == "bot" else None
-        g = g.sort_values("k")
-        if delays is not None:
-            assert len(g) == len(delays), f"{s}: {len(g)} páginas, {len(delays)} delays"
-        for i, (_, p) in enumerate(g.iterrows()):
-            dentro = (t_all >= p["t_ini"]) & (t_all < p["t_fim"])
-            t = t_all[dentro]
-            linha = dict(sessao=s, tipo=r["tipo"], variante=r["variante"], k=p["k"], pagina=p["pagina"],
-                         delay=delays[i] if delays is not None else np.nan,
-                         duracao=p["t_fim"] - p["t_ini"], pausa=p["t_fim"] - t[-1], carga=t[-1] - p["t_ini"])
-            for x in X_CARGA:
-                quebra = np.where(np.diff(t) > x)[0]
-                fim_carga = t[quebra[0]] if len(quebra) else t[-1]
-                linha[f"pausa_carga_{x:g}"] = p["t_fim"] - fim_carga
-                if x == X_PRINCIPAL:
-                    tipos = Counter()
-                    for q in (q for q, d in zip(pacotes, dentro) if d and q.t > fim_carga):
-                        if m := RE_RESPOSTA.match(q.payload):
-                            ct = RE_TIPO.search(q.payload)
-                            tipos[f"{m.group(1).decode()} {ct.group(1).decode() if ct else '?'}"] += 1
-                    linha["tipos_depois_da_carga"] = " | ".join(f"{k} x{n}" for k, n in sorted(tipos.items()))
-            linhas.append(linha)
-    return pd.DataFrame(linhas)
+        d = comum.pausas(s, pag, X_CARGA)
+        d.insert(1, "tipo", r["tipo"])
+        d.insert(2, "variante", r["variante"])
+        if r["tipo"] == "bot":
+            assert len(d) == len(r["delays"]), f"{s}: {len(d)} páginas, {len(r['delays'])} delays"
+            d["delay"] = r["delays"]
+        else:
+            d["delay"] = np.nan
+        # tipo das respostas depois da carga (só diagnóstico; a regra usa só tempo)
+        resp = [p for p in comum.pacotes(comum.DIR_FLUXOS / "pcap" / "corte" / f"{s}.pcap")
+                if p.s2c and p.n_payload and RE_RESPOSTA.match(p.payload)]
+        tipos_col = []
+        for _, p in d.iterrows():
+            fim_carga = p["t_fim"] - p["pausa_carga"]
+            tipos = Counter()
+            for q in resp:
+                if fim_carga < q.t < p["t_fim"]:
+                    ct = RE_TIPO.search(q.payload)
+                    tipos[f"{RE_RESPOSTA.match(q.payload).group(1).decode()} "
+                          f"{ct.group(1).decode() if ct else '?'}"] += 1
+            tipos_col.append(" | ".join(f"{k} x{n}" for k, n in sorted(tipos.items())))
+        d["tipos_depois_da_carga"] = tipos_col
+        partes.append(d)
+    return pd.concat(partes, ignore_index=True)
 
 
 def features(w):

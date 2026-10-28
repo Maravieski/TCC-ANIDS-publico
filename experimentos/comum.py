@@ -4,7 +4,7 @@
 Módulo importado por todos os scripts de experimentos/ (sem número). O porquê de
 cada regra mora em docs/protocolo-experimental.md; aqui fica só a implementação:
   - §1  leitura dos dados congelados: catálogo das 150 sessões, flows do CICFlowMeter, pacotes dos pcaps;
-        recorte de pcap na tentativa (§1.1)
+        recorte de pcap na tentativa (§1.1); pausas por página (§4.6)
   - §3  folds agrupados (participante / conta de bot), 20 seeds, variante de fora
   - §2  métricas: detecção a 5% de FPR e ROC AUC por variante (média por fold); cenários
 
@@ -48,6 +48,8 @@ DIR_FLUXOS = DIR_RESULTADOS / "21_fluxos"  # CSVs do CICFlowMeter sobre o pcap r
 VERSOES_FLUXOS = ("corte", "sem_corte")     # com e sem o corte do resumo (§1.2)
 
 IP_SERVIDOR = "10.0.0.59"  # §1: direção por flow sempre pela coluna src_ip
+
+X_CARGA = 3.0  # §4.6 (DC42): silêncio que encerra a carga da página; 2 e 5 s são sensibilidade
 
 VARIANTES = ("constante", "poisson", "gamma_lognormal")
 
@@ -205,6 +207,35 @@ def recortar_pcap(origem, destino, intervalos):
     Path(destino).parent.mkdir(parents=True, exist_ok=True)
     Path(destino).write_bytes(b"".join(partes))
     return n
+
+
+def pausas(sessao, pag, xs=(X_CARGA,)):
+    """Pausas das páginas completas de uma sessão na versão com corte (§4.6).
+
+    pag: o paginas.csv do 20_paginas.py (todas as sessões ou só esta). Uma linha
+    por página completa no corte, em ordem, com k, pagina, t_ini, t_fim e, sobre
+    os pacotes servidor→cliente com payload do pcap recortado pelo 21_fluxos.py:
+      duracao        303 a 303
+      pausa          último pacote com payload até t_fim (DC41; versão com atalho, §7 atalho 9)
+      carga          duracao - pausa
+      pausa_carga_x  fim da carga até t_fim, para cada x de xs; a carga acaba no
+                     primeiro intervalo > x (DC42)
+      pausa_carga    a de X_CARGA, a série da F1
+    """
+    t_all = np.sort([p.t for p in pacotes(DIR_FLUXOS / "pcap" / "corte" / f"{sessao}.pcap")
+                     if p.s2c and p.n_payload])
+    g = pag[(pag["sessao"] == sessao) & pag["no_corte"] & pag["completa"]].sort_values("k")
+    linhas = []
+    for _, p in g.iterrows():
+        t = t_all[(t_all >= p["t_ini"]) & (t_all < p["t_fim"])]
+        linha = dict(sessao=sessao, k=p["k"], pagina=str(p["pagina"]), t_ini=p["t_ini"], t_fim=p["t_fim"],
+                     duracao=p["t_fim"] - p["t_ini"], pausa=p["t_fim"] - t[-1], carga=t[-1] - p["t_ini"])
+        for x in sorted(set(xs) | {X_CARGA}):
+            quebra = np.where(np.diff(t) > x)[0]
+            linha[f"pausa_carga_{x:g}"] = p["t_fim"] - (t[quebra[0]] if len(quebra) else t[-1])
+        linha["pausa_carga"] = linha[f"pausa_carga_{X_CARGA:g}"]
+        linhas.append(linha)
+    return pd.DataFrame(linhas)
 
 
 # ---------------------------------------------------------------------------
