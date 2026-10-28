@@ -149,13 +149,15 @@ def ler_flows(sessao, versao="corte"):
 Pacote = namedtuple("Pacote", "t s2c cliente seq n_payload payload")
 
 
-def pacotes(pcap):
+def pacotes(pcap, todos=False):
     """Pacotes TCP/IPv4 de um pcap, na ordem do arquivo, só com a biblioteca padrão.
 
     Cada Pacote traz t (epoch), s2c (True se saiu do servidor), cliente (ip, porta
     do outro lado), seq (número de sequência TCP), n_payload (bytes de payload
     pelo cabeçalho IP, não afetado pelo snaplen) e payload (bytes capturados).
     Lê pcap clássico (micro ou nanossegundo); pcapng dá erro.
+    todos=True devolve None no lugar de cada registro que não é TCP/IPv4, para
+    alinhar com `registros`.
     """
     b = Path(pcap).read_bytes()
     magic = b[:4]
@@ -177,6 +179,8 @@ def pacotes(pcap):
         ip = b[off + 16 + cab_link[link]:off + 16 + incl]
         off += 16 + incl
         if len(ip) < 20 or ip[0] >> 4 != 4 or ip[9] != 6:
+            if todos:
+                yield None
             continue
         ihl = (ip[0] & 15) * 4
         total = struct.unpack(">H", ip[2:4])[0]
@@ -244,6 +248,51 @@ def cicflow_varios(tarefas):
     assert versao == CICFLOW_VERSAO, f"cicflowmeter {versao}, esperado {CICFLOW_VERSAO}"
     with ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as ex:
         list(ex.map(lambda t: cicflow(*t), tarefas))
+
+
+def registros(pcap):
+    """Todos os registros de um pcap clássico, na ordem do arquivo.
+
+    Devolve (ticks, escala, partes): ticks é o tempo de cada registro em unidades
+    do arquivo (inteiro, µs ou ns), escala é quantos ticks há num segundo e
+    partes são (cabeçalho do pcap, lista com os bytes de cada registro). Tempo
+    inteiro para deslocar pacotes sem erro de arredondamento.
+    """
+    b = Path(pcap).read_bytes()
+    fim = "<" if b[:4] in (b"\xd4\xc3\xb2\xa1", b"\x4d\x3c\xb2\xa1") else ">"
+    escala = 10**9 if b[:4] in (b"\x4d\x3c\xb2\xa1", b"\xa1\xb2\x3c\x4d") else 10**6
+    ticks, regs, off = [], [], 24
+    while off + 16 <= len(b):
+        seg, frac, incl, _ = struct.unpack(fim + "IIII", b[off:off + 16])
+        ticks.append(seg * escala + frac)
+        regs.append(b[off:off + 16 + incl])
+        off += 16 + incl
+    return np.array(ticks, dtype=np.int64), escala, (b[:24], regs)
+
+
+def reescrever_pcap(origem, destino, deslocamento):
+    """Escreve em `destino` os registros de `origem` deslocados no tempo.
+
+    deslocamento: um valor por registro (alinhado com `registros`), em segundos;
+    NaN tira o registro. Cada deslocamento vira um número inteiro de ticks. Os
+    registros ficam na ordem do arquivo de origem (alguns pcaps da coleta têm
+    registro fora de ordem de tempo, e reordenar mudaria o arquivo). Só o tempo
+    do cabeçalho de cada registro muda; o resto é copiado byte a byte. Devolve
+    os tempos novos (em segundos) dos registros escritos.
+    """
+    ticks, escala, (cab, regs) = registros(origem)
+    fim = "<" if cab[:4] in (b"\xd4\xc3\xb2\xa1", b"\x4d\x3c\xb2\xa1") else ">"
+    d = np.asarray(deslocamento, dtype=float)
+    assert len(d) == len(regs)
+    fica = ~np.isnan(d)
+    novos = ticks[fica] + np.round(d[fica] * escala).astype(np.int64)
+    partes = [cab]
+    for i, n in zip(np.flatnonzero(fica), novos):
+        seg, frac = divmod(int(n), escala)
+        partes.append(struct.pack(fim + "II", seg, frac) + regs[i][8:])
+    Path(destino).parent.mkdir(parents=True, exist_ok=True)
+    Path(destino).write_bytes(b"".join(partes))
+    return novos / escala
 
 
 def fim_da_carga(t, x=X_CARGA):
