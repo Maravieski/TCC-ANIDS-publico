@@ -8,7 +8,7 @@ O BH põe as esperas de um humano nas 12 páginas de um bot. Humanos com revisit
 têm mais de 12 esperas. Compara duas regras pelo timing de página que o detector
 veria (versão preliminar das features da F1):
   R  os 60 humanos reais, com revisitas, em ordem cronológica (referência)
-  A  só os 48 humanos com as páginas 0..11 limpas (regra escolhida)
+  A  só os humanos com as páginas 0..11 limpas (regra escolhida; 49 desde o DC42)
   B  tempo total por questão: soma das visitas de cada página, 57 completos
 e mostra, sessão a sessão, o que o B faz com quem revisita.
 
