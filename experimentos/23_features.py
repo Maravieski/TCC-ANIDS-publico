@@ -1,21 +1,15 @@
 #!/usr/bin/env python3
-"""23_features.py: F2, extração das famílias de features (por enquanto, só a F1)
+"""23_features.py: F2, extração das famílias de features F1 a F5 e da tabela por flow (A2)
 
 Implementa docs/protocolo-experimental.md §4.6 (o que o 23 gera), com §1.1
-(tentativa), §1.2 (corte do resumo), §4.3 (segmentação) e §7 (versões com
-atalho). F2 a F5 entram depois das decisões que faltam (roadmap F2).
+(tentativa), §1.2 (corte do resumo), §4.3 (segmentação), §4.5 (bruta e
+normalizada) e §7 (versões com atalho).
 
 Combinações (§4.6): dado × segmentação × tratamento, menos a janela com oráculo = 76.
   dado          corte (principal), sem_corte (§1.2), janela (pcap da coleta inteiro, §7 atalho 2)
   segmentação   oraculo (paginas.csv do 20_paginas.py); gap com τ em TAUS, só pacotes
                 com payload; gap_todos, a mesma lista de τ com todos os pacotes (§7 atalho 5)
-  tratamento    bruta e normalizada (§4.5)
-
-F1, timing de página, sobre a série de pausas de uma sessão, em ordem:
-  série         pausa_carga com X = 3 s (comum.fim_da_carga), colunas f1_*
-  sensibilidade pausa_carga com X = 2 e 5 s, colunas sens_x2_f1_* e sens_x5_f1_*
-  atalho 9      pausa do último pacote com payload, colunas atalho9_f1_*
-Os prefixos fora de f1_ ficam fora do filtro por família (§4.6) de propósito.
+  tratamento    bruta (todos os pacotes servidor→cliente) e normalizada (só os com payload)
 
 Página e pausa:
   oráculo  cada página do paginas.csv com fim conhecido (completa); a sequência
@@ -30,20 +24,42 @@ Página e pausa:
   A carga e as pausas usam só pacotes com payload em toda segmentação (§4.6);
   na gap_todos só a fronteira usa os pacotes vazios.
 
-Por construção a F1 é igual na bruta e na normalizada: a pausa já é definida
-só com pacotes com payload. As duas linhas existem para o formato longo servir
-a todas as famílias.
+Famílias (prefixo da coluna = família, §4.6; NaN quando indefinida):
+  F1 f1_*   timing de página, sobre a pausa_carga (X = 3 s); sensibilidade em
+            sens_x2_f1_* e sens_x5_f1_*, atalho 9 (pausa do último pacote) em
+            atalho9_f1_*. Igual na bruta e na normalizada, por construção.
+  F2 f2_*   timing de pacote: intervalos entre pacotes servidor→cliente seguidos,
+            dentro de cada pedaço (o intervalo que atravessa um buraco sai).
+            Não depende da segmentação.
+  F3 f3_*   estrutura de cada página (pacotes, bytes de payload, duração da
+            carga, conexões), resumida por sessão, e o número de páginas.
+            Depende da segmentação.
+  F4 f4_*   totais da sessão: duração, pacotes, bytes, conexões e taxas. Não
+            depende da segmentação.
+  F5 f5_*   média e desvio, por sessão, das colunas servidor→cliente do
+            CICFlowMeter (COLUNAS_S2C), lidas pela src_ip (§1). Só na bruta por
+            enquanto: a normalizada vem das unidades por página do A2, ainda não
+            implementadas (decisão "a2norm" da ficha).
+  meta_*    não é feature (número de pausas, para entender os NaN).
 
-Features (§4.6), NaN quando indefinidas: média, mediana, mínimo, p10, p25, p75,
-p90, máximo; CV (ddof = 1), IQR/mediana, burstiness; memória (Pearson entre
-pausas seguidas); SampEn m = 1 e 2, r = 0,2 × σ (Richman & Moorman 2000);
-média e desvio do log.
+Listas que dependem de decisão pendente na ficha de decisões (Artifact): cada
+uma é a opção mais ampla da decisão, que contém as outras, então a resposta vira
+um filtro de colunas.
+  F2: NOMES_F2 e F2_FRAC (decisão "f2"); Hurst por DFA e por R/S (decisão "hurst")
+  F3: NOMES_F3; conexões só na bruta, CONEXOES_NA_NORMALIZADA (decisão "f3")
+  F4: totais e taxas (decisão "f4")
+  F5 e A2: COLUNAS_S2C, só o lado servidor→cliente (decisão "colunas")
+
+Tabela por flow (A2, bruta): uma linha por flow do CICFlowMeter, por dado, com
+as COLUNAS_S2C, em resultados/23_features/a2_fluxos.csv.
 
 Checagens: a série do oráculo no corte é a do comum.pausas; a F1 com a pausa
 bate com as features do 25_testes_pausa.py; SampEn contra uma implementação
-direta; número de pausas e NaN por segmentação (medida, sem comparar classes).
+direta; Hurst em séries com resposta conhecida; número de pausas e NaN por
+segmentação (medida, sem comparar classes).
 
-Saída: experimentos/resultados/23_features/features.csv, uma linha por sessão e combinação.
+Saídas em experimentos/resultados/23_features/: features.csv (uma linha por
+sessão e combinação) e a2_fluxos.csv.
 
 Rodar: python experimentos/23_features.py
 """
@@ -70,6 +86,37 @@ SERIES_F1 = {  # prefixo da coluna: (medida, X)
 NOMES_F1 = ("media", "mediana", "minimo", "p10", "p25", "p75", "p90", "maximo",
             "cv", "iqr_mediana", "burstiness", "memoria", "sampen_m1", "sampen_m2",
             "log_media", "log_desvio")
+F2_FRAC = (1.0, 3.0, 5.0)  # 3 s é o do R2; 1 e 5 s de sensibilidade (§4.2, limiares internos)
+NOMES_F2 = ("media", "mediana", "p10", "p90", "p99", "maximo", "cv", "hurst_dfa", "hurst_rs") + \
+    tuple(f"frac_gt_{x:g}" for x in F2_FRAC)
+HURST_N_MIN = 32  # o do R2; a P3 pode ajustar
+MEDIDAS_F3 = ("pacotes", "bytes", "carga", "conexoes")
+RESUMOS_F3 = ("media", "mediana", "minimo", "p10", "p90", "maximo", "cv")
+CONEXOES_NA_NORMALIZADA = False  # decisão "f3": contagem de conexões é o atalho 6 em estado puro
+COLUNAS_S2C = {  # nome: (coluna fwd, coluna bwd); o lado servidor→cliente sai pela src_ip
+    "pkts": ("tot_fwd_pkts", "tot_bwd_pkts"),
+    "bytes": ("totlen_fwd_pkts", "totlen_bwd_pkts"),
+    "pkt_len_max": ("fwd_pkt_len_max", "bwd_pkt_len_max"),
+    "pkt_len_min": ("fwd_pkt_len_min", "bwd_pkt_len_min"),
+    "pkt_len_mean": ("fwd_pkt_len_mean", "bwd_pkt_len_mean"),
+    "pkt_len_std": ("fwd_pkt_len_std", "bwd_pkt_len_std"),
+    "header_len": ("fwd_header_len", "bwd_header_len"),
+    "iat_tot": ("fwd_iat_tot", "bwd_iat_tot"),
+    "iat_max": ("fwd_iat_max", "bwd_iat_max"),
+    "iat_min": ("fwd_iat_min", "bwd_iat_min"),
+    "iat_mean": ("fwd_iat_mean", "bwd_iat_mean"),
+    "iat_std": ("fwd_iat_std", "bwd_iat_std"),
+    "psh_flags": ("fwd_psh_flags", "bwd_psh_flags"),
+    "urg_flags": ("fwd_urg_flags", "bwd_urg_flags"),
+    "init_win_byts": ("init_fwd_win_byts", "init_bwd_win_byts"),
+    "seg_size_avg": ("fwd_seg_size_avg", "bwd_seg_size_avg"),
+    "pkts_s": ("fwd_pkts_s", "bwd_pkts_s"),
+    "byts_b_avg": ("fwd_byts_b_avg", "bwd_byts_b_avg"),
+    "pkts_b_avg": ("fwd_pkts_b_avg", "bwd_pkts_b_avg"),
+    "blk_rate_avg": ("fwd_blk_rate_avg", "bwd_blk_rate_avg"),
+    "subflow_pkts": ("subflow_fwd_pkts", "subflow_bwd_pkts"),
+    "subflow_byts": ("subflow_fwd_byts", "subflow_bwd_byts"),
+}
 
 
 def segmentacoes(dado):
@@ -77,16 +124,21 @@ def segmentacoes(dado):
     return out + [("gap", t) for t in TAUS] + [("gap_todos", t) for t in TAUS]
 
 
+def quantis(w, nomes):
+    return dict(zip(nomes, np.quantile(w, [float(n[1:]) / 100 for n in nomes])))
+
+
 # ---------------------------------------------------------------------------
-# Páginas e pausas
+# Pacotes, pedaços e páginas
 # ---------------------------------------------------------------------------
 
-def tempos_s2c(pcap):
-    """Tempos dos pacotes servidor→cliente, em ordem, e se cada um tem payload."""
-    ps = [(p.t, p.n_payload > 0) for p in comum.pacotes(pcap) if p.s2c]
-    t = np.array([p[0] for p in ps])
-    o = np.argsort(t, kind="stable")
-    return t[o], np.array([p[1] for p in ps], dtype=bool)[o]
+def pacotes_s2c(pcap):
+    """Tempo, bytes de payload e conexão (código) dos pacotes servidor→cliente, em ordem de tempo."""
+    ps = [(p.t, p.n_payload, p.cliente) for p in comum.pacotes(pcap) if p.s2c]
+    o = np.argsort([p[0] for p in ps], kind="stable")
+    codigos = {c: i for i, c in enumerate(dict.fromkeys(p[2] for p in ps))}
+    return (np.array([ps[i][0] for i in o]), np.array([ps[i][1] for i in o]),
+            np.array([codigos[ps[i][2]] for i in o]))
 
 
 def pedacos(paginas):
@@ -176,21 +228,169 @@ def f1(w):
 
 
 # ---------------------------------------------------------------------------
+# F2
+# ---------------------------------------------------------------------------
+
+def hurst_rs(x):
+    """Hurst por alcance reescalado, multi-escala: o mesmo cálculo do R2
+    (scripts/feature_common.py na tag pre-estudo-comparativo), sem o arredondamento."""
+    n = len(x)
+    if n < HURST_N_MIN:
+        return np.nan
+    tamanhos = [s for s in (8, 16, 32, 64, 128, 256, 512) if s <= n // 2]
+    logn, logrs = [], []
+    for s in tamanhos:
+        rs = []
+        for i in range(n // s):
+            seg = x[i * s:(i + 1) * s]
+            y = np.cumsum(seg - seg.mean())
+            if seg.std() > 0:
+                rs.append((y.max() - y.min()) / seg.std())
+        if rs:
+            logn.append(np.log(s))
+            logrs.append(np.log(np.mean(rs)))
+    return np.polyfit(logn, logrs, 1)[0] if len(logn) >= 2 else np.nan
+
+
+def hurst_dfa(x):
+    """Expoente da análise de flutuação sem tendência (DFA-1): perfil = soma
+    acumulada da série centrada; janelas sem sobreposição em 10 escalas
+    logarítmicas de 4 a N/4; tendência linear tirada em cada janela; inclinação
+    de log F(n) contra log n. Para ruído (a série de intervalos), α estima H."""
+    n = len(x)
+    if n < HURST_N_MIN:
+        return np.nan
+    y = np.cumsum(x - x.mean())
+    escalas = np.unique(np.floor(np.logspace(np.log10(4), np.log10(n // 4), 10)).astype(int))
+    logn, logf = [], []
+    for s in escalas:
+        k = n // s
+        seg = y[:k * s].reshape(k, s)
+        idx = np.arange(s)
+        coef = np.polyfit(idx, seg.T, 1)
+        resid = seg - (np.outer(coef[0], idx) + coef[1][:, None])
+        f = np.sqrt(np.mean(resid ** 2))
+        if f > 0:
+            logn.append(np.log(s))
+            logf.append(np.log(f))
+    return np.polyfit(logn, logf, 1)[0] if len(logn) >= 2 else np.nan
+
+
+def f2(iat):
+    out = dict.fromkeys(NOMES_F2, np.nan)
+    if len(iat) == 0:
+        return out
+    out.update(media=iat.mean(), maximo=iat.max(), hurst_dfa=hurst_dfa(iat), hurst_rs=hurst_rs(iat),
+               **quantis(iat, ("p10", "p90", "p99")), mediana=np.median(iat),
+               **{f"frac_gt_{x:g}": float(np.mean(iat > x)) for x in F2_FRAC})
+    if len(iat) >= 2:
+        out["cv"] = iat.std(ddof=1) / iat.mean()
+    return out
+
+
+def intervalos(t, peds):
+    """Intervalos entre pacotes seguidos dentro de cada pedaço (nenhum atravessa um buraco)."""
+    return np.concatenate([np.diff(t[(t >= a) & (t < b)]) for a, b, _ in peds] or [np.array([])])
+
+
+# ---------------------------------------------------------------------------
+# F3 e F4
+# ---------------------------------------------------------------------------
+
+def resumo(v, nomes=RESUMOS_F3):
+    v = np.asarray(v, dtype=float)
+    out = dict.fromkeys(nomes, np.nan)
+    if len(v) == 0:
+        return out
+    out.update(media=v.mean(), mediana=np.median(v), minimo=v.min(), maximo=v.max(),
+               **quantis(v, ("p10", "p90")))
+    if len(v) >= 2 and v.mean() > 0:
+        out["cv"] = v.std(ddof=1) / v.mean()
+    return out
+
+
+def f3(pg, t, nb, con, trat):
+    """Estrutura de cada página, resumida por sessão."""
+    m_trat = np.ones(len(t), bool) if trat == "bruta" else nb > 0
+    tp = t[nb > 0]
+    med = {k: [] for k in MEDIDAS_F3}
+    for ini, fim in pg:
+        na = (t >= ini) & (t < fim)
+        sel = na & m_trat
+        med["pacotes"].append(sel.sum())
+        med["bytes"].append(nb[na].sum())
+        x = tp[(tp >= ini) & (tp < fim)]
+        if not len(x) or x[0] > ini:
+            x = np.r_[ini, x]
+        med["carga"].append(comum.fim_da_carga(x) - ini)
+        if trat == "bruta" or CONEXOES_NA_NORMALIZADA:
+            med["conexoes"].append(len(np.unique(con[sel])))
+    out = {"f3_n_paginas": len(pg)}
+    for k, v in med.items():
+        if k == "conexoes" and not (trat == "bruta" or CONEXOES_NA_NORMALIZADA):
+            out.update({f"f3_{k}_{r}": np.nan for r in RESUMOS_F3})
+        else:
+            out.update({f"f3_{k}_{r}": x for r, x in resumo(v).items()})
+    return out
+
+
+def f4(t, nb, con, peds, trat):
+    """Totais da sessão dentro dos pedaços."""
+    na = np.zeros(len(t), bool)
+    for a, b, _ in peds:
+        na |= (t >= a) & (t < b)
+    sel = na & (np.ones(len(t), bool) if trat == "bruta" else nb > 0)
+    dur = sum(b - a for a, b, _ in peds)
+    out = dict(f4_duracao=dur, f4_pacotes=int(sel.sum()), f4_bytes=int(nb[na].sum()),
+               f4_conexoes=len(np.unique(con[sel])) if trat == "bruta" or CONEXOES_NA_NORMALIZADA else np.nan)
+    out.update(f4_bytes_s=out["f4_bytes"] / dur, f4_pacotes_s=out["f4_pacotes"] / dur)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# F5 e A2
+# ---------------------------------------------------------------------------
+
+def fluxos_s2c(sessao, dado):
+    """Flows do CICFlowMeter com as colunas do lado servidor→cliente (§1: pela src_ip)."""
+    df = comum.ler_flows(sessao, dado)
+    s2c = df["fwd_e_s2c"].to_numpy()
+    out = pd.DataFrame({k: np.where(s2c, df[a], df[b]) for k, (a, b) in COLUNAS_S2C.items()})
+    return out
+
+
+def f5(fl):
+    out = {}
+    for k in COLUNAS_S2C:
+        v = fl[k].to_numpy(dtype=float)
+        out[f"f5_{k}_media"] = v.mean() if len(v) else np.nan
+        out[f"f5_{k}_desvio"] = v.std(ddof=1) if len(v) >= 2 else np.nan
+    return out
+
+
+# ---------------------------------------------------------------------------
 # Extração
 # ---------------------------------------------------------------------------
 
 def extrair_sessao(r, pag_s):
-    """Linhas da sessão (uma por combinação) e as pausas do oráculo no corte (checagem)."""
-    linhas, oraculo_corte = [], None
+    """Linhas da sessão (uma por combinação), flows do A2 e as pausas do oráculo no corte (checagem)."""
+    linhas, a2, oraculo_corte = [], [], None
     for dado in DADOS:
         if dado == "janela":
-            t, cp = tempos_s2c(r["pcap"])
+            t, nb, con = pacotes_s2c(r["pcap"])
             pags_o, peds = None, [(t[0], np.nextafter(t[-1], np.inf), False)]
         else:
-            t, cp = tempos_s2c(comum.DIR_FLUXOS / "pcap" / dado / f"{r['sessao']}.pcap")
+            t, nb, con = pacotes_s2c(comum.DIR_FLUXOS / "pcap" / dado / f"{r['sessao']}.pcap")
             pags_o = (pag_s if dado == "sem_corte" else pag_s[pag_s["no_corte"]]).sort_values("k")
             peds = pedacos(pags_o)
+        cp = nb > 0
         tp = t[cp]
+        fam2 = {tr: {f"f2_{k}": v for k, v in f2(intervalos(t if tr == "bruta" else tp, peds)).items()}
+                for tr in TRATAMENTOS}
+        fam4 = {tr: f4(t, nb, con, peds, tr) for tr in TRATAMENTOS}
+        fl = fluxos_s2c(r["sessao"], dado)
+        a2.append(fl.assign(sessao=r["sessao"], tipo=r["tipo"], variante=r["variante"], dado=dado))
+        fam5 = {"bruta": f5(fl), "normalizada": {k: np.nan for k in f5(fl)}}
         for seg, tau in segmentacoes(dado):
             if seg == "oraculo":
                 pg = [(p.t_ini, p.t_fim) for p in pags_o.itertuples() if p.completa]
@@ -199,14 +399,15 @@ def extrair_sessao(r, pag_s):
             pz = pausas(pg, tp)
             if dado == "corte" and seg == "oraculo":
                 oraculo_corte = pz
-            feats = {"meta_n_pausas": len(pz)}
+            fam1 = {"meta_n_pausas": len(pz)}
             for pre in SERIES_F1:
-                feats.update({pre + k: v for k, v in f1(pz[pre].to_numpy()).items()})
+                fam1.update({pre + k: v for k, v in f1(pz[pre].to_numpy()).items()})
             for trat in TRATAMENTOS:
                 linhas.append(dict(sessao=r["sessao"], tipo=r["tipo"], variante=r["variante"],
                                    prova=r["prova"], dado=dado, segmentacao=seg, tau=tau,
-                                   tratamento=trat, **feats))
-    return linhas, oraculo_corte
+                                   tratamento=trat, **fam1, **fam2[trat], **f3(pg, t, nb, con, trat),
+                                   **fam4[trat], **fam5[trat]))
+    return linhas, pd.concat(a2, ignore_index=True), oraculo_corte
 
 
 def checar_sampen():
@@ -230,20 +431,35 @@ def checar_sampen():
     print("SampEn: igual à implementação direta em 200 séries aleatórias (m = 1 e 2)")
 
 
+def checar_hurst():
+    """Hurst em séries com resposta conhecida: ruído branco (H = 0,5) e, só na DFA,
+    passeio aleatório (α = 1,5), em 50 séries de 700 pontos (o tamanho típico humano)."""
+    rng = np.random.default_rng(0)
+    b = [(hurst_dfa(x), hurst_rs(x)) for x in rng.normal(size=(50, 700))]
+    p = [hurst_dfa(np.cumsum(x)) for x in rng.normal(size=(50, 700))]
+    b = np.array(b)
+    print(f"Hurst, ruído branco (esperado 0,5): DFA {b[:, 0].mean():.3f} ± {b[:, 0].std():.3f}, "
+          f"R/S {b[:, 1].mean():.3f} ± {b[:, 1].std():.3f}; passeio aleatório na DFA (esperado 1,5): "
+          f"{np.mean(p):.3f} ± {np.std(p):.3f}")
+
+
 def main():
     checar_sampen()
+    checar_hurst()
     cat = comum.catalogo()
     pag = pd.read_csv(DIR_PAGINAS / "paginas.csv")
-    linhas, dif_max = [], 0.0
+    linhas, a2, dif_max = [], [], 0.0
     for s in cat.index:
         r = cat.loc[s]
-        ls, pz = extrair_sessao(r, pag[pag["sessao"] == s])
+        ls, fl, pz = extrair_sessao(r, pag[pag["sessao"] == s])
         linhas += ls
+        a2.append(fl)
         ref = comum.pausas(s, pag)
         assert len(ref) == len(pz), s
         dif_max = max(dif_max, np.abs(ref["pausa_carga"].to_numpy() - pz["f1_"].to_numpy()).max(),
                       np.abs(ref["pausa"].to_numpy() - pz["atalho9_f1_"].to_numpy()).max())
     df = pd.DataFrame(linhas)
+    a2 = pd.concat(a2, ignore_index=True)
     print(f"oráculo no corte contra comum.pausas: diferença máxima {dif_max:.2e} s (pausa_carga e pausa)")
 
     combos = df.groupby(["dado", "segmentacao", "tau", "tratamento"], dropna=False).ngroups
@@ -252,10 +468,10 @@ def main():
     a = df[df["tratamento"] == "bruta"][cols].to_numpy()
     b = df[df["tratamento"] == "normalizada"][cols].to_numpy()
     assert np.array_equal(a, b, equal_nan=True)
-    print(f"{len(df)} linhas = 76 combinações × {len(cat)} sessões; {len(cols)} colunas de F1; "
-          f"F1 igual na bruta e na normalizada")
+    fam = {f: sum(c.startswith(f"f{f}_") for c in df.columns) for f in range(1, 6)}
+    print(f"{len(df)} linhas = 76 combinações × {len(cat)} sessões; colunas por família "
+          + ", ".join(f"F{f} {n}" for f, n in fam.items()) + "; F1 igual na bruta e na normalizada")
 
-    # mesma F1 preliminar do 25 (com a pausa, oráculo, corte)
     red = pd.read_csv(comum.DIR_RESULTADOS / "25_testes_pausa" / "redundancia.csv")
     red = red[red["medida"] == "pausa"].set_index("sessao")
     o = df[(df["dado"] == "corte") & (df["segmentacao"] == "oraculo") & (df["tratamento"] == "bruta")]
@@ -264,6 +480,11 @@ def main():
               ("mediana", "cv", "p90", "maximo", "burstiness", "memoria"))
     print(f"atalho9_f1 contra o 25_testes_pausa.py (mediana, cv, p90, máximo, burstiness, memória): "
           f"diferença máxima {dif:.2e}")
+
+    # F3 contra o paginas.csv: pacotes servidor→cliente por página no oráculo, bruta
+    ref = pag[pag["no_corte"] & pag["completa"]].groupby("sessao")["pkts_s2c"].median()
+    print(f"F3 contra o paginas.csv (mediana de pacotes por página, oráculo, corte, bruta): diferença máxima "
+          f"{np.abs(o['f3_pacotes_mediana'] - ref.loc[o.index]).max():.2e}")
 
     print("\nnúmero de pausas por sessão (p10 / mediana / p90) e NaN da SampEn m = 1 / m = 2, versão corte, bruta")
     v = df[(df["dado"] == "corte") & (df["tratamento"] == "bruta")]
@@ -275,13 +496,15 @@ def main():
             partes.append(f"{tipo} {np.quantile(n, .1):.0f}/{n.median():.0f}/{np.quantile(n, .9):.0f}, "
                           f"NaN {gt['f1_sampen_m1'].isna().mean():.0%}/{gt['f1_sampen_m2'].isna().mean():.0%}")
         print(f"  {nome:16s} " + "; ".join(partes))
-    print("\nNaN por coluna da F1 (versão corte, oráculo):")
-    nan = o[[c for c in df.columns if c.startswith("f1_")]].isna().sum()
+    print("\nNaN por coluna (versão corte, oráculo, bruta; F5 normalizada ainda não implementada):")
+    nan = o[[c for c in df.columns if c[:2] in ("f1", "f2", "f3", "f4", "f5")]].isna().sum()
     print("  " + (", ".join(f"{k} {n}" for k, n in nan[nan > 0].items()) or "nenhum"))
+    print(f"\nA2: {len(a2)} flows ({', '.join(f'{d} {n}' for d, n in a2['dado'].value_counts().items())})")
 
     DIR_SAIDA.mkdir(parents=True, exist_ok=True)
     df.to_csv(DIR_SAIDA / "features.csv", index=False, float_format="%.6g")
-    print(f"\nsaída em {(DIR_SAIDA / 'features.csv').relative_to(comum.RAIZ)}")
+    a2.to_csv(DIR_SAIDA / "a2_fluxos.csv", index=False, float_format="%.6g")
+    print(f"\nsaídas em {DIR_SAIDA.relative_to(comum.RAIZ)}/")
 
 
 if __name__ == "__main__":
