@@ -37,9 +37,11 @@ Famílias (prefixo da coluna = família, §4.6; NaN quando indefinida):
   F4 f4_*   totais da sessão: duração, pacotes, bytes, conexões e taxas. Não
             depende da segmentação.
   F5 f5_*   média e desvio, por sessão, das colunas servidor→cliente do
-            CICFlowMeter (COLUNAS_S2C), lidas pela src_ip (§1). Só na bruta por
-            enquanto: a normalizada vem das unidades por página do A2, ainda não
-            implementadas (decisão "a2norm" da ficha).
+            CICFlowMeter (COLUNAS_S2C), lidas pela src_ip (§1), na versão sem a
+            contagem dupla do primeiro pacote (CIC_SEM_DUP; a original em
+            atalho10_f5_*, §7 atalho 10). Na normalizada, sobre as unidades por
+            página do A2 (decisão "a2norm", opção A), calculadas por colunas_s2c,
+            conferida contra o CICFlowMeter conexão a conexão.
   meta_*    não é feature (número de pausas, para entender os NaN).
 
 Listas que dependem de decisão pendente na ficha de decisões (Artifact): cada
@@ -50,16 +52,17 @@ um filtro de colunas.
   F4: totais e taxas (decisão "f4")
   F5 e A2: COLUNAS_S2C, só o lado servidor→cliente (decisão "colunas")
 
-Tabela por flow (A2, bruta): uma linha por flow do CICFlowMeter, por dado, com
-as COLUNAS_S2C, em resultados/23_features/a2_fluxos.csv.
+Tabela do A2 (a2.csv.gz): coluna cic = "sem_dup" ou "original" para os flows do
+CICFlowMeter (bruta) e "pagina" para as unidades por página da normalizada, uma
+por página em cada segmentação.
 
 Checagens: a série do oráculo no corte é a do comum.pausas; a F1 com a pausa
 bate com as features do 25_testes_pausa.py; SampEn contra uma implementação
 direta; Hurst em séries com resposta conhecida; número de pausas e NaN por
 segmentação (medida, sem comparar classes).
 
-Saídas em experimentos/resultados/23_features/: features.csv (uma linha por
-sessão e combinação) e a2_fluxos.csv.
+Saídas em experimentos/resultados/23_features/: features.csv.gz (uma linha por
+sessão e combinação) e a2.csv.gz.
 
 Rodar: python experimentos/23_features.py
 """
@@ -93,6 +96,7 @@ HURST_N_MIN = 32  # o do R2; a P3 pode ajustar
 MEDIDAS_F3 = ("pacotes", "bytes", "carga", "conexoes")
 RESUMOS_F3 = ("media", "mediana", "minimo", "p10", "p90", "maximo", "cv")
 CONEXOES_NA_NORMALIZADA = False  # decisão "f3": contagem de conexões é o atalho 6 em estado puro
+CIC_SEM_DUP = True  # decisão "duplicata": f5_* da versão corrigida, atalho10_f5_* da original (§7 atalho 10)
 COLUNAS_S2C = {  # nome: (coluna fwd, coluna bwd); o lado servidor→cliente sai pela src_ip
     "pkts": ("tot_fwd_pkts", "tot_bwd_pkts"),
     "bytes": ("totlen_fwd_pkts", "totlen_bwd_pkts"),
@@ -351,21 +355,31 @@ def f4(t, nb, con, peds, trat):
 # F5 e A2
 # ---------------------------------------------------------------------------
 
-def fluxos_s2c(sessao, dado):
+def fluxos_s2c(sessao, dado, sem_dup=False):
     """Flows do CICFlowMeter com as colunas do lado servidor→cliente (§1: pela src_ip)."""
-    df = comum.ler_flows(sessao, dado)
+    df = comum.ler_flows(sessao, dado, sem_dup=sem_dup)
     s2c = df["fwd_e_s2c"].to_numpy()
     out = pd.DataFrame({k: np.where(s2c, df[a], df[b]) for k, (a, b) in COLUNAS_S2C.items()})
     return out
 
 
-def f5(fl):
+def f5(fl, pre="f5_"):
     out = {}
     for k in COLUNAS_S2C:
-        v = fl[k].to_numpy(dtype=float)
-        out[f"f5_{k}_media"] = v.mean() if len(v) else np.nan
-        out[f"f5_{k}_desvio"] = v.std(ddof=1) if len(v) >= 2 else np.nan
+        v = fl[k].to_numpy(dtype=float) if len(fl) else np.array([])
+        out[f"{pre}{k}_media"] = v.mean() if len(v) else np.nan
+        out[f"{pre}{k}_desvio"] = v.std(ddof=1) if len(v) >= 2 else np.nan
     return out
+
+
+def unidades_pagina(det, pg):
+    """A2 normalizado (decisão "a2norm", opção A): uma unidade por página, com os
+    pacotes servidor→cliente com payload de todas as conexões dela, e as mesmas
+    COLUNAS_S2C calculadas por colunas_s2c (sem a duplicata, se CIC_SEM_DUP)."""
+    s = det[det["s2c"] & (det["payload"] > 0)]
+    t = s["t"].to_numpy()
+    return pd.DataFrame([colunas_s2c(s[(t >= a) & (t < b)], duplica_primeiro=not CIC_SEM_DUP)
+                         for a, b in pg], columns=list(COLUNAS_S2C))
 
 
 def detalhes(pcap):
@@ -515,9 +529,14 @@ def extrair_sessao(r, pag_s):
         fam2 = {tr: {f"f2_{k}": v for k, v in f2(intervalos(t if tr == "bruta" else tp, peds)).items()}
                 for tr in TRATAMENTOS}
         fam4 = {tr: f4(t, nb, con, peds, tr) for tr in TRATAMENTOS}
-        fl = fluxos_s2c(r["sessao"], dado)
-        a2.append(fl.assign(sessao=r["sessao"], tipo=r["tipo"], variante=r["variante"], dado=dado))
-        fam5 = {"bruta": f5(fl), "normalizada": {k: np.nan for k in f5(fl)}}
+        fl = fluxos_s2c(r["sessao"], dado, sem_dup=CIC_SEM_DUP)
+        fl_at = fluxos_s2c(r["sessao"], dado, sem_dup=not CIC_SEM_DUP)
+        a2.append(fl.assign(sessao=r["sessao"], tipo=r["tipo"], variante=r["variante"], dado=dado,
+                            segmentacao="flow", tau=np.nan, cic="sem_dup" if CIC_SEM_DUP else "original"))
+        a2.append(fl_at.assign(sessao=r["sessao"], tipo=r["tipo"], variante=r["variante"], dado=dado,
+                               segmentacao="flow", tau=np.nan, cic="original" if CIC_SEM_DUP else "sem_dup"))
+        pcap = r["pcap"] if dado == "janela" else comum.DIR_FLUXOS / "pcap" / dado / f"{r['sessao']}.pcap"
+        det = detalhes(pcap).sort_values("t", kind="stable")
         for seg, tau in segmentacoes(dado):
             if seg == "oraculo":
                 pg = [(p.t_ini, p.t_fim) for p in pags_o.itertuples() if p.completa]
@@ -529,6 +548,11 @@ def extrair_sessao(r, pag_s):
             fam1 = {"meta_n_pausas": len(pz)}
             for pre in SERIES_F1:
                 fam1.update({pre + k: v for k, v in f1(pz[pre].to_numpy()).items()})
+            un = unidades_pagina(det, pg)
+            a2.append(un.assign(sessao=r["sessao"], tipo=r["tipo"], variante=r["variante"], dado=dado,
+                                segmentacao=seg, tau=tau, cic="pagina"))
+            fam5 = {"bruta": {**f5(fl), **f5(fl_at, "atalho10_f5_")},
+                    "normalizada": {**f5(un), **{k: np.nan for k in f5(fl_at, "atalho10_f5_")}}}
             for trat in TRATAMENTOS:
                 linhas.append(dict(sessao=r["sessao"], tipo=r["tipo"], variante=r["variante"],
                                    prova=r["prova"], dado=dado, segmentacao=seg, tau=tau,
@@ -623,14 +647,15 @@ def main():
             partes.append(f"{tipo} {np.quantile(n, .1):.0f}/{n.median():.0f}/{np.quantile(n, .9):.0f}, "
                           f"NaN {gt['f1_sampen_m1'].isna().mean():.0%}/{gt['f1_sampen_m2'].isna().mean():.0%}")
         print(f"  {nome:16s} " + "; ".join(partes))
-    print("\nNaN por coluna (versão corte, oráculo, bruta; F5 normalizada ainda não implementada):")
+    print("\nNaN por coluna (versão corte, oráculo, bruta):")
     nan = o[[c for c in df.columns if c[:2] in ("f1", "f2", "f3", "f4", "f5")]].isna().sum()
     print("  " + (", ".join(f"{k} {n}" for k, n in nan[nan > 0].items()) or "nenhum"))
-    print(f"\nA2: {len(a2)} flows ({', '.join(f'{d} {n}' for d, n in a2['dado'].value_counts().items())})")
+    print(f"\nA2: {len(a2)} unidades (" + ", ".join(f"{c} {n}" for c, n in a2["cic"].value_counts().items()) + ")")
 
     DIR_SAIDA.mkdir(parents=True, exist_ok=True)
-    df.to_csv(DIR_SAIDA / "features.csv", index=False, float_format="%.6g")
-    a2.to_csv(DIR_SAIDA / "a2_fluxos.csv", index=False, float_format="%.6g")
+    # compactados: os dois CSVs passam de 15 MB (formato a confirmar com o autor, §6)
+    df.to_csv(DIR_SAIDA / "features.csv.gz", index=False, float_format="%.6g")
+    a2.to_csv(DIR_SAIDA / "a2.csv.gz", index=False, float_format="%.6g")
     print(f"\nsaídas em {DIR_SAIDA.relative_to(comum.RAIZ)}/")
 
 
