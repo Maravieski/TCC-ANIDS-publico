@@ -12,9 +12,10 @@ veria (versão preliminar das features da F1):
   B  tempo total por questão: soma das visitas de cada página, 57 completos
 e mostra, sessão a sessão, o que o B faz com quem revisita.
 
-Espera de uma página = do último pacote servidor→cliente com payload da página
-até o 303 que abre a seguinte (a mesma medida do HB, §5), na versão com corte
-do resumo (§1.2), lida dos pcaps recortados pelo 21_fluxos.py.
+Espera de uma página = pausa_carga (comum.pausas): do fim da carga até o 303
+que abre a seguinte, a mesma medida da F1 e dos híbridos (§4.6, §5; DC42; no
+DC40 era do último pacote com payload), na versão com corte do resumo (§1.2),
+lida dos pcaps recortados pelo 21_fluxos.py.
 
 Saídas em experimentos/resultados/30_alinhamento_bh/: features.csv (uma linha
 por sessão e conjunto).
@@ -34,18 +35,8 @@ PAGINAS_LIMPAS = [str(i) for i in range(12)]
 
 def esperas_humanas(cat, pag):
     """Sessão -> lista de (página, espera), em ordem, só páginas completas."""
-    out = {}
-    for s in cat.index[cat["tipo"] == "humano"]:
-        pcap = comum.DIR_FLUXOS / "pcap" / "corte" / f"{s}.pcap"
-        t = np.sort([p.t for p in comum.pacotes(pcap) if p.s2c and p.n_payload])
-        lst = []
-        g = pag[(pag["sessao"] == s) & pag["no_corte"] & pag["completa"]].sort_values("k")
-        for _, p in g.iterrows():
-            x = t[(t >= p["t_ini"]) & (t < p["t_fim"])]
-            if len(x):
-                lst.append((str(p["pagina"]), p["t_fim"] - x[-1]))
-        out[s] = lst
-    return out
+    return {s: list(zip(d["pagina"], d["pausa_carga"]))
+            for s in cat.index[cat["tipo"] == "humano"] for d in [comum.pausas(s, pag)]}
 
 
 def features(w):
