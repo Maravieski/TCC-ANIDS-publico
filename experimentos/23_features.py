@@ -368,6 +368,133 @@ def f5(fl):
     return out
 
 
+def detalhes(pcap):
+    """Por pacote TCP, o que as colunas do CICFlowMeter usam, em ordem de tempo.
+
+    Campos: t, s2c, con (código da conexão), quadro (bytes capturados, com o
+    cabeçalho Ethernet: é o len(packet) do scapy), ihl (cabeçalho IP), flags
+    TCP, janela, payload (pelo cabeçalho IP) e payload_cic (bytes depois do
+    cabeçalho TCP no quadro, com o enchimento Ethernet: é o que o CICFlowMeter
+    usa no bulk).
+    """
+    ticks, escala, (_, regs) = comum.registros(pcap)
+    srv = bytes(int(x) for x in comum.IP_SERVIDOR.split("."))
+    linhas, codigos = [], {}
+    for tk, r in zip(ticks, regs):
+        q = r[16:]
+        ip = q[14:]
+        if len(ip) < 20 or ip[0] >> 4 != 4 or ip[9] != 6:
+            continue
+        ihl = (ip[0] & 15) * 4
+        total = int.from_bytes(ip[2:4], "big")
+        tcp = ip[ihl:]
+        doff = (tcp[12] >> 4) * 4
+        s2c = ip[12:16] == srv
+        porta = int.from_bytes(tcp[2:4] if s2c else tcp[0:2], "big")
+        cli = (ip[16:20] if s2c else ip[12:16], porta)
+        linhas.append((tk / escala, s2c, codigos.setdefault(cli, len(codigos)), len(q), ihl, tcp[13],
+                       int.from_bytes(tcp[14:16], "big"), total - ihl - doff, len(q) - 14 - ihl - doff))
+    d = pd.DataFrame(linhas, columns=["t", "s2c", "con", "quadro", "ihl", "flags", "janela",
+                                      "payload", "payload_cic"])
+    d.attrs["clientes"] = {v: k for k, v in codigos.items()}
+    return d
+
+
+def _bulk(t, lado, pay):
+    """Bulk do CICFlowMeter 0.5.0 (Flow.update_flow_bulk) para o lado `True`:
+    rajadas de pacotes com payload a no máximo 1 s um do outro, contadas a partir
+    do 4º pacote, interrompidas por payload do outro lado."""
+    st = {True: dict(last=0, start=0, ctmp=0, stmp=0, n=0, pk=0, size=0, dur=0),
+          False: dict(last=0, start=0, ctmp=0, stmp=0, n=0, pk=0, size=0, dur=0)}
+    for ti, li, p in zip(t, lado, pay):
+        if p == 0:
+            continue
+        a, o = st[li], st[not li]
+        if o["last"] > a["start"]:
+            a["start"] = 0
+        if a["start"] == 0 or ti - a["last"] > 1:
+            a.update(start=ti, last=ti, ctmp=1, stmp=p)
+            continue
+        a["ctmp"] += 1
+        a["stmp"] += p
+        if a["ctmp"] == 4:
+            a["n"] += 1
+            a["pk"] += a["ctmp"]
+            a["size"] += a["stmp"]
+            a["dur"] += ti - a["start"]
+        elif a["ctmp"] > 4:
+            a["pk"] += 1
+            a["size"] += p
+            a["dur"] += ti - a["last"]
+        a["last"] = ti
+    a = st[True]
+    return (a["size"] / a["n"] if a["n"] else 0, a["pk"] / a["n"] if a["n"] else 0,
+            a["size"] / a["dur"] if a["dur"] else 0)
+
+
+def colunas_s2c(u, duplica_primeiro=False):
+    """As COLUNAS_S2C de uma unidade (pacotes em ordem, as duas direções), como o CICFlowMeter 0.5.0.
+
+    duplica_primeiro=True reproduz o CICFlowMeter: ele conta duas vezes o
+    primeiro pacote de cada flow (FlowSession.process cria o Flow com o pacote e
+    depois chama add_packet com ele de novo); o bulk vê o pacote uma vez só.
+    """
+    b = u
+    if duplica_primeiro and len(u):
+        u = pd.concat([u.iloc[[0]], u])
+    s = u[u["s2c"]]
+    t = s["t"].to_numpy()
+    q = s["quadro"].to_numpy(dtype=float)
+    iat = np.diff(t)
+    dur = u["t"].max() - u["t"].iloc[0] if len(u) else 0
+    ok = len(iat) > 1
+    janelas = s["janela"].to_numpy()
+    byts_b, pkts_b, blk = _bulk(b["t"].to_numpy(), b["s2c"].to_numpy(), b["payload_cic"].to_numpy())
+    out = dict(pkts=len(s), bytes=q.sum(), pkt_len_max=q.max() if len(q) else 0,
+               pkt_len_min=q.min() if len(q) else 0, pkt_len_mean=q.mean() if len(q) else 0,
+               pkt_len_std=q.std() if len(q) else 0, header_len=s["ihl"].sum(),
+               iat_tot=iat.sum() if ok else 0, iat_max=iat.max() if ok else 0,
+               iat_min=iat.min() if ok else 0, iat_mean=iat.mean() if ok else 0,
+               iat_std=iat.std() if ok else 0,
+               psh_flags=int(((s["flags"] & 0x08) > 0).sum()), urg_flags=int(((s["flags"] & 0x20) > 0).sum()),
+               init_win_byts=int(janelas[janelas > 0][0]) if (janelas > 0).any() else 0,
+               pkts_s=len(s) / dur if dur else 0, byts_b_avg=byts_b, pkts_b_avg=pkts_b, blk_rate_avg=blk)
+    out["seg_size_avg"] = out["pkt_len_mean"]
+    out["subflow_pkts"], out["subflow_byts"] = out["pkts"], out["bytes"]
+    return {k: out[k] for k in COLUNAS_S2C}
+
+
+def checar_colunas(cat, n_sessoes=None):
+    """colunas_s2c contra o CICFlowMeter, conexão a conexão, no corte.
+
+    Só entram as conexões que o CICFlowMeter pôs numa linha só (a mesma porta
+    reaproveitada vira um flow só nele, e o fechamento por FIN pode partir uma
+    conexão em duas linhas). A ordem dos pacotes é a do arquivo, como no
+    CICFlowMeter."""
+    difs, n = {k: 0.0 for k in COLUNAS_S2C}, 0
+    for s in cat.index[:n_sessoes]:
+        pcap = comum.DIR_FLUXOS / "pcap" / "corte" / f"{s}.pcap"
+        d = detalhes(pcap).sort_index()
+        fl = comum.ler_flows(s, "corte")
+        porta_cli = np.where(fl["fwd_e_s2c"], fl["dst_port"], fl["src_port"])
+        ip_cli = np.where(fl["fwd_e_s2c"], fl["dst_ip"], fl["src_ip"])
+        chave = pd.Series(list(zip(ip_cli, porta_cli)))
+        unicas = chave[~chave.duplicated(keep=False)]
+        cli = {(".".join(map(str, k[0])), k[1]): v for v, k in d.attrs["clientes"].items()}
+        for i, k in unicas.items():
+            c = cli.get(k)
+            if c is None:
+                continue
+            u = d[d["con"] == c]
+            mio = colunas_s2c(u, duplica_primeiro=True)
+            linha = fl.iloc[i]
+            for nome, (a, b) in COLUNAS_S2C.items():
+                ref = linha[a] if linha["fwd_e_s2c"] else linha[b]
+                difs[nome] = max(difs[nome], abs(mio[nome] - ref) / max(1.0, abs(ref)))
+            n += 1
+    return n, difs
+
+
 # ---------------------------------------------------------------------------
 # Extração
 # ---------------------------------------------------------------------------
