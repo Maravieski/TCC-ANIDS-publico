@@ -16,7 +16,7 @@ Tudo o que transforma os dados congelados (pcaps por sessão, CSVs do CICFlowMet
 | `24_eda.ipynb` | EDA sem rótulo + descritiva | a implementar |
 | `25_testes_pausa.py` | testes que decidiram a pausa como série da F1 e o fim da carga (X = 3 s); bots só como checagem de medida; saídas em `resultados/25_testes_pausa/` | pronto (F2) |
 | `30_alinhamento_bh.py` | teste que decidiu o alinhamento das esperas do BH (só humanos, sem detector); saídas em `resultados/30_alinhamento_bh/` | pronto (F3) |
-| `31_hibridos.py` | gerador de híbridos + validação | a implementar |
+| `31_hibridos.py` | gerador de híbridos (HB, BH, embaralhado) e as 3 checagens; saídas em `resultados/31_hibridos/` (pares.csv, checagens.csv); com `--pcaps`, escreve os pcaps e roda o CICFlowMeter (fora do git) | pronto (F3), com parâmetros à espera da ficha de decisões |
 | `40_groupkfold.py` | sustentação do GroupKFold | a implementar |
 | `50_grade.py` | grade de experimentos | a implementar (só após o commit de pré-registro) |
 | `60_figuras.py` | figuras e tabelas | a implementar |
