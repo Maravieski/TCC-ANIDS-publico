@@ -10,7 +10,7 @@ desvio e duração de um flow não se desmontam), então o corte é feito antes:
 
 O CICFlowMeter 0.5.0 tem uma thread de coleta de lixo que usa a hora atual
 (time.time()) contra o horário do pcap e escreve flows fora do lock: a mesma
-entrada dá saídas diferentes, com linhas duplicadas. O runner abaixo desliga só
+entrada dá saídas diferentes, com linhas duplicadas. O runner (comum.cicflow) desliga só
 essa thread; os flows continuam sendo fechados por FIN, a cada 1000 pacotes e
 no fim, sempre pelo horário do pacote.
 
@@ -32,11 +32,8 @@ Rodar: python experimentos/21_fluxos.py
 """
 
 import filecmp
-import os
-import subprocess
 import tempfile
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -46,23 +43,6 @@ import comum
 
 DIR_SAIDA = comum.DIR_FLUXOS
 DIR_PAGINAS = comum.DIR_RESULTADOS / "20_paginas"
-
-# Mesmo ambiente do scripts/04_run_cicflow.sh.
-CICFLOW_PYTHON = Path.home() / ".virtualenvs" / "default" / "bin" / "python"
-CICFLOW_VERSAO = "0.5.0"
-RUNNER = """
-import sys
-from cicflowmeter import sniffer
-sniffer._start_periodic_gc = lambda session, interval=None: None
-sys.argv = ["cicflowmeter", "-f", sys.argv[1], "-c", sys.argv[2]]
-sniffer.main()
-"""
-
-
-def cicflow(pcap, csv):
-    """CICFlowMeter determinístico (sem a thread de coleta por relógio)."""
-    subprocess.run([str(CICFLOW_PYTHON), "-c", RUNNER, str(pcap), str(csv)],
-                   check=True, capture_output=True)
 
 
 def intervalos(paginas):
@@ -103,10 +83,8 @@ def distintas(csv):
 
 
 def main():
-    versao = subprocess.run([str(CICFLOW_PYTHON), "-c",
-                             "import importlib.metadata as m; print(m.version('cicflowmeter'))"],
-                            check=True, capture_output=True, text=True).stdout.strip()
-    assert versao == CICFLOW_VERSAO, f"cicflowmeter {versao}, esperado {CICFLOW_VERSAO}"
+    versao = comum.cicflow_versao()
+    assert versao == comum.CICFLOW_VERSAO, f"cicflowmeter {versao}, esperado {comum.CICFLOW_VERSAO}"
 
     cat = comum.catalogo()
     pag = pd.read_csv(DIR_PAGINAS / "paginas.csv")
@@ -128,8 +106,7 @@ def main():
     (DIR_SAIDA / "janela").mkdir(parents=True, exist_ok=True)
     for s in cat.index:
         tarefas.append((cat.loc[s, "pcap"], DIR_SAIDA / "janela" / f"{s}.csv"))
-    with ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as ex:
-        list(ex.map(lambda t: cicflow(*t), tarefas))
+    comum.cicflow_varios(tarefas)
 
     ses = pd.DataFrame(linhas)
     ses["flows"] = [len(pd.read_csv(DIR_SAIDA / v / f"{s}.csv")) for s, v in zip(ses["sessao"], ses["versao"])]
@@ -149,7 +126,7 @@ def main():
     repetidos = [t for t in tarefas if t[1].parent.name == "corte"][:3]
     iguais = []
     for pcap, csv in repetidos:
-        cicflow(pcap, tmp / "repetido.csv")
+        comum.cicflow(pcap, tmp / "repetido.csv")
         iguais.append(filecmp.cmp(csv, tmp / "repetido.csv", shallow=False))
 
     ses.to_csv(DIR_SAIDA / "sessoes.csv", index=False)

@@ -21,8 +21,11 @@ folds sem vazamento, limiar em scores sintéticos). Nenhum detector roda em dado
 
 import csv
 import json
+import os
 import struct
+import subprocess
 from collections import namedtuple
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from itertools import combinations
 from math import floor
@@ -207,6 +210,40 @@ def recortar_pcap(origem, destino, intervalos):
     Path(destino).parent.mkdir(parents=True, exist_ok=True)
     Path(destino).write_bytes(b"".join(partes))
     return n
+
+
+# CICFlowMeter determinístico (§1.3): o mesmo ambiente do scripts/04_run_cicflow.sh,
+# com a thread de coleta por relógio desligada. Usado pelo 21 (reais) e pelo 31 (híbridos).
+CICFLOW_PYTHON = Path.home() / ".virtualenvs" / "default" / "bin" / "python"
+CICFLOW_VERSAO = "0.5.0"
+CICFLOW_RUNNER = """
+import sys
+from cicflowmeter import sniffer
+sniffer._start_periodic_gc = lambda session, interval=None: None
+sys.argv = ["cicflowmeter", "-f", sys.argv[1], "-c", sys.argv[2]]
+sniffer.main()
+"""
+
+
+def cicflow_versao():
+    return subprocess.run([str(CICFLOW_PYTHON), "-c",
+                           "import importlib.metadata as m; print(m.version('cicflowmeter'))"],
+                          check=True, capture_output=True, text=True).stdout.strip()
+
+
+def cicflow(pcap, csv):
+    """CICFlowMeter determinístico sobre um pcap (sem a thread de coleta por relógio)."""
+    Path(csv).parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run([str(CICFLOW_PYTHON), "-c", CICFLOW_RUNNER, str(pcap), str(csv)],
+                   check=True, capture_output=True)
+
+
+def cicflow_varios(tarefas):
+    """cicflow em paralelo sobre uma lista de (pcap, csv), conferindo a versão antes."""
+    versao = cicflow_versao()
+    assert versao == CICFLOW_VERSAO, f"cicflowmeter {versao}, esperado {CICFLOW_VERSAO}"
+    with ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as ex:
+        list(ex.map(lambda t: cicflow(*t), tarefas))
 
 
 def fim_da_carga(t, x=X_CARGA):
