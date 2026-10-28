@@ -4,7 +4,7 @@
 Módulo importado por todos os scripts de experimentos/ (sem número). O porquê de
 cada regra mora em docs/protocolo-experimental.md; aqui fica só a implementação:
   - §1  leitura dos dados congelados: catálogo das 150 sessões, flows do CICFlowMeter, pacotes dos pcaps;
-        recorte de pcap na tentativa (§1.1); pausas por página (§4.6)
+        recorte de pcap na tentativa (§1.1); fim da carga e pausas por página (§4.6)
   - §3  folds agrupados (participante / conta de bot), 20 seeds, variante de fora
   - §2  métricas: detecção a 5% de FPR e ROC AUC por variante (média por fold); cenários
 
@@ -209,6 +209,16 @@ def recortar_pcap(origem, destino, intervalos):
     return n
 
 
+def fim_da_carga(t, x=X_CARGA):
+    """Fim da carga de uma página (§4.6, DC42).
+
+    t: tempos em ordem do início da página e dos pacotes servidor→cliente com
+    payload dela. A carga acaba no primeiro intervalo > x; sem nenhum, no último pacote.
+    """
+    quebra = np.where(np.diff(t) > x)[0]
+    return t[quebra[0]] if len(quebra) else t[-1]
+
+
 def pausas(sessao, pag, xs=(X_CARGA,)):
     """Pausas das páginas completas de uma sessão na versão com corte (§4.6).
 
@@ -231,8 +241,7 @@ def pausas(sessao, pag, xs=(X_CARGA,)):
         linha = dict(sessao=sessao, k=p["k"], pagina=str(p["pagina"]), t_ini=p["t_ini"], t_fim=p["t_fim"],
                      duracao=p["t_fim"] - p["t_ini"], pausa=p["t_fim"] - t[-1], carga=t[-1] - p["t_ini"])
         for x in sorted(set(xs) | {X_CARGA}):
-            quebra = np.where(np.diff(t) > x)[0]
-            linha[f"pausa_carga_{x:g}"] = p["t_fim"] - (t[quebra[0]] if len(quebra) else t[-1])
+            linha[f"pausa_carga_{x:g}"] = p["t_fim"] - fim_da_carga(t, x)
         linha["pausa_carga"] = linha[f"pausa_carga_{X_CARGA:g}"]
         linhas.append(linha)
     return pd.DataFrame(linhas)
