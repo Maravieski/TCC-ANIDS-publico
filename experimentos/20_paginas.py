@@ -4,7 +4,9 @@
 Implementa docs/protocolo-experimental.md §1.1 (unidade de análise: só a
 tentativa), §1.2 (corte do resumo) e §4.3 (oráculo de payload). Para cada uma das 150 sessões:
   - eventos de quiz: respostas 3xx do servidor com Location para
-    mod/quiz/attempt.php, summary.php ou review.php (só servidor→cliente)
+    mod/quiz/attempt.php, summary.php ou review.php (só servidor→cliente);
+    dois eventos seguidos para o mesmo lugar sem payload entre eles além do
+    primeiro 303 contam uma vez (duplo clique, DC42)
   - tentativa própria: bots pelo attempt_id do bot_sessions.jsonl; humanos pela
     tentativa com o evento mais perto do timestart do manifesto
   - intervalo da tentativa: do primeiro evento próprio até o primeiro redirect
@@ -72,6 +74,24 @@ def eventos_quiz(pcap):
     return sorted(out, key=lambda e: e["t"])
 
 
+def sem_duplo_clique(ev, t_payload):
+    """Tira o segundo de dois eventos seguidos iguais sem payload entre eles além do 303.
+
+    Duplo clique: dois pedidos, dois 303 para o mesmo lugar em conexões
+    diferentes, e o navegador só segue um (participante111_B, 14 ms entre eles;
+    só a segunda conexão recebe a página). Fica o primeiro: os dois 303 são
+    tráfego real da tentativa, e o intervalo dela não muda.
+    """
+    out = ev[:1]
+    for e in ev[1:]:
+        a = out[-1]
+        mesmo = (a["destino"], a["pagina"], a["tentativa"]) == (e["destino"], e["pagina"], e["tentativa"])
+        if mesmo and ((t_payload >= a["t"]) & (t_payload < e["t"])).sum() <= 1:
+            continue
+        out.append(e)
+    return out
+
+
 def tempos_s2c(pcap):
     """Tempos dos pacotes servidor→cliente: todos e só os com payload."""
     todos, com_payload = [], []
@@ -87,6 +107,7 @@ def processar(r):
     """Eventos, resumo e páginas de uma sessão do catálogo."""
     ev = eventos_quiz(r["pcap"])
     t_s2c, t_payload = tempos_s2c(r["pcap"])
+    ev = sem_duplo_clique(ev, t_payload)
     assert ev, f"{r['sessao']}: nenhum evento de quiz"
 
     if r["tipo"] == "bot":
