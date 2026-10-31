@@ -7,16 +7,18 @@ cada regra mora em docs/protocolo-experimental.md; aqui fica só a implementaç�
         recorte de pcap na tentativa (§1.1); fim da carga e pausas por página (§4.6)
   - §3  folds agrupados (participante / conta de bot), 20 seeds, variante de fora
   - §2  métricas: detecção a 5% de FPR e ROC AUC por variante (média por fold); cenários
+  - §4  pipeline, detectores e configurações da grade (DC44)
 
 Convenção de score: quanto MAIOR, mais parecido com bot. Detectores do sklearn
 que devolvem "maior = mais normal" (ex.: IsolationForest.score_samples) precisam
 ser negados antes de entrar aqui.
 
-A lista de configurações da grade NÃO mora aqui ainda: entra na F5, no commit de
-pré-registro (roadmap).
+Pipeline, detectores e configurações ficam com as opções recomendadas na ficha de
+decisões, como parâmetros; o pré-registro (F5) confirma cada uma e fixa PRE_REGISTRO.
 
 Rodar `python -I experimentos/comum.py` faz só as checagens estruturais (contagens,
-folds sem vazamento, limiar em scores sintéticos). Nenhum detector roda em dado real.
+folds sem vazamento, limiar, cenários e detectores em dados sintéticos). Nenhum
+detector roda em dado real.
 """
 
 import csv
@@ -33,9 +35,13 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.covariance import LedoitWolf
+from sklearn.ensemble import IsolationForest, RandomForestClassifier
+from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import (GroupKFold, KFold, StratifiedGroupKFold,
                                      StratifiedKFold)
-from sklearn.metrics import roc_auc_score
+from sklearn.neighbors import LocalOutlierFactor
+from sklearn.svm import OneClassSVM
 
 # ---------------------------------------------------------------------------
 # Caminhos e constantes do protocolo
@@ -70,6 +76,14 @@ PESOS_CENARIOS = {
     "realista": {"constante": 0.2, "poisson": 0.7, "gamma_lognormal": 0.1},
 }
 CENARIOS = ("pior_caso", "igualmente_comuns", "realista")
+# Pesos com híbridos: None dá erro em resumo_cenarios até a decisão "pesoshib" (§6).
+# Proposta recomendada na ficha, para trocar no pré-registro:
+PESOS_HIBRIDOS_PROPOSTA = {
+    "realista": {"constante": 0.18, "poisson": 0.63, "gamma_lognormal": 0.09,
+                 "HB-constante": 0.02, "HB-poisson": 0.07, "HB-gamma_lognormal": 0.01},
+}
+PESOS_HIBRIDOS = None
+PRE_REGISTRO = False  # True no commit de pré-registro; o 50_grade.py recusa dado real antes disso
 
 # Contagens esperadas do dado congelado (§1); o catálogo falha se não bater.
 N_HUMANOS, N_PARTICIPANTES = 60, 33
@@ -481,13 +495,18 @@ def resumo_cenarios(deteccao):
     pesos dos híbridos ainda não foram fixados (roadmap F5).
     """
     vs = set(deteccao)
-    if not vs <= set(VARIANTES):
+    out = {"pior_caso": min(deteccao.values())}
+    if vs <= set(VARIANTES):
+        tabelas = PESOS_CENARIOS
+    elif PESOS_HIBRIDOS is None:
         raise NotImplementedError(
             f"pesos de cenário para {sorted(vs - set(VARIANTES))} ainda não fixados (roadmap F5)")
-    out = {"pior_caso": min(deteccao.values())}
-    for nome, pesos in PESOS_CENARIOS.items():
-        total = sum(pesos[v] for v in vs)
-        out[nome] = sum(pesos[v] / total * deteccao[v] for v in vs)
+    else:
+        tabelas = {"igualmente_comuns": dict.fromkeys(vs, 1.0), **PESOS_HIBRIDOS}
+    for nome, pesos in tabelas.items():
+        total = sum(pesos.get(v, 0.0) for v in vs)
+        # só híbridos sem peso no cenário (BH, embaralhado no realista): sem resumo
+        out[nome] = sum(pesos.get(v, 0.0) / total * deteccao[v] for v in vs) if total else float("nan")
     return out
 
 
@@ -496,6 +515,131 @@ def resumo_seeds(valores):
     a = np.asarray(valores, dtype=float)
     return {"media": float(a.mean()), "desvio": float(a.std(ddof=1)) if len(a) > 1 else 0.0,
             "min": float(a.min()), "max": float(a.max())}
+
+
+# ---------------------------------------------------------------------------
+# §4 Pipeline, detectores e configurações (opções recomendadas na ficha, DC44)
+# ---------------------------------------------------------------------------
+
+FAMILIAS = ("f1", "f2", "f3", "f4", "f5")
+# §7 atalho 11: bulk do CICFlowMeter depende do payload cliente→servidor capturado
+COLUNAS_BULK = ("byts_b_avg", "pkts_b_avg", "blk_rate_avg")
+# decisão "pipeline": razões e índices ficam como estão; o resto é escala positiva
+INDICES = ("_cv", "iqr_mediana", "burstiness", "memoria", "sampen", "log_media", "log_desvio",
+           "hurst", "frac_gt")
+COLUNAS_S2C_A2 = ("pkts", "bytes", "pkt_len_max", "pkt_len_min", "pkt_len_mean", "pkt_len_std", "header_len",
+                  "iat_tot", "iat_max", "iat_min", "iat_mean", "iat_std", "psh_flags", "urg_flags", "init_win_byts",
+                  "seg_size_avg", "pkts_s", "byts_b_avg", "pkts_b_avg", "blk_rate_avg", "subflow_pkts", "subflow_byts")
+DETECTORES = ("if", "lof", "ocsvm", "gauss")
+SUPERVISIONADO = "rf"
+AGREGACOES = ("media", "maximo")     # decisão "agreg": as duas, como configurações
+TAU_NUCLEO = 1.0
+BASELINES = ("f2_cv", "f2_hurst_rs", "f2_frac_gt_3", "f2_maximo",     # as quatro do R2
+             "f1_mediana", "f3_bytes_mediana", "f4_bytes")            # decisão "baselines"
+
+
+def colunas_de(df, familias, bulk=False):
+    """Colunas das famílias (prefixo = família, §4.6), sem variações e sem colunas só NaN."""
+    cols = [c for c in df.columns if c.split("_")[0] in familias]
+    if not bulk:
+        cols = [c for c in cols if not any(b in c for b in COLUNAS_BULK)]
+    return [c for c in cols if df[c].notna().any()]
+
+
+def _escala(col):
+    """Log pelo tipo da feature, nunca pelo dado (decisão "pipeline"): a pausa é > 0
+    por construção; o resto pode dar zero. Índice e razão não transformam."""
+    if any(i in col for i in INDICES):
+        return None
+    return np.log if "f1_" in col else np.log1p
+
+
+def preparar(X_tr, X_te):
+    """Log, imputação pela mediana e padronização, ajustados só nos humanos de treino (§6)."""
+    def log(X):
+        Y = X.astype(float).copy()
+        for c in Y.columns:
+            f = _escala(c)
+            if f is not None:
+                Y[c] = f(np.maximum(Y[c], 1e-9 if f is np.log else 0.0))
+        return Y
+    a, b = log(X_tr), log(X_te)
+    med = a.median()
+    a, b = a.fillna(med).fillna(0.0), b.fillna(med).fillna(0.0)
+    mu, dp = a.mean(), a.std(ddof=0).replace(0.0, 1.0)
+    return ((a - mu) / dp).to_numpy(), ((b - mu) / dp).to_numpy()
+
+
+def pontuador(nome, seed):
+    """pontuar(X_treino, y_treino, X_teste) -> scores (maior = mais bot), default do sklearn (§4.4)."""
+    def pontuar(X_tr, y_tr, X_te):
+        a, b = preparar(X_tr, X_te)
+        if nome == "if":
+            return -IsolationForest(random_state=seed).fit(a).score_samples(b)
+        if nome == "lof":
+            return -LocalOutlierFactor(novelty=True, n_neighbors=min(20, len(a) - 1)).fit(a).score_samples(b)
+        if nome == "ocsvm":
+            return -OneClassSVM().fit(a).score_samples(b)
+        if nome == "gauss":
+            return LedoitWolf().fit(a).mahalanobis(b)  # decisão "gauss"
+        if nome == "rf":
+            return RandomForestClassifier(random_state=seed).fit(a, y_tr).predict_proba(b)[:, 1]
+        raise ValueError(nome)
+    return pontuar
+
+
+def pontuar_baseline(X_tr, y_tr, X_te):
+    """Uma feature só: distância à mediana dos humanos de treino, em IQR (decisão "baselines")."""
+    x = X_tr.iloc[:, 0].astype(float)
+    med = x.median()
+    iqr = x.quantile(.75) - x.quantile(.25)
+    d = (X_te.iloc[:, 0].astype(float) - med).abs() / (iqr if iqr > 0 else 1.0)
+    return d.fillna(0.0).to_numpy()
+
+
+def configuracoes():
+    """Configurações da grade, opção A da decisão "atalhos": núcleo completo e robustez
+    mudando um eixo por vez. Cada uma é um dict; a variação da série é `prefixo`
+    (f1 ou f5 trocados por uma versão com atalho ou sensibilidade)."""
+    fam = [(f,) for f in FAMILIAS] + [FAMILIAS] + [tuple(x for x in FAMILIAS if x != f) for f in FAMILIAS]
+    dets = DETECTORES + (SUPERVISIONADO,)
+    base = dict(eixo="A1", dado="corte", agreg=None, trocar=None, bulk=False, serie="pausa_carga", nome="nucleo")
+    out = []
+    segs = [("oraculo", None), ("gap", TAU_NUCLEO)]
+    for (seg, tau) in segs:
+        for trat in ("bruta", "normalizada"):
+            for f in fam:
+                out += [dict(base, segmentacao=seg, tau=tau, tratamento=trat, familias=f, detector=d) for d in dets]
+            out += [dict(base, segmentacao=seg, tau=tau, tratamento=trat, familias=(b.split("_")[0],),
+                         detector="baseline", baseline=b) for b in BASELINES]
+    # A2: bruta = flows; normalizada = páginas, em cada segmentação
+    for seg, tau, trat in (("flow", None, "bruta"), ("oraculo", None, "normalizada"), ("gap", TAU_NUCLEO, "normalizada")):
+        for ag in AGREGACOES:
+            out += [dict(base, eixo="A2", segmentacao=seg, tau=tau, tratamento=trat, familias=(), detector=d, agreg=ag)
+                    for d in dets]
+    # robustez: um eixo por vez, com "todas" e a família que a versão afeta, em todos os detectores
+    def rob(nome, fams, **muda):
+        for trat in ("bruta", "normalizada"):
+            for f in fams:
+                if nome == "atalho10" and trat != "bruta":
+                    continue
+                c = {**base, "segmentacao": "oraculo", "tau": None, "tratamento": trat, "familias": f,
+                     "nome": nome, **muda}
+                out.extend(dict(c, detector=d) for d in dets)
+    todas = FAMILIAS
+    rob("atalho3", [todas], dado="sem_corte")
+    rob("atalho2", [todas, ("f4",)], dado="janela", segmentacao="gap", tau=TAU_NUCLEO)
+    rob("atalho5", [todas, ("f1",), ("f3",)], segmentacao="gap_todos", tau=TAU_NUCLEO)
+    rob("atalho9", [todas, ("f1",)], trocar=("f1_", "atalho9_f1_"), serie="pausa")
+    rob("atalho10", [todas, ("f5",)], trocar=("f5_", "atalho10_f5_"))
+    rob("atalho11", [todas, ("f5",)], bulk=True)
+    rob("x2", [todas, ("f1",)], trocar=("f1_", "sens_x2_f1_"))
+    rob("x5", [todas, ("f1",)], trocar=("f1_", "sens_x5_f1_"))
+    for t in (0.5, 2.0, 3.0, 5.0, 10.0):
+        rob(f"tau{t:g}", [todas, ("f1",), ("f3",)], segmentacao="gap", tau=t)
+    for i, c in enumerate(out):
+        c["id"] = i
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -537,6 +681,22 @@ def _checar():
     r2 = resumo_cenarios({"constante": 1.0, "poisson": 0.0})  # renormaliza 0,2/0,7
     assert abs(r2["realista"] - 0.2 / 0.9) < 1e-12
     print("limiar e cenários: ok (scores sintéticos)")
+
+    # detectores em dado sintético: bot deslocado em 4 desvios fica acima dos humanos
+    rng = np.random.default_rng(0)
+    cols = [f"f4_x{i}" for i in range(80)]
+    X_tr = pd.DataFrame(np.exp(rng.normal(size=(48, 80))), columns=cols)
+    h = pd.DataFrame(np.exp(rng.normal(size=(12, 80))), columns=cols)
+    b = pd.DataFrame(np.exp(rng.normal(4, 1, size=(12, 80))), columns=cols)
+    X_tr.iloc[3, 5] = np.nan
+    te = pd.concat([h, b], ignore_index=True)
+    for d in DETECTORES:
+        s = pontuador(d, 0)(X_tr, None, te)
+        assert np.isfinite(s).all() and s[12:].min() > np.median(s[:12]), d
+    print(f"detectores: {', '.join(DETECTORES)} ok (sintético, 80 features, 48 de treino, com NaN)")
+    cfg = configuracoes()
+    assert len({c["id"] for c in cfg}) == len(cfg)
+    print(f"configurações: {len(cfg)} (A1 núcleo, A2, baselines e robustez um eixo por vez)")
 
 
 if __name__ == "__main__":
