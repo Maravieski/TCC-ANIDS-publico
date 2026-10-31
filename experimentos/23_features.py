@@ -44,13 +44,12 @@ Famílias (prefixo da coluna = família, §4.6; NaN quando indefinida):
             conferida contra o CICFlowMeter conexão a conexão.
   meta_*    não é feature (número de pausas, para entender os NaN).
 
-Listas que dependem de decisão pendente na ficha de decisões (Artifact): cada
-uma é a opção mais ampla da decisão, que contém as outras, então a resposta vira
-um filtro de colunas.
-  F2: NOMES_F2 e F2_FRAC (decisão "f2"); Hurst por DFA e por R/S (decisão "hurst")
-  F3: NOMES_F3; conexões só na bruta, CONEXOES_NA_NORMALIZADA (decisão "f3")
-  F4: totais e taxas (decisão "f4")
-  F5 e A2: COLUNAS_S2C, só o lado servidor→cliente (decisão "colunas")
+Listas fechadas pelo autor na ficha de decisões (DC44, §4.6; o passo 0 só pode
+acrescentar):
+  F2: NOMES_F2 e F2_FRAC; Hurst por DFA e por R/S, em código próprio
+  F3: NOMES_F3; conexões só na bruta, CONEXOES_NA_NORMALIZADA
+  F4: totais e taxas
+  F5 e A2: COLUNAS_S2C, só o lado servidor→cliente, sem a contagem dupla
 
 Tabela do A2 (a2.csv.gz): coluna cic = "sem_dup" ou "original" para os flows do
 CICFlowMeter (bruta) e "pagina" para as unidades por página da normalizada, uma
@@ -58,15 +57,28 @@ por página em cada segmentação.
 
 Checagens: a série do oráculo no corte é a do comum.pausas; a F1 com a pausa
 bate com as features do 25_testes_pausa.py; SampEn contra uma implementação
-direta; Hurst em séries com resposta conhecida; número de pausas e NaN por
-segmentação (medida, sem comparar classes).
+direta; Hurst em séries com resposta conhecida; SampEn, DFA e R/S contra o
+nolds, quando ele está no ambiente (só para esta checagem, fora do
+requirements.txt); colunas_s2c contra o CICFlowMeter, conexão a conexão, com e
+sem a contagem dupla; número de pausas e NaN por segmentação (medida, sem
+comparar classes).
+
+Híbridos (--hibridos): a mesma extração sobre os pcaps do 31_hibridos.py --pcaps,
+só na versão corte, nas 13 segmentações e nos 2 tratamentos, sem o atalho 10. A
+linha do híbrido traz tipo = "hibrido", variante = tipo do par (HB-*, BH,
+embaralhado) e as colunas serie, receptor e doador. Checagem: cada sessão
+reconstruída com as próprias esperas ("identidade") dá as features da sessão real.
 
 Saídas em experimentos/resultados/23_features/: features.csv.gz (uma linha por
-sessão e combinação) e a2.csv.gz.
+sessão e combinação) e a2.csv.gz; com --hibridos, hibridos_<versão>.csv.gz e
+a2_hibridos_<versão>.csv.gz (fora do git).
 
-Rodar: python experimentos/23_features.py
+Rodar: python experimentos/23_features.py [--hibridos]
 """
 
+import multiprocessing
+import os
+import sys
 import warnings
 
 import numpy as np
@@ -76,6 +88,7 @@ import comum
 
 DIR_SAIDA = comum.DIR_RESULTADOS / "23_features"
 DIR_PAGINAS = comum.DIR_RESULTADOS / "20_paginas"
+DIR_HIBRIDOS = comum.DIR_RESULTADOS / "31_hibridos"
 
 DADOS = ("corte", "sem_corte", "janela")
 TAUS = (0.5, 1.0, 2.0, 3.0, 5.0, 10.0)
@@ -355,12 +368,10 @@ def f4(t, nb, con, peds, trat):
 # F5 e A2
 # ---------------------------------------------------------------------------
 
-def fluxos_s2c(sessao, dado, sem_dup=False):
+def fluxos_s2c(df):
     """Flows do CICFlowMeter com as colunas do lado servidor→cliente (§1: pela src_ip)."""
-    df = comum.ler_flows(sessao, dado, sem_dup=sem_dup)
     s2c = df["fwd_e_s2c"].to_numpy()
-    out = pd.DataFrame({k: np.where(s2c, df[a], df[b]) for k, (a, b) in COLUNAS_S2C.items()})
-    return out
+    return pd.DataFrame({k: np.where(s2c, df[a], df[b]) for k, (a, b) in COLUNAS_S2C.items()})
 
 
 def f5(fl, pre="f5_"):
@@ -478,8 +489,9 @@ def colunas_s2c(u, duplica_primeiro=False):
     return {k: out[k] for k in COLUNAS_S2C}
 
 
-def checar_colunas(cat, n_sessoes=None):
-    """colunas_s2c contra o CICFlowMeter, conexão a conexão, no corte.
+def checar_colunas(cat, sem_dup=False, n_sessoes=None):
+    """colunas_s2c contra o CICFlowMeter, conexão a conexão, no corte, com a
+    contagem dupla (sem_dup=False) ou sem ela, que é a das unidades por página.
 
     Só entram as conexões que o CICFlowMeter pôs numa linha só (a mesma porta
     reaproveitada vira um flow só nele, e o fechamento por FIN pode partir uma
@@ -489,7 +501,7 @@ def checar_colunas(cat, n_sessoes=None):
     for s in cat.index[:n_sessoes]:
         pcap = comum.DIR_FLUXOS / "pcap" / "corte" / f"{s}.pcap"
         d = detalhes(pcap).sort_index()
-        fl = comum.ler_flows(s, "corte")
+        fl = comum.ler_flows(s, "corte", sem_dup=sem_dup)
         porta_cli = np.where(fl["fwd_e_s2c"], fl["dst_port"], fl["src_port"])
         ip_cli = np.where(fl["fwd_e_s2c"], fl["dst_ip"], fl["src_ip"])
         chave = pd.Series(list(zip(ip_cli, porta_cli)))
@@ -500,7 +512,7 @@ def checar_colunas(cat, n_sessoes=None):
             if c is None:
                 continue
             u = d[d["con"] == c]
-            mio = colunas_s2c(u, duplica_primeiro=True)
+            mio = colunas_s2c(u, duplica_primeiro=not sem_dup)
             linha = fl.iloc[i]
             for nome, (a, b) in COLUNAS_S2C.items():
                 ref = linha[a] if linha["fwd_e_s2c"] else linha[b]
@@ -513,52 +525,75 @@ def checar_colunas(cat, n_sessoes=None):
 # Extração
 # ---------------------------------------------------------------------------
 
+def extrair_versao(r, dado, pcap, pags_o, fl, fl_at):
+    """Uma versão de dado de uma sessão (real ou híbrida): linhas por combinação,
+    tabelas do A2 e as pausas do oráculo. pags_o = None na janela; fl_at vazio
+    deixa as colunas do atalho 10 em NaN."""
+    t, nb, con = pacotes_s2c(pcap)
+    peds = [(t[0], np.nextafter(t[-1], np.inf), False)] if pags_o is None else pedacos(pags_o)
+    id_a2 = dict(sessao=r["sessao"], tipo=r["tipo"], variante=r["variante"], dado=dado)
+    linhas, a2, oraculo = [], [], None
+    cp = nb > 0
+    tp = t[cp]
+    fam2 = {tr: {f"f2_{k}": v for k, v in f2(intervalos(t if tr == "bruta" else tp, peds)).items()}
+            for tr in TRATAMENTOS}
+    fam4 = {tr: f4(t, nb, con, peds, tr) for tr in TRATAMENTOS}
+    a2.append(fl.assign(**id_a2, segmentacao="flow", tau=np.nan, cic="sem_dup" if CIC_SEM_DUP else "original"))
+    if len(fl_at):
+        a2.append(fl_at.assign(**id_a2, segmentacao="flow", tau=np.nan, cic="original" if CIC_SEM_DUP else "sem_dup"))
+    det = detalhes(pcap).sort_values("t", kind="stable")
+    for seg, tau in segmentacoes(dado):
+        if seg == "oraculo":
+            pg = [(p.t_ini, p.t_fim) for p in pags_o.itertuples() if p.completa]
+        else:
+            pg = paginas_gap(t, cp, peds, tau, seg == "gap_todos")
+        pz = pausas(pg, tp)
+        if seg == "oraculo":
+            oraculo = pz
+        fam1 = {"meta_n_pausas": len(pz)}
+        for pre in SERIES_F1:
+            fam1.update({pre + k: v for k, v in f1(pz[pre].to_numpy()).items()})
+        un = unidades_pagina(det, pg)
+        a2.append(un.assign(**id_a2, segmentacao=seg, tau=tau, cic="pagina"))
+        fam5 = {"bruta": {**f5(fl), **f5(fl_at, "atalho10_f5_")},
+                "normalizada": {**f5(un), **{k: np.nan for k in f5(fl_at, "atalho10_f5_")}}}
+        for trat in TRATAMENTOS:
+            linhas.append(dict(sessao=r["sessao"], tipo=r["tipo"], variante=r["variante"],
+                               prova=r["prova"], dado=dado, segmentacao=seg, tau=tau,
+                               tratamento=trat, **fam1, **fam2[trat], **f3(pg, t, nb, con, trat),
+                               **fam4[trat], **fam5[trat]))
+    return linhas, a2, oraculo
+
+
 def extrair_sessao(r, pag_s):
-    """Linhas da sessão (uma por combinação), flows do A2 e as pausas do oráculo no corte (checagem)."""
+    """Linhas da sessão real (uma por combinação), flows do A2 e as pausas do oráculo no corte (checagem)."""
     linhas, a2, oraculo_corte = [], [], None
     for dado in DADOS:
         if dado == "janela":
-            t, nb, con = pacotes_s2c(r["pcap"])
-            pags_o, peds = None, [(t[0], np.nextafter(t[-1], np.inf), False)]
+            pcap, pags_o = r["pcap"], None
         else:
-            t, nb, con = pacotes_s2c(comum.DIR_FLUXOS / "pcap" / dado / f"{r['sessao']}.pcap")
+            pcap = comum.DIR_FLUXOS / "pcap" / dado / f"{r['sessao']}.pcap"
             pags_o = (pag_s if dado == "sem_corte" else pag_s[pag_s["no_corte"]]).sort_values("k")
-            peds = pedacos(pags_o)
-        cp = nb > 0
-        tp = t[cp]
-        fam2 = {tr: {f"f2_{k}": v for k, v in f2(intervalos(t if tr == "bruta" else tp, peds)).items()}
-                for tr in TRATAMENTOS}
-        fam4 = {tr: f4(t, nb, con, peds, tr) for tr in TRATAMENTOS}
-        fl = fluxos_s2c(r["sessao"], dado, sem_dup=CIC_SEM_DUP)
-        fl_at = fluxos_s2c(r["sessao"], dado, sem_dup=not CIC_SEM_DUP)
-        a2.append(fl.assign(sessao=r["sessao"], tipo=r["tipo"], variante=r["variante"], dado=dado,
-                            segmentacao="flow", tau=np.nan, cic="sem_dup" if CIC_SEM_DUP else "original"))
-        a2.append(fl_at.assign(sessao=r["sessao"], tipo=r["tipo"], variante=r["variante"], dado=dado,
-                               segmentacao="flow", tau=np.nan, cic="original" if CIC_SEM_DUP else "sem_dup"))
-        pcap = r["pcap"] if dado == "janela" else comum.DIR_FLUXOS / "pcap" / dado / f"{r['sessao']}.pcap"
-        det = detalhes(pcap).sort_values("t", kind="stable")
-        for seg, tau in segmentacoes(dado):
-            if seg == "oraculo":
-                pg = [(p.t_ini, p.t_fim) for p in pags_o.itertuples() if p.completa]
-            else:
-                pg = paginas_gap(t, cp, peds, tau, seg == "gap_todos")
-            pz = pausas(pg, tp)
-            if dado == "corte" and seg == "oraculo":
-                oraculo_corte = pz
-            fam1 = {"meta_n_pausas": len(pz)}
-            for pre in SERIES_F1:
-                fam1.update({pre + k: v for k, v in f1(pz[pre].to_numpy()).items()})
-            un = unidades_pagina(det, pg)
-            a2.append(un.assign(sessao=r["sessao"], tipo=r["tipo"], variante=r["variante"], dado=dado,
-                                segmentacao=seg, tau=tau, cic="pagina"))
-            fam5 = {"bruta": {**f5(fl), **f5(fl_at, "atalho10_f5_")},
-                    "normalizada": {**f5(un), **{k: np.nan for k in f5(fl_at, "atalho10_f5_")}}}
-            for trat in TRATAMENTOS:
-                linhas.append(dict(sessao=r["sessao"], tipo=r["tipo"], variante=r["variante"],
-                                   prova=r["prova"], dado=dado, segmentacao=seg, tau=tau,
-                                   tratamento=trat, **fam1, **fam2[trat], **f3(pg, t, nb, con, trat),
-                                   **fam4[trat], **fam5[trat]))
+        fl = fluxos_s2c(comum.ler_flows(r["sessao"], dado, sem_dup=CIC_SEM_DUP))
+        fl_at = fluxos_s2c(comum.ler_flows(r["sessao"], dado, sem_dup=not CIC_SEM_DUP))
+        ls, tabs, oraculo = extrair_versao(r, dado, pcap, pags_o, fl, fl_at)
+        linhas += ls
+        a2 += tabs
+        if dado == "corte":
+            oraculo_corte = oraculo
     return linhas, pd.concat(a2, ignore_index=True), oraculo_corte
+
+
+def extrair_hibrido(args):
+    """Um híbrido do 31_hibridos.py, só na versão corte: (linhas, tabela do A2) em DataFrames."""
+    nome, versao, g = args
+    tipo, serie, receptor, doador = nome.split("__")
+    r = dict(sessao=nome, tipo="hibrido", variante=tipo, prova=g["prova"].iloc[0])
+    pcap = DIR_HIBRIDOS / "pcap" / versao / f"{nome}.pcap"
+    fl = fluxos_s2c(comum.ler_csv_flows(DIR_HIBRIDOS / "fluxos" / versao / f"{nome}.csv"))
+    ls, tabs, _ = extrair_versao(r, "corte", pcap, g.sort_values("k"), fl, pd.DataFrame(columns=list(COLUNAS_S2C)))
+    return pd.DataFrame(ls).assign(serie=serie, receptor=receptor, doador=doador), \
+        pd.concat(tabs, ignore_index=True).assign(serie=serie, receptor=receptor, doador=doador)
 
 
 def checar_sampen():
@@ -594,10 +629,88 @@ def checar_hurst():
           f"{np.mean(p):.3f} ± {np.std(p):.3f}")
 
 
+def checar_nolds(cat):
+    """SampEn, DFA e R/S contra o nolds (decisão "hurst"), em séries sintéticas e nos
+    intervalos reais de uma sessão a cada 10, com os mesmos parâmetros. O nolds
+    não é dependência do estudo: sem ele no ambiente, a checagem é pulada."""
+    try:
+        import nolds
+    except ImportError:
+        print("nolds fora do ambiente: checagem contra ele pulada")
+        return
+    rng = np.random.default_rng(0)
+    series = [rng.lognormal(3, .8, rng.integers(5, 30)) for _ in range(300)]
+    dif_s = 0.0
+    for w in series:
+        for m in (1, 2):
+            a, b = sampen(w, m), nolds.sampen(w, emb_dim=m, tolerance=0.2 * np.std(w, ddof=1), closed=True)
+            assert np.isfinite(a) == np.isfinite(b), (w, m, a, b)
+            dif_s = max(dif_s, abs(a - b) if np.isfinite(a) else 0.0)
+    reais = [np.diff(pacotes_s2c(comum.DIR_FLUXOS / "pcap" / "corte" / f"{s}.pcap")[0]) for s in cat.index[::10]]
+    series = [g(n) for n in (50, 200, 700, 1700) for g in (lambda n: rng.normal(size=n),
+                                                           lambda n: rng.lognormal(0, 2, n)) for _ in range(20)]
+    dif_d, dif_r = 0.0, 0.0
+    for x in [v for v in series + reais if len(v) >= HURST_N_MIN]:
+        n = len(x)
+        esc = np.unique(np.floor(np.logspace(np.log10(4), np.log10(n // 4), 10)).astype(int))
+        tam = [s for s in (8, 16, 32, 64, 128, 256, 512) if s <= n // 2]
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            d = nolds.dfa(x, nvals=esc, overlap=False, order=1, fit_exp="poly")
+            r = nolds.hurst_rs(x, nvals=tam, fit="poly", corrected=False, unbiased=False)
+        dif_d = max(dif_d, abs(d - hurst_dfa(x)))
+        dif_r = max(dif_r, abs(r - hurst_rs(x)))
+    print(f"contra o nolds {nolds.__version__ if hasattr(nolds, '__version__') else ''}: diferença máxima "
+          f"SampEn {dif_s:.2e}, DFA {dif_d:.2e}, R/S {dif_r:.2e}")
+
+
+def main_hibridos():
+    """Extração dos híbridos de cada versão escrita pelo 31_hibridos.py --pcaps."""
+    real = pd.read_csv(DIR_SAIDA / "features.csv.gz", low_memory=False)
+    real = real[real["dado"] == "corte"]
+    colunas = [c for c in real.columns if c[:3] in ("f1_", "f2_", "f3_", "f4_", "f5_", "ata", "sen", "met")
+               and not c.startswith("atalho10")]
+    chave = ["segmentacao", "tau", "tratamento"]
+    for arq in sorted((DIR_HIBRIDOS / "paginas").glob("*.csv.gz")):
+        versao = arq.name.removesuffix(".csv.gz")
+        pag = pd.read_csv(arq)
+        tarefas = [(n, versao, g) for n, g in pag.groupby("sessao", sort=False)]
+        with multiprocessing.Pool(max(1, (os.cpu_count() or 2) // 2)) as pool:
+            saidas = pool.map(extrair_hibrido, tarefas, chunksize=8)
+        df = pd.concat([x[0] for x in saidas], ignore_index=True)
+        a2 = pd.concat([x[1] for x in saidas], ignore_index=True)
+
+        # identidade: mesma sessão, reconstruída com as próprias esperas, dá as mesmas features
+        ident = df[df["variante"] == "identidade"]
+        pior, n = 0.0, 0
+        for rec, g in ident.groupby("receptor"):
+            a = g.set_index(chave)[colunas].sort_index()
+            b = real[real["sessao"] == rec].set_index(chave)[colunas].sort_index()
+            assert len(a) == len(b) == 26, (rec, len(a), len(b))
+            x, y = a.to_numpy(float), b.to_numpy(float)
+            assert np.array_equal(np.isnan(x), np.isnan(y)), rec
+            pior = max(pior, np.nanmax(np.abs(x - y) / np.maximum(1e-3, np.abs(y))))
+            n += 1
+        print(f"{versao}: identidade em {n} receptores, diferença relativa máxima {pior:.2e} "
+              f"(o features.csv.gz guarda 6 algarismos)")
+        df = df[df["variante"] != "identidade"]
+        a2 = a2[a2["variante"] != "identidade"]
+        df.to_csv(DIR_SAIDA / f"hibridos_{versao}.csv.gz", index=False, float_format="%.6g")
+        a2.to_csv(DIR_SAIDA / f"a2_hibridos_{versao}.csv.gz", index=False, float_format="%.6g")
+        print(f"{df['sessao'].nunique()} híbridos, {len(df)} linhas, A2 com {len(a2)} unidades; "
+              f"saídas em {DIR_SAIDA.relative_to(comum.RAIZ)}/hibridos_{versao}.csv.gz e a2_hibridos_{versao}.csv.gz")
+
+
 def main():
     checar_sampen()
     checar_hurst()
     cat = comum.catalogo()
+    checar_nolds(cat)
+    for sem_dup in (False, True):
+        n, difs = checar_colunas(cat, sem_dup=sem_dup)
+        nome, pior = max(difs.items(), key=lambda kv: kv[1])
+        print(f"colunas_s2c contra o CICFlowMeter {'sem a duplicata' if sem_dup else 'original'}, "
+              f"{n} conexões: diferença relativa máxima {pior:.2e} ({nome})")
     pag = pd.read_csv(DIR_PAGINAS / "paginas.csv")
     linhas, a2, dif_max = [], [], 0.0
     for s in cat.index:
@@ -653,11 +766,11 @@ def main():
     print(f"\nA2: {len(a2)} unidades (" + ", ".join(f"{c} {n}" for c, n in a2["cic"].value_counts().items()) + ")")
 
     DIR_SAIDA.mkdir(parents=True, exist_ok=True)
-    # compactados: os dois CSVs passam de 15 MB (formato a confirmar com o autor, §6)
+    # compactados: os dois CSVs passam de 15 MB (decisão "detalhes", §6)
     df.to_csv(DIR_SAIDA / "features.csv.gz", index=False, float_format="%.6g")
     a2.to_csv(DIR_SAIDA / "a2.csv.gz", index=False, float_format="%.6g")
     print(f"\nsaídas em {DIR_SAIDA.relative_to(comum.RAIZ)}/")
 
 
 if __name__ == "__main__":
-    main()
+    main_hibridos() if "--hibridos" in sys.argv else main()

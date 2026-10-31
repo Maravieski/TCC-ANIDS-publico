@@ -142,6 +142,11 @@ def ler_flows(sessao, versao="corte", sem_dup=False):
         caminho = DIR_FLUXOS / (versao + ("_sem_dup" if sem_dup else "")) / f"{sessao}.csv"
     else:
         raise ValueError(f"versão de flows desconhecida: {versao}")
+    return ler_csv_flows(caminho)
+
+
+def ler_csv_flows(caminho):
+    """Um CSV do CICFlowMeter (sessão real ou híbrido) com a coluna `fwd_e_s2c` (§1)."""
     df = pd.read_csv(caminho)
     df["fwd_e_s2c"] = df["src_ip"] == IP_SERVIDOR
     return df
@@ -228,7 +233,7 @@ sniffer._start_periodic_gc = lambda session, interval=None: None
 sys.argv = ["cicflowmeter", "-f", sys.argv[1], "-c", sys.argv[2]]
 sniffer.main()
 """
-# Correção opcional (DC43, decisão pendente na ficha): o 0.5.0 conta duas vezes o
+# Correção adotada (autor, DC44; §7 atalho 10): o 0.5.0 conta duas vezes o
 # primeiro pacote de cada flow (FlowSession.process cria o Flow com o pacote e
 # chama add_packet com ele de novo). Começar o Flow com a lista vazia deixa o
 # add_packet seguinte contar o pacote uma vez; o resto do Flow não muda.

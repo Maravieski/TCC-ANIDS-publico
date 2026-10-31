@@ -10,6 +10,10 @@ Compute/
 *.pcap
 # benchmarks públicos CIC-IDS2017 (re-download, ver docs/datasets.md)
 *.parquet
+# híbridos: milhares de arquivos, regenerados por 31_hibridos.py --pcaps e 23_features.py --hibridos
+experimentos/resultados/31_hibridos/fluxos/
+experimentos/resultados/31_hibridos/paginas/
+experimentos/resultados/23_features/*hibridos_*.csv.gz
 # PDFs dos papers (copyright; notas em docs/bibliografia.md)
 Bibliografia/*.pdf
 
