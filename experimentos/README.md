@@ -19,4 +19,4 @@ Tudo o que transforma os dados congelados (pcaps por sessão, CSVs do CICFlowMet
 | `31_hibridos.py` | gerador de híbridos (HB, BH, embaralhado) e as 4 checagens; saídas em `resultados/31_hibridos/` (pares.csv, checagens.csv); com `--pcaps [--amostra N]`, escreve pcaps, flows sem a duplicata e páginas (fora do git) para o `23 --hibridos` | pronto (F3), com parâmetros à espera da ficha de decisões |
 | `40_groupkfold.py` | sustentação do GroupKFold e diagnóstico de escala entre folds, só com humanos; saídas em `resultados/40_groupkfold/` | pronto (DC44), com o pipeline recomendado na ficha |
 | `50_grade.py` | grade de experimentos: 578 configurações, 20 seeds, 5 folds; `--sintetico` testa o caminho em dado inventado | escrito e testado em dado sintético (DC44); dado real só com `comum.PRE_REGISTRO = True` |
-| `60_figuras.py` | figuras e tabelas | a implementar |
+| `60_figuras.py` | ranking, ordem entre cenários, leitura 2×2, efeito dos atalhos e figuras, a partir do `50`; saídas em `resultados/60_figuras/` | escrito e testado com métricas inventadas (`--sintetico`, DC44) |
