@@ -25,6 +25,10 @@ em ticks inteiros do pcap (µs) para não haver arredondamento:
     retransmissões do FIN) anda com a página onde a conexão teve conteúdo pela
     última vez (CONTROLE "conexao"): o fechamento de uma conexão não depende do
     que o usuário faz, então não estica a conexão
+  - a ordem dentro de uma conexão não muda: se a espera encurta, o controle do
+    TCP não passa do pacote seguinte da própria conexão (um registro depois do
+    conteúdo seguinte dela é impossível no TCP e dá intervalo negativo no
+    CICFlowMeter)
   - o tráfego de fundo (payload depois do fim da carga: autosave) segue FUNDO
   - o híbrido é recortado na própria tentativa, como as sessões reais (§1.1):
     sai o que cair antes do primeiro 303 ou depois do fim da última página
@@ -48,13 +52,17 @@ Checagens (§5, antes de qualquer detector):
      carga de cada página tem exatamente os pacotes da carga do receptor
   3. emenda: conexões com pacotes em mais de uma página e deslocamentos
      diferentes (esticadas ou comprimidas pelo gerador)
+  4. ordem: nenhum pacote passa o seguinte da própria conexão
 
 Saídas em experimentos/resultados/31_hibridos/: pares.csv (todos os pares do
 PAREAMENTO) e checagens.csv (uma linha por par, série e FUNDO). Com --pcaps,
-escreve os pcaps dos híbridos do FUNDO escolhido e roda o CICFlowMeter neles
-(fora do git, como os pcaps do 21).
+escreve em pcap/, fluxos/ e paginas/ (fora do git, como os pcaps do 21), para o
+23_features.py --hibridos: os pcaps dos híbridos do FUNDO e do CONTROLE
+escolhidos, mais uma "identidade" por receptor (a sessão com as próprias
+esperas), os flows do CICFlowMeter sem a contagem dupla (§7 atalho 10) e as
+páginas de cada híbrido. --amostra N limita a N pares por tipo (teste).
 
-Rodar: python experimentos/31_hibridos.py [--pcaps]
+Rodar: python experimentos/31_hibridos.py [--pcaps [--amostra N]]
 """
 
 import filecmp
@@ -128,6 +136,8 @@ class Sessao:
                 ultima[c] = self.pg[i]
             else:
                 self.dono[i] = ultima[c]
+        ordem = np.argsort(self.ticks, kind="stable")
+        self.por_conexao = [ordem[self.conexao[ordem] == c] for c in np.unique(self.conexao) if c >= 0]
 
     def contigua(self):
         return (self.fim[:-1] == self.ini[1:]).all() and self.ticks.min() >= self.ini[0] \
@@ -171,6 +181,12 @@ def gerar(rec, esperas, serie, fundo=FUNDO, controle=CONTROLE, limite_pedido=LIM
     elif fundo != "retirar":
         raise ValueError(fundo)
     d[pedido] = np.maximum(D[pg[pedido] + 1], (marco[pg[pedido]] + D[pg[pedido]] + 1) - t[pedido])
+    # ordem dentro da conexão: o controle do TCP não passa do pacote seguinte dela
+    for idx in rec.por_conexao:
+        idx = idx[~np.isnan(d[idx])]
+        teto = np.minimum.accumulate((t[idx] + d[idx])[::-1])[::-1]
+        ctrl = sem_payload[idx]
+        d[idx[ctrl]] = teto[ctrl] - t[idx[ctrl]]
     ini = np.r_[rec.ini + D[:-1], rec.fim[-1] + D[-1]]
     # recorte na tentativa nova (§1.1): controle de conexão ociosa pode cair fora dela
     novo = t + d
@@ -211,7 +227,8 @@ def checar(rec, esperas, serie, fundo, controle):
                 # reuso: conteúdo do servidor em mais de uma página (keep-alive);
                 # o resto é conexão aberta numa página e usada em outra (preconexão)
                 reuso += len(np.unique(pagina[m & pay])) > 1
-    return dict(erro_espera_us=erro, estrutura_ok=bool(estrutura_ok),
+    inversoes = sum(int((np.diff((rec.ticks[idx] + d[idx])[~np.isnan(d[idx])]) < 0).sum()) for idx in rec.por_conexao)
+    return dict(erro_espera_us=erro, estrutura_ok=bool(estrutura_ok), inversoes_na_conexao=inversoes,
                 registros_retirados=int((~fica).sum()), conexoes_entre_paginas=entre,
                 conexoes_esticadas=esticadas, esticadas_com_reuso=reuso,
                 esticamento_max_s=estica_max / rec.escala)
@@ -232,8 +249,10 @@ def pares(ses, pareamento=PAREAMENTO):
 
 
 def escrever(rec, esperas, serie, fundo, controle, destino):
-    d, _ = gerar(rec, esperas, serie, fundo, controle)
-    return comum.reescrever_pcap(rec.pcap, destino, d / rec.escala)
+    """Escreve o pcap do híbrido e devolve o início de cada página, em ticks."""
+    d, ini = gerar(rec, esperas, serie, fundo, controle)
+    comum.reescrever_pcap(rec.pcap, destino, d / rec.escala, ordenar=bool(np.nan_to_num(d).any()))
+    return ini
 
 
 def main():
@@ -294,6 +313,8 @@ def main():
     for (serie, controle, fundo), g in chk.groupby(["serie", "controle", "fundo"], sort=False):
         print(f"  {serie:11s} {controle:8s} {fundo:12s} erro máx {g['erro_espera_us'].max():>9d} µs, "
               f"pares com erro {(g['erro_espera_us'] > 0).sum():4d}, carga diferente {(~g['estrutura_ok']).sum():4d}")
+    print(f"4. ordem: pacotes que passam o seguinte da própria conexão, em todas as combinações: "
+          f"{chk['inversoes_na_conexao'].sum()}")
     print("3. emenda: conexões em mais de uma página, quantas esticadas (com reuso = conteúdo em duas páginas), "
           "esticamento máximo; mediana [p90] por híbrido, série pausa_carga, FUNDO distancia")
     for controle in CONTROLES:
@@ -306,14 +327,25 @@ def main():
                   f"híbridos com reuso esticado {(gt['esticadas_com_reuso'] > 0).mean():.0%}")
 
     if "--pcaps" in sys.argv:
-        dest = DIR_SAIDA / "pcap" / f"{CONTROLE}_{FUNDO}"
-        tarefas = []
-        for tipo, rec, doa in lista:
-            for serie in SERIES:
-                nome = f"{tipo}__{serie}__{rec.nome}__{doa.nome}"
-                escrever(rec, doa.espera[serie], serie, FUNDO, CONTROLE, dest / f"{nome}.pcap")
-                tarefas.append((dest / f"{nome}.pcap", DIR_SAIDA / "fluxos" / f"{CONTROLE}_{FUNDO}" / f"{nome}.csv"))
-        comum.cicflow_varios(tarefas)
+        versao = f"{CONTROLE}_{FUNDO}"
+        dest = DIR_SAIDA / "pcap" / versao
+        if "--amostra" in sys.argv:
+            n = int(sys.argv[sys.argv.index("--amostra") + 1])
+            vistos = {}
+            lista = [p for p in lista if vistos.setdefault(p[0], []).append(p) or len(vistos[p[0]]) <= n]
+        fila = [(t, s, rec, doa) for t, rec, doa in lista for s in SERIES]
+        fila += [("identidade", "pausa_carga", x, x) for x in ses.values()]
+        tarefas, paginas = [], []
+        for tipo, serie, rec, doa in fila:
+            nome = f"{tipo}__{serie}__{rec.nome}__{doa.nome}"
+            ini = escrever(rec, doa.espera[serie], serie, FUNDO, CONTROLE, dest / f"{nome}.pcap")
+            tarefas.append((dest / f"{nome}.pcap", DIR_SAIDA / "fluxos" / versao / f"{nome}.csv"))
+            paginas += [dict(sessao=nome, prova=rec.prova, k=k, pagina=rec.paginas[k], t_ini=ini[k] / rec.escala,
+                             t_fim=ini[k + 1] / rec.escala, no_corte=True, completa=True)
+                        for k in range(len(rec.paginas))]
+        comum.cicflow_varios(tarefas, sem_dup=True)
+        (DIR_SAIDA / "paginas").mkdir(exist_ok=True)
+        pd.DataFrame(paginas).to_csv(DIR_SAIDA / "paginas" / f"{versao}.csv.gz", index=False, float_format="%.6f")
         print(f"pcaps e flows de {len(tarefas)} híbridos em {dest.relative_to(comum.RAIZ)}/")
     print(f"saídas em {DIR_SAIDA.relative_to(comum.RAIZ)}/")
 

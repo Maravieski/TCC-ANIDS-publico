@@ -285,15 +285,16 @@ def registros(pcap):
     return np.array(ticks, dtype=np.int64), escala, (b[:24], regs)
 
 
-def reescrever_pcap(origem, destino, deslocamento):
+def reescrever_pcap(origem, destino, deslocamento, ordenar=False):
     """Escreve em `destino` os registros de `origem` deslocados no tempo.
 
     deslocamento: um valor por registro (alinhado com `registros`), em segundos;
     NaN tira o registro. Cada deslocamento vira um número inteiro de ticks. Os
     registros ficam na ordem do arquivo de origem (alguns pcaps da coleta têm
-    registro fora de ordem de tempo, e reordenar mudaria o arquivo). Só o tempo
-    do cabeçalho de cada registro muda; o resto é copiado byte a byte. Devolve
-    os tempos novos (em segundos) dos registros escritos.
+    registro fora de ordem de tempo, e reordenar mudaria o arquivo) ou, com
+    ordenar=True, em ordem de tempo, como numa captura. Só o tempo do cabeçalho
+    de cada registro muda; o resto é copiado byte a byte. Devolve os tempos
+    novos (em segundos) dos registros escritos, na ordem escrita.
     """
     ticks, escala, (cab, regs) = registros(origem)
     fim = "<" if cab[:4] in (b"\xd4\xc3\xb2\xa1", b"\x4d\x3c\xb2\xa1") else ">"
@@ -301,8 +302,12 @@ def reescrever_pcap(origem, destino, deslocamento):
     assert len(d) == len(regs)
     fica = ~np.isnan(d)
     novos = ticks[fica] + np.round(d[fica] * escala).astype(np.int64)
+    indices = np.flatnonzero(fica)
+    if ordenar:
+        o = np.argsort(novos, kind="stable")
+        indices, novos = indices[o], novos[o]
     partes = [cab]
-    for i, n in zip(np.flatnonzero(fica), novos):
+    for i, n in zip(indices, novos):
         seg, frac = divmod(int(n), escala)
         partes.append(struct.pack(fim + "II", seg, frac) + regs[i][8:])
     Path(destino).parent.mkdir(parents=True, exist_ok=True)
