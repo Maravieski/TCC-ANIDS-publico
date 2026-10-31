@@ -14,9 +14,11 @@ Regras:
   - A2: score por unidade, agregado na sessão pela `agreg` da configuração
 
 Saídas em experimentos/resultados/50_grade/: metricas.csv.gz (uma linha por
-configuração, seed e variante), configuracoes.csv e resumo.csv (média das seeds
-e os três cenários em três resultados: sem, com e só híbridos). --sintetico
-escreve em 50_grade_sintetico/.
+configuração, seed e variante), por_prova.csv.gz (fração acima do limiar por
+classe real e prova, nos one-class e baselines: mostra se o detector acusa a
+prova, decisão "prova"), configuracoes.csv e resumo.csv (média das seeds e os
+três cenários em três resultados: sem, com e só híbridos). --sintetico escreve
+em 50_grade_sintetico/.
 
 Rodar: python experimentos/50_grade.py [--sintetico]
 """
@@ -104,10 +106,18 @@ def uma_rodada(c, seed, r, h, cols, pontuar, treinar_com):
     return pd.DataFrame(linhas, columns=["sessao", "tipo", "variante", "fold", "score"])
 
 
+def por_prova(c, seed, oof):
+    """Fração acima do limiar por classe e prova, com o mesmo limiar do FPR."""
+    t = comum.limiar_fpr(oof.loc[oof["tipo"] == "humano", "score"].to_numpy())
+    x = oof[oof["tipo"] != "hibrido"]
+    g = (x["score"] > t).groupby([x["tipo"], x["sessao"].map(D["cat"]["prova"])]).mean()
+    return [dict(id=c["id"], seed=seed, tipo=a, prova=b, acima=v) for (a, b), v in g.items()]
+
+
 def rodar_config(c):
     r, h, cols = tabelas(c)
     assert set(cols) <= set(r.columns), c
-    linhas = []
+    linhas, provas = [], []
     for seed in D["seeds"]:
         def guardar(m, so=None):
             for v in m["deteccao"]:
@@ -115,7 +125,9 @@ def rodar_config(c):
                     linhas.append(dict(id=c["id"], seed=seed, variante=v, deteccao=m["deteccao"][v], auc=m["auc"][v],
                                        fpr=m["fpr_realizado"], limiar=m["limiar"]))
         if c["detector"] == "baseline":
-            guardar(comum.metricas(uma_rodada(c, seed, r, h, cols, comum.pontuar_baseline, ())))
+            oof = uma_rodada(c, seed, r, h, cols, comum.pontuar_baseline, ())
+            guardar(comum.metricas(oof))
+            provas += por_prova(c, seed, oof)
         elif c["detector"] == comum.SUPERVISIONADO:
             p = comum.pontuador(c["detector"], seed)
             for vistas, fora in comum.variantes_de_fora():
@@ -123,8 +135,10 @@ def rodar_config(c):
             guardar(comum.metricas(uma_rodada(c, seed, r, h, cols, p, comum.VARIANTES)),
                     so=tuple(set(h["variante"])) if len(h) else ())
         else:
-            guardar(comum.metricas(uma_rodada(c, seed, r, h, cols, comum.pontuador(c["detector"], seed), ())))
-    return linhas
+            oof = uma_rodada(c, seed, r, h, cols, comum.pontuador(c["detector"], seed), ())
+            guardar(comum.metricas(oof))
+            provas += por_prova(c, seed, oof)
+    return linhas, provas
 
 
 def resumir(met, cfg):
@@ -196,14 +210,16 @@ def main():
         saida = comum.DIR_RESULTADOS / "50_grade"
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     with multiprocessing.Pool(os.cpu_count() or 2) as pool:
-        partes = []
-        for i, ls in enumerate(pool.imap_unordered(rodar_config, cfg), 1):
+        partes, provas = [], []
+        for i, (ls, ps) in enumerate(pool.imap_unordered(rodar_config, cfg), 1):
             partes += ls
+            provas += ps
             if i % 20 == 0 or i == len(cfg):
                 print(f"{i} de {len(cfg)} configurações", flush=True)
     met = pd.DataFrame(partes)
     saida.mkdir(parents=True, exist_ok=True)
     met.to_csv(saida / "metricas.csv.gz", index=False, float_format="%.6f")
+    pd.DataFrame(provas).to_csv(saida / "por_prova.csv.gz", index=False, float_format="%.4f")
     pd.DataFrame(cfg).to_csv(saida / "configuracoes.csv", index=False)
     resumir(met, cfg).to_csv(saida / "resumo.csv", index=False, float_format="%.6f")
     print(f"{len(met)} linhas em {saida.relative_to(comum.RAIZ)}/")
