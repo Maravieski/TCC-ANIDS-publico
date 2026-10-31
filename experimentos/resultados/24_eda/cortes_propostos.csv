@@ -1,0 +1,21 @@
+coluna,motivo,familia
+f1_burstiness,redundante com f1_cv,f1
+f1_sampen_m2,indefinida,f1
+f4_pacotes_s,redundante com f2_media,f4
+f5_blk_rate_avg_desvio,atalho 11,f5
+f5_blk_rate_avg_media,atalho 11,f5
+f5_byts_b_avg_desvio,atalho 11,f5
+f5_byts_b_avg_media,atalho 11,f5
+f5_header_len_desvio,redundante com f5_pkts_desvio,f5
+f5_header_len_media,redundante com f5_pkts_media,f5
+f5_pkts_b_avg_desvio,atalho 11,f5
+f5_pkts_b_avg_media,atalho 11,f5
+f5_psh_flags_desvio,redundante com f5_pkts_desvio,f5
+f5_seg_size_avg_desvio,redundante com f5_pkt_len_mean_desvio,f5
+f5_seg_size_avg_media,redundante com f5_pkt_len_mean_media,f5
+f5_subflow_byts_desvio,redundante com f5_bytes_desvio,f5
+f5_subflow_byts_media,redundante com f5_bytes_media,f5
+f5_subflow_pkts_desvio,redundante com f5_pkts_desvio,f5
+f5_subflow_pkts_media,redundante com f5_pkts_media,f5
+f5_urg_flags_desvio,constante,f5
+f5_urg_flags_media,constante,f5
