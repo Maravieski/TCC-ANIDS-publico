@@ -570,10 +570,14 @@ def preparar(X_tr, X_te):
     return ((a - mu) / dp).to_numpy(), ((b - mu) / dp).to_numpy()
 
 
-def pontuador(nome, seed):
-    """pontuar(X_treino, y_treino, X_teste) -> scores (maior = mais bot), default do sklearn (§4.4)."""
+def pontuador(nome, seed, prep=None):
+    """pontuar(X_treino, y_treino, X_teste) -> scores (maior = mais bot), default do sklearn (§4.4).
+
+    `prep` troca o pipeline (padrão: `preparar`); só o 41_pipeline.py usa, para comparar alternativas."""
+    prep = prep or preparar
+
     def pontuar(X_tr, y_tr, X_te):
-        a, b = preparar(X_tr, X_te)
+        a, b = prep(X_tr, X_te)
         if nome == "if":
             return -IsolationForest(random_state=seed).fit(a).score_samples(b)
         if nome == "lof":
