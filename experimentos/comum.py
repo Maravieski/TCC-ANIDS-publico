@@ -304,7 +304,37 @@ def registros(pcap):
     return np.array(ticks, dtype=np.int64), escala, (b[:24], regs)
 
 
-def reescrever_pcap(origem, destino, deslocamento, ordenar=False):
+def _soma_ck(ck, antigo, novo):
+    """Checksum da internet atualizado quando uma palavra de 16 bits muda (RFC 1624, eq. 3)."""
+    s = (~ck & 0xFFFF) + (~antigo & 0xFFFF) + novo
+    s = (s & 0xFFFF) + (s >> 16)
+    s = (s & 0xFFFF) + (s >> 16)
+    return ~s & 0xFFFF
+
+
+def trocar_porta_cliente(reg, link, nova):
+    """Registro de pcap (cabeçalho de 16 bytes incluído) com a porta do cliente trocada.
+
+    O lado do cliente é o que não é IP_SERVIDOR (porta de destino nos pacotes do
+    servidor, de origem nos do cliente). O checksum do TCP é atualizado pela
+    diferença (RFC 1624), sem recalcular sobre o payload: funciona com payload
+    cortado pelo snaplen e preserva um checksum já inválido na captura (offload
+    da placa), que o CICFlowMeter não confere.
+    """
+    cab_link = {1: 14, 113: 16, 276: 20}[link]
+    b = bytearray(reg)
+    ip = 16 + cab_link
+    tcp = ip + (b[ip] & 15) * 4
+    s2c = bytes(b[ip + 12:ip + 16]) == bytes(int(x) for x in IP_SERVIDOR.split("."))
+    p = tcp + (2 if s2c else 0)
+    antiga = struct.unpack(">H", b[p:p + 2])[0]
+    ck = struct.unpack(">H", b[tcp + 16:tcp + 18])[0]
+    b[p:p + 2] = struct.pack(">H", nova)
+    b[tcp + 16:tcp + 18] = struct.pack(">H", _soma_ck(ck, antiga, nova))
+    return bytes(b)
+
+
+def reescrever_pcap(origem, destino, deslocamento, ordenar=False, portas=None):
     """Escreve em `destino` os registros de `origem` deslocados no tempo.
 
     deslocamento: um valor por registro (alinhado com `registros`), em segundos;
@@ -312,13 +342,18 @@ def reescrever_pcap(origem, destino, deslocamento, ordenar=False):
     registros ficam na ordem do arquivo de origem (alguns pcaps da coleta têm
     registro fora de ordem de tempo, e reordenar mudaria o arquivo) ou, com
     ordenar=True, em ordem de tempo, como numa captura. Só o tempo do cabeçalho
-    de cada registro muda; o resto é copiado byte a byte. Devolve os tempos
-    novos (em segundos) dos registros escritos, na ordem escrita.
+    de cada registro muda; o resto é copiado byte a byte, a não ser que
+    `portas` (um inteiro por registro, 0 = manter) troque a porta do cliente
+    (`trocar_porta_cliente`; usado pelo CONTROLE "cortar" do 31_hibridos.py).
+    Devolve os tempos novos (em segundos) dos registros escritos, na ordem escrita.
     """
     ticks, escala, (cab, regs) = registros(origem)
     fim = "<" if cab[:4] in (b"\xd4\xc3\xb2\xa1", b"\x4d\x3c\xb2\xa1") else ">"
     d = np.asarray(deslocamento, dtype=float)
     assert len(d) == len(regs)
+    if portas is not None:
+        link = struct.unpack(fim + "I", cab[20:24])[0]
+        regs = [trocar_porta_cliente(r, link, int(q)) if q else r for r, q in zip(regs, portas)]
     fica = ~np.isnan(d)
     novos = ticks[fica] + np.round(d[fica] * escala).astype(np.int64)
     indices = np.flatnonzero(fica)
