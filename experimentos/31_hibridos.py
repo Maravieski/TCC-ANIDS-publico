@@ -24,7 +24,11 @@ em ticks inteiros do pcap (µs) para não haver arredondamento:
   - controle do TCP (pacotes sem payload: confirmações, fechamento e
     retransmissões do FIN) anda com a página onde a conexão teve conteúdo pela
     última vez (CONTROLE "conexao"): o fechamento de uma conexão não depende do
-    que o usuário faz, então não estica a conexão
+    que o usuário faz, então não estica a conexão. Com CONTROLE "cortar" (opção
+    C da decisão "controle", só para o teste do 32_controle.py), o mesmo, e a
+    conexão é cortada onde o deslocamento muda dentro dela: cada trecho depois
+    do primeiro vira conexão nova, com outra porta do cliente e o checksum do
+    TCP atualizado, e nenhuma conexão estica
   - a ordem dentro de uma conexão não muda: se a espera encurta, o controle do
     TCP não passa do pacote seguinte da própria conexão (um registro depois do
     conteúdo seguinte dela é impossível no TCP e dá intervalo negativo no
@@ -35,13 +39,13 @@ em ticks inteiros do pcap (µs) para não haver arredondamento:
     (controle de conexão que ficou ociosa por centenas de segundos no receptor)
 O conteúdo de cada pacote não muda; só o tempo no cabeçalho do registro.
 
-Parâmetros que dependem de decisão pendente na ficha de decisões (Artifact):
-  FUNDO           "distancia" (recomendada), "proporcional" ou "retirar"
-  CONTROLE        "conexao" (recomendada) ou "fundo" (controle do TCP pela regra do fundo)
-  LIMITE_PEDIDO_S pacotes do pedido ancorados no 303 seguinte (recomendada: 1 s)
-  PAREAMENTO      "mesma_prova" (recomendada) ou "qualquer_prova"
-  RECEPTOR_HB     só humanos limpos (recomendada; outra regra exigiria alinhar
-                  12 esperas de bot a mais de 12 páginas)
+Parâmetros (protocolo §5, "Decisões do gerador"; autor, DC46):
+  FUNDO           "distancia" (decidido), "proporcional" ou "retirar"
+  CONTROLE        "conexao" (provisório; em teste no 32_controle.py), "fundo"
+                  (controle do TCP pela regra do fundo) ou "cortar"
+  LIMITE_PEDIDO_S pacotes do pedido ancorados no 303 seguinte (decidido: 1 s)
+  PAREAMENTO      "mesma_prova" (decidido) ou "qualquer_prova"
+  RECEPTOR_HB     só humanos limpos (decidido)
 Todos os pares são gerados; o 50_grade.py usa só os que têm receptor e doador
 no fold de teste da seed (§5, vazamento).
 
@@ -60,9 +64,11 @@ escreve em pcap/, fluxos/ e paginas/ (fora do git, como os pcaps do 21), para o
 23_features.py --hibridos: os pcaps dos híbridos do FUNDO e do CONTROLE
 escolhidos, mais uma "identidade" por receptor (a sessão com as próprias
 esperas), os flows do CICFlowMeter sem a contagem dupla (§7 atalho 10) e as
-páginas de cada híbrido. --amostra N limita a N pares por tipo (teste).
+páginas de cada híbrido. --amostra N limita a N pares por tipo (teste);
+--controle C troca o CONTROLE dos pcaps; --tipos HB,BH e --series pausa_carga
+limitam os tipos (por prefixo) e as séries escritas (teste do 32_controle.py).
 
-Rodar: python experimentos/31_hibridos.py [--pcaps [--amostra N]]
+Rodar: python experimentos/31_hibridos.py [--pcaps [--amostra N] [--controle C] [--tipos T] [--series S]]
 """
 
 import filecmp
@@ -81,7 +87,7 @@ DIR_PAGINAS = comum.DIR_RESULTADOS / "20_paginas"
 
 FUNDOS = ("distancia", "proporcional", "retirar")
 FUNDO = "distancia"
-CONTROLES = ("conexao", "fundo")
+CONTROLES = ("conexao", "fundo", "cortar")
 CONTROLE = "conexao"
 LIMITE_PEDIDO_S = 1.0
 PAREAMENTO = "mesma_prova"
@@ -105,6 +111,7 @@ class Sessao:
         clientes = [p.cliente if p else None for p in pk]
         codigos = {c: i for i, c in enumerate(dict.fromkeys(c for c in clientes if c))}
         self.conexao = np.array([codigos[c] if c else -1 for c in clientes])
+        self.portas_usadas = {c[1] for c in codigos}
 
         pz = comum.pausas(self.nome, pag)
         self.paginas = pz["pagina"].astype(str).tolist()
@@ -150,8 +157,11 @@ def gerar(rec, esperas, serie, fundo=FUNDO, controle=CONTROLE, limite_pedido=LIM
     Página k: carga (até o marco da série) com o deslocamento D_k da página;
     pedido da página seguinte com D_k+1 (nunca antes do fim da carga); controle
     do TCP (sem payload) com o D da página dona da conexão, se controle =
-    "conexao", ou pela regra do fundo, se controle = "fundo"; tráfego de fundo
-    (payload depois do marco) pela regra `fundo`.
+    "conexao" ou "cortar", ou pela regra do fundo, se controle = "fundo";
+    tráfego de fundo (payload depois do marco) pela regra `fundo`. Em "cortar"
+    não há o ajuste de ordem dentro da conexão: onde o deslocamento muda, a
+    conexão vira outra (`trechos`), e a ordem só vale dentro de cada trecho,
+    onde o deslocamento é constante.
     """
     t, pg = rec.ticks, rec.pg
     marco, w = rec.marco[serie], rec.espera[serie]
@@ -165,7 +175,7 @@ def gerar(rec, esperas, serie, fundo=FUNDO, controle=CONTROLE, limite_pedido=LIM
     c303 = np.array([-2 if c is None else c for c in rec.conexao_303])
     pedido = espera & (rec.conexao == c303[pg]) & (t >= rec.fim[pg] - lim) & ~rec.s2c_payload
     sem_payload = ~rec.payload & ~pedido
-    if controle == "conexao":
+    if controle in ("conexao", "cortar"):
         d[sem_payload] = D[rec.dono[sem_payload]]
         regra = espera & rec.payload & ~pedido
     elif controle == "fundo":
@@ -182,7 +192,7 @@ def gerar(rec, esperas, serie, fundo=FUNDO, controle=CONTROLE, limite_pedido=LIM
         raise ValueError(fundo)
     d[pedido] = np.maximum(D[pg[pedido] + 1], (marco[pg[pedido]] + D[pg[pedido]] + 1) - t[pedido])
     # ordem dentro da conexão: o controle do TCP não passa do pacote seguinte dela
-    for idx in rec.por_conexao:
+    for idx in (rec.por_conexao if controle != "cortar" else []):
         idx = idx[~np.isnan(d[idx])]
         teto = np.minimum.accumulate((t[idx] + d[idx])[::-1])[::-1]
         ctrl = sem_payload[idx]
@@ -194,13 +204,49 @@ def gerar(rec, esperas, serie, fundo=FUNDO, controle=CONTROLE, limite_pedido=LIM
     return d, ini
 
 
+def trechos(rec, d):
+    """CONTROLE "cortar": trecho de cada registro dentro da própria conexão (0 = o original).
+
+    Em ordem de tempo, um trecho novo começa onde o deslocamento muda dentro da
+    conexão; registros retirados (NaN) não contam. Sem deslocamento diferente
+    dentro da conexão, tudo fica no trecho 0 e nada muda no pcap."""
+    tr = np.zeros(len(d), dtype=np.int64)
+    for idx in rec.por_conexao:
+        idx = idx[~np.isnan(d[idx])]
+        if len(idx):
+            tr[idx] = np.r_[0, np.cumsum(np.diff(d[idx]) != 0)]
+    return tr
+
+
+def conexoes(rec, d, controle):
+    """Conexão de cada registro no híbrido: a do receptor ou, em "cortar", (conexão, trecho)."""
+    if controle != "cortar":
+        return rec.conexao
+    return np.where(rec.conexao >= 0, rec.conexao * 100_000 + trechos(rec, d), -1)
+
+
+def portas_novas(rec, d):
+    """CONTROLE "cortar": porta nova do cliente por registro (0 = manter), uma por trecho
+    depois do primeiro, escolhida entre as portas que o receptor não usa."""
+    tr = trechos(rec, d)
+    livres = (p for p in range(40000, 65536) if p not in rec.portas_usadas)
+    porta, out = {}, np.zeros(len(d), dtype=np.int64)
+    for i in np.flatnonzero(tr > 0):
+        chave = (rec.conexao[i], tr[i])
+        if chave not in porta:
+            porta[chave] = next(livres)
+        out[i] = porta[chave]
+    return out
+
+
 def checar(rec, esperas, serie, fundo, controle):
     """Checagens 2 e 3 de um híbrido (sem escrever o pcap)."""
     d, ini = gerar(rec, esperas, serie, fundo, controle)
     fica = ~np.isnan(d)
     novo = rec.ticks[fica] + d[fica].astype(np.int64)
     pay = rec.s2c_payload[fica]
-    con = rec.conexao[fica]
+    cx = conexoes(rec, d, controle)
+    con = cx[fica]
     erro, estrutura_ok = 0, True
     for k in range(len(rec.ini)):
         x = np.sort(novo[pay & (novo >= ini[k]) & (novo < ini[k + 1])])
@@ -227,9 +273,14 @@ def checar(rec, esperas, serie, fundo, controle):
                 # reuso: conteúdo do servidor em mais de uma página (keep-alive);
                 # o resto é conexão aberta numa página e usada em outra (preconexão)
                 reuso += len(np.unique(pagina[m & pay])) > 1
-    inversoes = sum(int((np.diff((rec.ticks[idx] + d[idx])[~np.isnan(d[idx])]) < 0).sum()) for idx in rec.por_conexao)
+    ordem = np.argsort(rec.ticks, kind="stable")
+    grupos = rec.por_conexao if controle != "cortar" else \
+        [ordem[cx[ordem] == c] for c in np.unique(cx) if c >= 0]
+    inversoes = sum(int((np.diff((rec.ticks[idx] + d[idx])[~np.isnan(d[idx])]) < 0).sum()) for idx in grupos)
     return dict(erro_espera_us=erro, estrutura_ok=bool(estrutura_ok), inversoes_na_conexao=inversoes,
-                registros_retirados=int((~fica).sum()), conexoes_entre_paginas=entre,
+                registros_retirados=int((~fica).sum()),
+                conexoes_novas=int(len(np.unique(con[con >= 0])) - len(np.unique(rec.conexao[fica][con >= 0]))),
+                conexoes_entre_paginas=entre,
                 conexoes_esticadas=esticadas, esticadas_com_reuso=reuso,
                 esticamento_max_s=estica_max / rec.escala)
 
@@ -251,7 +302,8 @@ def pares(ses, pareamento=PAREAMENTO):
 def escrever(rec, esperas, serie, fundo, controle, destino):
     """Escreve o pcap do híbrido e devolve o início de cada página, em ticks."""
     d, ini = gerar(rec, esperas, serie, fundo, controle)
-    comum.reescrever_pcap(rec.pcap, destino, d / rec.escala, ordenar=bool(np.nan_to_num(d).any()))
+    portas = portas_novas(rec, d) if controle == "cortar" else None
+    comum.reescrever_pcap(rec.pcap, destino, d / rec.escala, ordenar=bool(np.nan_to_num(d).any()), portas=portas)
     return ini
 
 
@@ -286,10 +338,11 @@ def main():
                 d, _ = gerar(x, x.espera[serie], serie, "retirar", controle)
                 fora = np.isnan(d)
                 retirar_ok &= bool(not (fora & ~espera).any() and (d[~fora] == 0).all())
-        escrever(x, x.espera["pausa_carga"], "pausa_carga", FUNDO, CONTROLE, tmp / "id.pcap")
-        if not filecmp.cmp(x.pcap, tmp / "id.pcap", shallow=False):
-            falhas.append((x.nome, "pausa_carga", FUNDO, CONTROLE, "bytes"))
-    print(f"1. identidade: {len(ses)} receptores × 2 séries × 2 CONTROLE × 2 FUNDO, deslocamento zero, e pcap "
+        for controle in dict.fromkeys((CONTROLE, "cortar")):
+            escrever(x, x.espera["pausa_carga"], "pausa_carga", FUNDO, controle, tmp / "id.pcap")
+            if not filecmp.cmp(x.pcap, tmp / "id.pcap", shallow=False):
+                falhas.append((x.nome, "pausa_carga", FUNDO, controle, "bytes"))
+    print(f"1. identidade: {len(ses)} receptores × 2 séries × {len(CONTROLES)} CONTROLE × 2 FUNDO, deslocamento zero, e pcap "
           f"igual byte a byte: {'ok' if not falhas else falhas[:5]}; retirar só tira a espera: {retirar_ok}")
 
     # 2 e 3, em todos os pares
@@ -324,21 +377,29 @@ def main():
             q = lambda c, f=".0f": f"{gt[c].median():{f}} [{gt[c].quantile(.9):{f}}]"
             print(f"    {tipo:20s} entre páginas {q('conexoes_entre_paginas')}, esticadas {q('conexoes_esticadas')} "
                   f"(com reuso {q('esticadas_com_reuso')}), esticamento máx {q('esticamento_max_s', '.1f')} s, "
-                  f"híbridos com reuso esticado {(gt['esticadas_com_reuso'] > 0).mean():.0%}")
+                  f"híbridos com reuso esticado {(gt['esticadas_com_reuso'] > 0).mean():.0%}, "
+                  f"conexões novas {q('conexoes_novas')}")
 
     if "--pcaps" in sys.argv:
-        versao = f"{CONTROLE}_{FUNDO}"
+        arg = lambda k, padrao: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else padrao
+        controle = arg("--controle", CONTROLE)
+        assert controle in CONTROLES, controle
+        tipos = tuple(arg("--tipos", "").split(",")) if "--tipos" in sys.argv else ("",)
+        series = tuple(arg("--series", ",".join(SERIES)).split(","))
+        assert set(series) <= set(SERIES), series
+        versao = f"{controle}_{FUNDO}"
         dest = DIR_SAIDA / "pcap" / versao
+        lista = [p for p in lista if p[0].startswith(tipos)]
         if "--amostra" in sys.argv:
-            n = int(sys.argv[sys.argv.index("--amostra") + 1])
+            n = int(arg("--amostra", 0))
             vistos = {}
             lista = [p for p in lista if vistos.setdefault(p[0], []).append(p) or len(vistos[p[0]]) <= n]
-        fila = [(t, s, rec, doa) for t, rec, doa in lista for s in SERIES]
+        fila = [(t, s, rec, doa) for t, rec, doa in lista for s in series]
         fila += [("identidade", "pausa_carga", x, x) for x in ses.values()]
         tarefas, paginas = [], []
         for tipo, serie, rec, doa in fila:
             nome = f"{tipo}__{serie}__{rec.nome}__{doa.nome}"
-            ini = escrever(rec, doa.espera[serie], serie, FUNDO, CONTROLE, dest / f"{nome}.pcap")
+            ini = escrever(rec, doa.espera[serie], serie, FUNDO, controle, dest / f"{nome}.pcap")
             tarefas.append((dest / f"{nome}.pcap", DIR_SAIDA / "fluxos" / versao / f"{nome}.csv"))
             paginas += [dict(sessao=nome, prova=rec.prova, k=k, pagina=rec.paginas[k], t_ini=ini[k] / rec.escala,
                              t_fim=ini[k + 1] / rec.escala, no_corte=True, completa=True)
