@@ -73,7 +73,7 @@ Saídas em experimentos/resultados/23_features/: features.csv.gz (uma linha por
 sessão e combinação) e a2.csv.gz; com --hibridos, hibridos_<versão>.csv.gz e
 a2_hibridos_<versão>.csv.gz (fora do git).
 
-Rodar: python experimentos/23_features.py [--hibridos]
+Rodar: python experimentos/23_features.py [--hibridos [--versao V1,V2]]
 """
 
 import multiprocessing
@@ -671,8 +671,11 @@ def main_hibridos():
     colunas = [c for c in real.columns if c[:3] in ("f1_", "f2_", "f3_", "f4_", "f5_", "ata", "sen", "met")
                and not c.startswith("atalho10")]
     chave = ["segmentacao", "tau", "tratamento"]
+    so = sys.argv[sys.argv.index("--versao") + 1].split(",") if "--versao" in sys.argv else None
     for arq in sorted((DIR_HIBRIDOS / "paginas").glob("*.csv.gz")):
         versao = arq.name.removesuffix(".csv.gz")
+        if so and versao not in so:
+            continue
         pag = pd.read_csv(arq)
         tarefas = [(n, versao, g) for n, g in pag.groupby("sessao", sort=False)]
         with multiprocessing.Pool(max(1, (os.cpu_count() or 2) // 2)) as pool:
