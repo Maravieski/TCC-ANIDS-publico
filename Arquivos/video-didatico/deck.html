@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quem está fazendo a prova?</title>
+<!-- deck.html: F7, slides do vídeo didático para leigos (PTC3528). Abrir no navegador; F = tela cheia, setas/espaço = avançar. -->
+<style>
+/* fontes locais (OFL), para a gravação não depender de internet */
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;src:url(fonts/atkinson-400.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;src:url(fonts/atkinson-700.woff2) format("woff2")}
+@font-face{font-family:"Young Serif";font-weight:400;src:url(fonts/young-serif-400.woff2) format("woff2")}
+:root{
+  --paper:#F6F1E7; --paper-2:#EDE5D6; --card:#FFFDF8;
+  --ink:#1D2433; --muted:#5F6676; --line:#D8CFBE;
+  --human:#1F8A70; --human-soft:#D5EDE5;
+  --robot:#D9552B; --robot-soft:#F8DDD2;
+  --idea:#3346C2; --idea-soft:#DDE1F7;
+  --warn:#E9B238; --warn-soft:#FBEBC4;
+  --serif:"Young Serif", Georgia, serif;
+  --sans:"Atkinson Hyperlegible", system-ui, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#111;overflow:hidden}
+body{font-family:var(--sans);color:var(--ink)}
+body.idle{cursor:none}
+
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;background:var(--paper);overflow:hidden}
+.slide{position:absolute;inset:0;padding:110px 140px;opacity:0;visibility:hidden;transition:opacity .5s ease}
+.slide.active{opacity:1;visibility:visible}
+
+h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;line-height:1.05}
+h2{font-size:72px;margin-bottom:56px}
+.kicker{font-size:30px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.lead{font-size:46px;line-height:1.35}
+.small{font-size:32px;color:var(--muted);line-height:1.4}
+.h{color:var(--human)} .r{color:var(--robot)} .i{color:var(--idea)}
+b{font-weight:700}
+
+/* revelação por passo */
+[data-at]{opacity:0;transform:translateY(24px);transition:opacity .6s ease, transform .6s ease}
+[data-at].on{opacity:1;transform:none}
+[data-at].off{opacity:0 !important;transform:none}
+.fade[data-at]{transform:none}
+
+/* ícones */
+.ico{display:block;color:currentColor}
+svg text{font-family:var(--sans)}
+
+/* ---------- 1. título ---------- */
+#s-title{display:flex;flex-direction:column;justify-content:center}
+#s-title h1{font-size:118px;margin:36px 0 44px}
+#s-title .lead{max-width:1180px;color:var(--muted)}
+#s-title .who{position:absolute;left:140px;bottom:96px;font-size:30px;color:var(--muted);line-height:1.5}
+#s-title .deco{position:absolute;right:120px;top:330px;width:420px}
+
+/* ---------- 2. gancho ---------- */
+.hook{display:grid;grid-template-columns:1fr 520px;gap:80px;align-items:center;height:100%}
+.laptop{width:100%}
+.who-box{position:relative;height:520px}
+.who-box .ico{position:absolute;inset:0;width:100%;height:100%;transition:opacity .7s ease, transform .7s ease}
+.who-box .cap{position:absolute;left:0;right:0;bottom:-90px;text-align:center;font-size:44px;font-family:var(--serif);font-weight:700}
+
+/* ---------- 3. problema ---------- */
+.prob{display:grid;grid-template-columns:180px 220px 500px 150px 1fr;align-items:center;margin-top:50px;height:400px}
+.ents{display:flex;flex-direction:column;justify-content:space-between;height:400px}
+.ents .ico{width:160px;height:160px}
+.login{background:var(--card);border:3px solid var(--line);border-radius:28px;padding:36px 42px;box-shadow:0 18px 40px rgba(29,36,51,.08)}
+.login .f{font-size:28px;color:var(--muted);margin-bottom:6px}
+.login .v{font-size:32px;border:2px solid var(--line);border-radius:14px;padding:12px 18px;margin-bottom:20px;font-family:ui-monospace,monospace}
+.login .btn{background:var(--ink);color:var(--paper);text-align:center;border-radius:14px;padding:14px;font-size:32px;font-weight:700}
+.outs{display:flex;flex-direction:column;gap:56px;padding-left:10px}
+.ok{font-size:38px;font-weight:700;display:flex;align-items:center;gap:18px}
+.tick{flex:none;width:60px;height:60px;border-radius:50%;background:var(--human);color:#fff;display:grid;place-items:center;font-size:36px}
+.pill{display:inline-block;background:var(--warn-soft);border:2px solid var(--warn);border-radius:999px;padding:14px 30px;font-size:32px}
+.verdict{margin-top:56px;font-family:var(--serif);font-size:50px;font-weight:700;line-height:1.15}
+
+/* ---------- 4. como se detecta hoje ---------- */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:44px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:28px;padding:44px 40px;min-height:560px}
+.card .ico{width:120px;height:120px;color:var(--ink);margin-bottom:26px}
+.card h3{font-family:var(--serif);font-size:44px;line-height:1.1;margin-bottom:28px}
+.card ul{list-style:none;font-size:32px;line-height:1.35}
+.card li{padding-left:46px;position:relative;margin-bottom:18px}
+.card li::before{position:absolute;left:0;top:-2px;font-weight:700;font-size:36px}
+.card li.p::before{content:"+";color:var(--human)}
+.card li.m::before{content:"−";color:var(--robot)}
+
+/* ---------- 5. mapa ---------- */
+.mapwrap{display:grid;grid-template-columns:1000px 1fr;gap:70px;align-items:center}
+.map text{font-size:30px;fill:var(--muted)}
+.map .lbl{font-size:30px;fill:var(--ink);font-weight:700}
+.q-pulse{animation:pulse 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+/* ---------- 6. a ideia ---------- */
+.net{width:100%;height:520px;margin-top:10px}
+.pkt{animation:travel 3.2s linear infinite}
+@keyframes travel{from{offset-distance:0%}to{offset-distance:100%}}
+.waves path{animation:wave 1.6s ease-out infinite;opacity:0}
+.waves path:nth-child(2){animation-delay:.35s}
+.waves path:nth-child(3){animation-delay:.7s}
+@keyframes wave{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.chips{display:flex;gap:28px;margin-top:20px}
+.chip{background:var(--card);border:3px solid var(--line);border-radius:999px;padding:18px 34px;font-size:34px;font-weight:700;display:flex;align-items:center;gap:16px}
+.chip .x{color:var(--human);font-size:38px}
+
+/* ---------- 7. passos ---------- */
+.corridor{position:relative;border-radius:24px;background:var(--paper-2);margin-bottom:40px;padding:24px 28px}
+.corridor .tag{position:absolute;left:28px;top:24px;font-size:34px;font-weight:700;display:flex;align-items:center;gap:14px}
+.corridor .tag .ico{width:56px;height:56px}
+.corridor svg.museum{display:block;width:100%;height:auto}
+.fstep{opacity:0;transform-box:fill-box;transform-origin:center}
+.on .fstep{animation:step .25s ease-out forwards}
+.museum .stop text{font-size:26px;font-weight:700;fill:var(--ink)}
+@keyframes step{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+
+/* ---------- 8/9. linhas do tempo ---------- */
+.tl{width:100%;height:auto;display:block}
+.tl .axis{stroke:var(--line);stroke-width:3}
+.tl .bar{transform-box:fill-box;transform-origin:center bottom;transform:scaleY(0)}
+.on .tl .bar, .tl.on .bar{animation:grow .25s ease-out forwards}
+@keyframes grow{to{transform:scaleY(1)}}
+.tl.show .bar{transform:none}
+.tl .note{font-size:28px;fill:var(--muted)}
+.rowlab{font-size:36px;font-weight:700;display:flex;align-items:center;gap:16px;margin:8px 0 6px}
+.rowlab .ico{width:58px;height:58px}
+.callout{font-size:34px;line-height:1.35;border-left:8px solid var(--line);padding:6px 0 6px 26px;margin-top:6px}
+.callout.h{border-color:var(--human);color:var(--ink)}
+.callout.r{border-color:var(--robot);color:var(--ink)}
+.hl{fill:var(--warn-soft);stroke:var(--warn);stroke-width:3}
+
+/* ---------- 10. na prática ---------- */
+.practice{display:grid;grid-template-columns:1040px 1fr;gap:90px;align-items:start}
+.scores{position:relative;margin-top:20px}
+.srow{display:grid;grid-template-columns:180px 1fr;align-items:center;height:62px}
+.srow .n{font-size:32px;color:var(--muted)}
+.track{position:relative;height:30px;background:var(--paper-2);border-radius:999px}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--human);width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1), background .6s ease}
+.thr{position:absolute;border-left:5px dashed var(--ink)}
+.thr span{position:absolute;bottom:-50px;left:-40px;font-size:30px;font-weight:700;white-space:nowrap}
+.alert{display:inline-flex;align-items:center;gap:14px;background:var(--warn-soft);border:3px solid var(--warn);border-radius:20px;padding:14px 24px;font-size:32px;font-weight:700;white-space:nowrap;margin:80px 0 0 180px}
+.side{display:flex;flex-direction:column;gap:30px;margin-top:20px}
+.side .box{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:30px;font-size:32px;line-height:1.35}
+
+/* ---------- 11. por que é melhor ---------- */
+.checks{list-style:none;display:flex;flex-direction:column;gap:30px}
+.checks li{font-size:46px;font-weight:700;display:flex;align-items:center;gap:26px}
+.checks .tick{width:72px;height:72px;font-size:44px}
+
+/* ---------- 12. fim ---------- */
+#s-end{display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+#s-end h1{font-size:118px;margin:30px 0}
+#s-end .who{font-size:34px;color:var(--muted);line-height:1.55;margin-top:30px}
+
+/* contador (P para mostrar) */
+#count{position:absolute;right:28px;bottom:20px;font-size:22px;color:var(--muted);display:none}
+body.showcount #count{display:block}
+
+/* modo captura: estado final de cada animação, sem transição */
+body.static *, body.static *::before{transition:none !important;animation-delay:0s !important;animation-duration:.001s !important;animation-iteration-count:1 !important}
+body.static .pkt{animation:none !important;offset-distance:40%}
+body.static .waves path{animation:none !important;opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ícones -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-person" viewBox="0 0 100 100">
+      <circle cx="50" cy="30" r="17" fill="currentColor"/>
+      <path d="M18 92c0-20 14-36 32-36s32 16 32 36z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-robot" viewBox="0 0 100 100">
+      <line x1="50" y1="6" x2="50" y2="18" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="50" cy="6" r="5" fill="currentColor"/>
+      <rect x="24" y="18" width="52" height="38" rx="10" fill="currentColor"/>
+      <circle cx="39" cy="37" r="6" fill="#FFFDF8"/><circle cx="61" cy="37" r="6" fill="#FFFDF8"/>
+      <rect x="10" y="30" width="8" height="16" rx="4" fill="currentColor"/><rect x="82" y="30" width="8" height="16" rx="4" fill="currentColor"/>
+      <rect x="22" y="62" width="56" height="30" rx="10" fill="currentColor"/>
+      <rect x="40" y="70" width="20" height="6" rx="3" fill="#FFFDF8"/>
+    </symbol>
+    <symbol id="i-camera" viewBox="0 0 100 100">
+      <rect x="8" y="28" width="64" height="48" rx="10" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M72 44l20-12v36L72 56z" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/>
+      <circle cx="26" cy="42" r="5" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-laptop" viewBox="0 0 100 100">
+      <rect x="18" y="20" width="64" height="44" rx="6" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M6 74h88l-6 10H12z" fill="currentColor"/>
+      <rect x="42" y="34" width="16" height="16" rx="3" fill="currentColor"/>
+      <path d="M45 34v-4a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="4"/>
+    </symbol>
+    <symbol id="i-laptop-plain" viewBox="0 0 100 100">
+      <rect x="18" y="20" width="64" height="44" rx="6" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path d="M6 74h88l-6 10H12z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-list" viewBox="0 0 100 100">
+      <rect x="18" y="8" width="64" height="84" rx="8" fill="none" stroke="currentColor" stroke-width="6"/>
+      <line x1="32" y1="30" x2="68" y2="30" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+      <line x1="32" y1="48" x2="68" y2="48" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+      <line x1="32" y1="66" x2="56" y2="66" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-server" viewBox="0 0 100 100">
+      <rect x="16" y="10" width="68" height="24" rx="6" fill="currentColor"/>
+      <rect x="16" y="38" width="68" height="24" rx="6" fill="currentColor"/>
+      <rect x="16" y="66" width="68" height="24" rx="6" fill="currentColor"/>
+      <circle cx="30" cy="22" r="4" fill="#FFFDF8"/><circle cx="30" cy="50" r="4" fill="#FFFDF8"/><circle cx="30" cy="78" r="4" fill="#FFFDF8"/>
+      <line x1="46" y1="22" x2="72" y2="22" stroke="#FFFDF8" stroke-width="4" stroke-linecap="round"/>
+      <line x1="46" y1="50" x2="72" y2="50" stroke="#FFFDF8" stroke-width="4" stroke-linecap="round"/>
+      <line x1="46" y1="78" x2="72" y2="78" stroke="#FFFDF8" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-cloud" viewBox="0 0 100 70">
+      <path d="M26 62h50a18 18 0 0 0 2-36 24 24 0 0 0-46-4 20 20 0 0 0-6 40z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-foot" viewBox="0 0 62 30">
+      <ellipse cx="22" cy="15" rx="20" ry="12" fill="currentColor"/>
+      <ellipse cx="51" cy="15" rx="9" ry="10" fill="currentColor"/>
+    </symbol>
+    <marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="currentColor"/>
+    </marker>
+  </defs>
+</svg>
+
+<div id="stage">
+
+<!-- 1. Título -->
+<section class="slide" id="s-title">
+  <div class="kicker">Projeto de Formatura · Engenharia de Telecomunicações · Poli-USP</div>
+  <h1>Quem está fazendo<br>a prova?</h1>
+  <p class="lead">Como perceber um robô fazendo uma prova online só pelo tráfego que chega ao servidor, sem câmera e sem instalar nada no computador do aluno.</p>
+  <svg class="deco" viewBox="0 0 420 300">
+    <use href="#i-person" x="10" y="40" width="190" height="190" style="color:var(--human)"/>
+    <text x="210" y="160" font-size="90" font-family="Young Serif, Georgia, serif" fill="var(--muted)" text-anchor="middle">?</text>
+    <use href="#i-robot" x="225" y="40" width="190" height="190" style="color:var(--robot)"/>
+  </svg>
+  <div class="who">Eduardo Maravieski Morale<br>Orientadora: Profa. Dra. Tereza Cristina Melo de Brito Carvalho</div>
+</section>
+
+<!-- 2. Gancho -->
+<section class="slide" id="s-hook">
+  <div class="hook">
+    <svg class="laptop" viewBox="0 0 1000 640">
+      <rect x="90" y="20" width="820" height="520" rx="26" fill="var(--ink)"/>
+      <rect x="116" y="46" width="768" height="468" rx="10" fill="var(--card)"/>
+      <rect x="116" y="46" width="768" height="64" rx="10" fill="var(--paper-2)"/>
+      <circle cx="150" cy="78" r="9" fill="var(--line)"/><circle cx="180" cy="78" r="9" fill="var(--line)"/><circle cx="210" cy="78" r="9" fill="var(--line)"/>
+      <text x="160" y="170" font-size="30" fill="var(--muted)" font-weight="700">PROVA ONLINE · QUESTÃO 3 DE 10</text>
+      <text x="160" y="226" font-size="38" fill="var(--ink)" font-weight="700">Qual é a capital de Minas Gerais?</text>
+      <g font-size="34" fill="var(--ink)">
+        <circle cx="178" cy="292" r="16" fill="none" stroke="var(--muted)" stroke-width="4"/><text x="212" y="304">Juiz de Fora</text>
+        <circle cx="178" cy="356" r="16" fill="none" stroke="var(--muted)" stroke-width="4"/><circle cx="178" cy="356" r="8" fill="var(--idea)"/><text x="212" y="368">Belo Horizonte</text>
+        <circle cx="178" cy="420" r="16" fill="none" stroke="var(--muted)" stroke-width="4"/><text x="212" y="432">Uberlândia</text>
+      </g>
+      <rect x="690" y="440" width="160" height="54" rx="12" fill="var(--idea)"/>
+      <text x="770" y="477" font-size="28" fill="#fff" text-anchor="middle" font-weight="700">Próxima</text>
+      <path d="M20 560h960l-50 60H70z" fill="var(--ink)"/>
+    </svg>
+    <div class="who-box">
+      <svg class="ico" id="hook-h" viewBox="0 0 100 100" style="color:var(--human)"><use href="#i-person"/></svg>
+      <svg class="ico" id="hook-r" viewBox="0 0 100 100" style="color:var(--robot);opacity:0;transform:scale(.85)"><use href="#i-robot"/></svg>
+      <div class="cap h" id="hook-cap-h">Do outro lado, um aluno.</div>
+      <div class="cap r fade" data-at="1">Ou não?</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Problema -->
+<section class="slide" id="s-problem">
+  <h2 style="margin-bottom:40px">Robôs que fazem a prova sozinhos</h2>
+  <div class="pill" data-at="1">Aplicativos e scripts assim já aparecem em atividades e provas de escolas públicas</div>
+  <div class="prob">
+    <div class="ents">
+      <svg class="ico" viewBox="0 0 100 100" style="color:var(--human)" data-at="2"><use href="#i-person"/></svg>
+      <svg class="ico" viewBox="0 0 100 100" style="color:var(--robot)" data-at="3"><use href="#i-robot"/></svg>
+    </div>
+    <svg viewBox="0 0 220 400" style="width:220px;height:400px;color:var(--muted)">
+      <path data-at="2" class="fade" d="M20 80 C 110 80, 120 200, 200 200" fill="none" stroke="currentColor" stroke-width="6" marker-end="url(#ah)"/>
+      <path data-at="3" class="fade" d="M20 320 C 110 320, 120 200, 200 200" fill="none" stroke="currentColor" stroke-width="6" marker-end="url(#ah)"/>
+    </svg>
+    <div class="login">
+      <div class="f">Usuário</div><div class="v">aluno.2026</div>
+      <div class="f">Senha</div><div class="v">••••••••</div>
+      <div class="btn">Entrar</div>
+    </div>
+    <svg viewBox="0 0 150 400" style="width:150px;height:400px;color:var(--muted)">
+      <path data-at="2" class="fade" d="M10 200 C 70 200, 70 110, 140 110" fill="none" stroke="currentColor" stroke-width="6" marker-end="url(#ah)"/>
+      <path data-at="3" class="fade" d="M10 200 C 70 200, 70 290, 140 290" fill="none" stroke="currentColor" stroke-width="6" marker-end="url(#ah)"/>
+    </svg>
+    <div class="outs">
+      <div class="ok" data-at="2"><span class="tick">✓</span><span><span class="h">Aluno:</span> acesso liberado</span></div>
+      <div class="ok" data-at="3"><span class="tick">✓</span><span><span class="r">Robô:</span> acesso liberado</span></div>
+    </div>
+  </div>
+  <div class="verdict" data-at="4">Com o login do aluno, para a plataforma <span class="r">o robô é o aluno.</span></div>
+</section>
+
+<!-- 4. Como se detecta hoje -->
+<section class="slide" id="s-today">
+  <h2>Como se tenta pegar isso hoje</h2>
+  <div class="cards">
+    <div class="card" data-at="1">
+      <svg class="ico" viewBox="0 0 100 100"><use href="#i-camera"/></svg>
+      <h3>Câmera e microfone</h3>
+      <ul><li class="p">Vê o aluno</li><li class="m">Invasivo</li><li class="m">Pede equipamento e internet boa</li></ul>
+    </div>
+    <div class="card" data-at="2">
+      <svg class="ico" viewBox="0 0 100 100"><use href="#i-laptop"/></svg>
+      <h3>Programa no computador do aluno</h3>
+      <ul><li class="p">Controla a máquina</li><li class="m">Está na mão do aluno: dá para estudar e contornar</li><li class="m">O robô pode nem passar por ele</li></ul>
+    </div>
+    <div class="card" data-at="3">
+      <svg class="ico" viewBox="0 0 100 100"><use href="#i-list"/></svg>
+      <h3>Registros da plataforma</h3>
+      <ul><li class="p">Não incomoda ninguém</li><li class="m">Vê pouco: sabe que a resposta foi salva, não como</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Mapa: o espaço vazio -->
+<section class="slide" id="s-map">
+  <h2>Falta uma opção</h2>
+  <div class="mapwrap">
+    <svg class="map" viewBox="0 0 1000 720">
+      <rect x="100" y="20" width="860" height="600" rx="20" fill="var(--card)" stroke="var(--line)" stroke-width="3"/>
+      <line x1="530" y1="20" x2="530" y2="620" stroke="var(--line)" stroke-width="3" stroke-dasharray="10 10"/>
+      <line x1="100" y1="320" x2="960" y2="320" stroke="var(--line)" stroke-width="3" stroke-dasharray="10 10"/>
+      <text x="530" y="680" text-anchor="middle">invasivo  ←  →  não invasivo</text>
+      <text x="40" y="320" text-anchor="middle" transform="rotate(-90 40 320)">enxerga pouco  ←  →  enxerga bem</text>
+      <g data-at="1" class="fade">
+        <circle cx="250" cy="120" r="56" fill="var(--paper-2)"/>
+        <use href="#i-camera" x="214" y="84" width="72" height="72" style="color:var(--ink)"/>
+        <text class="lbl" x="250" y="216" text-anchor="middle">Câmera</text>
+      </g>
+      <g data-at="1" class="fade">
+        <circle cx="370" cy="400" r="56" fill="var(--paper-2)"/>
+        <use href="#i-laptop" x="334" y="364" width="72" height="72" style="color:var(--ink)"/>
+        <text class="lbl" x="370" y="496" text-anchor="middle">Programa no PC</text>
+        <text x="370" y="534" text-anchor="middle">(dá para contornar)</text>
+      </g>
+      <g data-at="1" class="fade">
+        <circle cx="790" cy="490" r="56" fill="var(--paper-2)"/>
+        <use href="#i-list" x="754" y="454" width="72" height="72" style="color:var(--ink)"/>
+        <text class="lbl" x="790" y="586" text-anchor="middle">Registros</text>
+      </g>
+      <g data-at="2" class="fade">
+        <rect x="560" y="44" width="376" height="252" rx="18" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="4" stroke-dasharray="14 10"/>
+        <text x="748" y="212" text-anchor="middle" style="font-size:150px;font-family:Young Serif,Georgia,serif;fill:var(--warn)" class="q-pulse">?</text>
+      </g>
+    </svg>
+    <p class="lead" data-at="2">Algo que <b>não seja invasivo</b> e que, mesmo assim, <b>enxergue bem</b>.</p>
+  </div>
+</section>
+
+<!-- 6. A ideia -->
+<section class="slide" id="s-idea">
+  <h2>A ideia: <span class="i">escutar a rede</span> no servidor</h2>
+  <svg class="net" viewBox="0 0 1640 520">
+    <path id="wire" d="M300 260 C 560 260, 600 200, 820 200 S 1050 260, 1250 260" fill="none" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/>
+    <g>
+      <use href="#i-person" x="40" y="120" width="130" height="130" style="color:var(--human)"/>
+      <use href="#i-laptop-plain" x="150" y="170" width="150" height="150" style="color:var(--ink)"/>
+      <text x="170" y="380" text-anchor="middle" font-size="34" font-weight="700" fill="var(--ink)">Aluno</text>
+    </g>
+    <g>
+      <use href="#i-cloud" x="720" y="110" width="200" height="140" style="color:var(--paper-2)"/>
+      <text x="820" y="300" text-anchor="middle" font-size="32" fill="var(--muted)">internet</text>
+    </g>
+    <g>
+      <use href="#i-server" x="1250" y="160" width="200" height="200" style="color:var(--ink)"/>
+      <text x="1350" y="400" text-anchor="middle" font-size="34" font-weight="700" fill="var(--ink)">Servidor da escola</text>
+    </g>
+    <g fill="var(--idea)">
+      <rect class="pkt" width="26" height="18" rx="5" x="-13" y="-9" style="offset-path:path('M300 260 C 560 260, 600 200, 820 200 S 1050 260, 1250 260');animation-delay:0s"/>
+      <rect class="pkt" width="26" height="18" rx="5" x="-13" y="-9" style="offset-path:path('M300 260 C 560 260, 600 200, 820 200 S 1050 260, 1250 260');animation-delay:-.25s"/>
+      <rect class="pkt" width="26" height="18" rx="5" x="-13" y="-9" style="offset-path:path('M300 260 C 560 260, 600 200, 820 200 S 1050 260, 1250 260');animation-delay:-.5s"/>
+      <rect class="pkt" width="26" height="18" rx="5" x="-13" y="-9" style="offset-path:path('M300 260 C 560 260, 600 200, 820 200 S 1050 260, 1250 260');animation-delay:-1.9s"/>
+      <rect class="pkt" width="26" height="18" rx="5" x="-13" y="-9" style="offset-path:path('M300 260 C 560 260, 600 200, 820 200 S 1050 260, 1250 260');animation-delay:-2.1s"/>
+    </g>
+    <g data-at="1" class="fade">
+      <g class="waves" fill="none" stroke="var(--idea)" stroke-width="8" stroke-linecap="round">
+        <path d="M1475 210 q 22 50 0 100"/>
+        <path d="M1505 186 q 36 74 0 148"/>
+        <path d="M1535 162 q 50 98 0 196"/>
+      </g>
+      <text x="1350" y="120" text-anchor="middle" font-size="34" font-weight="700" fill="var(--idea)">escuta aqui</text>
+    </g>
+  </svg>
+  <p class="lead" data-at="2">O que importa é o <b>ritmo</b> e o <b>jeito</b> do tráfego, não o conteúdo das respostas.</p>
+  <div class="chips" data-at="3">
+    <div class="chip"><span class="x">✓</span>Nada instalado no aluno</div>
+    <div class="chip"><span class="x">✓</span>Sem câmera</div>
+    <div class="chip"><span class="x">✓</span>O aluno faz a prova normalmente</div>
+  </div>
+</section>
+
+<!-- 7. Analogia dos passos -->
+<section class="slide" id="s-steps">
+  <h2 style="margin-bottom:40px">Um museu visto só pelas pegadas</h2>
+  <div class="corridor" data-at="1">
+    <div class="tag h"><svg class="ico" viewBox="0 0 100 100"><use href="#i-person"/></svg>Pessoa</div>
+    <svg class="museum" id="mus-h" viewBox="0 0 1584 240"></svg>
+  </div>
+  <div class="corridor" data-at="2">
+    <div class="tag r"><svg class="ico" viewBox="0 0 100 100"><use href="#i-robot"/></svg>Robô</div>
+    <svg class="museum" id="mus-r" viewBox="0 0 1584 240"></svg>
+  </div>
+  <p class="lead" data-at="3">Cada quadro é uma questão. As pegadas mostram o ritmo da visita sem mostrar quem passou. Com o tráfego é igual.</p>
+</section>
+
+<!-- 8. Por que deve funcionar -->
+<section class="slide" id="s-why">
+  <h2 style="margin-bottom:30px">O tráfego de uma pessoa e o de um robô</h2>
+  <div data-at="1">
+    <div class="rowlab h"><svg class="ico" viewBox="0 0 100 100"><use href="#i-person"/></svg>Pessoa</div>
+    <svg class="tl" id="tl-h" viewBox="0 0 1640 230"></svg>
+  </div>
+  <div class="callout h" data-at="2" style="margin-bottom:22px">Abre a página e o navegador busca <b>vários pedaços de uma vez</b> (texto, imagens, estilo). Depois, <b>silêncio irregular</b>: ler, pensar, hesitar.</div>
+  <div data-at="3">
+    <div class="rowlab r"><svg class="ico" viewBox="0 0 100 100"><use href="#i-robot"/></svg>Robô</div>
+    <svg class="tl" id="tl-r" viewBox="0 0 1640 150"></svg>
+  </div>
+  <div class="callout r" data-at="4">Pede <b>só o essencial</b>, num <b>ritmo de máquina</b>.</div>
+</section>
+
+<!-- 9. E se o robô disfarçar? -->
+<section class="slide" id="s-disguise">
+  <h2 style="margin-bottom:30px">E se o robô tentar se disfarçar?</h2>
+  <div>
+    <div class="rowlab h"><svg class="ico" viewBox="0 0 100 100"><use href="#i-person"/></svg>Pessoa</div>
+    <svg class="tl show" id="tl-h2" viewBox="0 0 1640 230"></svg>
+  </div>
+  <div data-at="1">
+    <div class="rowlab r"><svg class="ico" viewBox="0 0 100 100"><use href="#i-robot"/></svg>Robô com esperas sorteadas</div>
+    <svg class="tl" id="tl-r2" viewBox="0 0 1640 150"></svg>
+  </div>
+  <div class="callout r" data-at="1">Ele pode sortear as esperas e <b>imitar o ritmo</b>...</div>
+  <div class="callout h" data-at="2" style="margin-top:18px">...mas <b>o jeito continua diferente</b>. Cada disfarce a mais dá mais trabalho para quem faz o robô.</div>
+</section>
+
+<!-- 10. Na prática -->
+<section class="slide" id="s-practice">
+  <h2>Na prática: um alerta, não uma punição</h2>
+  <div class="practice">
+  <div>
+    <div class="scores" id="scores" data-at="1"></div>
+    <div class="alert" data-at="3"><span class="r">⚠</span> Alerta: o professor revisa a prova do Aluno F</div>
+  </div>
+  <div class="side">
+    <div class="box" data-at="4"><b>Quem decide é uma pessoa.</b> O alerta só aponta onde o professor deve olhar.</div>
+    <div class="box" data-at="5"><b>Cuidado com o aluno honesto.</b> Quem sabe a matéria e responde rápido não pode virar suspeito: o limite é ajustado para quase nunca marcar um honesto.</div>
+  </div>
+  </div>
+</section>
+
+<!-- 11. Por que é melhor -->
+<section class="slide" id="s-better">
+  <h2>Por que escutar a rede</h2>
+  <div class="mapwrap" style="grid-template-columns:760px 1fr">
+    <svg class="map" viewBox="0 0 1000 720">
+      <rect x="100" y="20" width="860" height="600" rx="20" fill="var(--card)" stroke="var(--line)" stroke-width="3"/>
+      <line x1="530" y1="20" x2="530" y2="620" stroke="var(--line)" stroke-width="3" stroke-dasharray="10 10"/>
+      <line x1="100" y1="320" x2="960" y2="320" stroke="var(--line)" stroke-width="3" stroke-dasharray="10 10"/>
+      <text x="530" y="680" text-anchor="middle">invasivo  ←  →  não invasivo</text>
+      <text x="40" y="320" text-anchor="middle" transform="rotate(-90 40 320)">enxerga pouco  ←  →  enxerga bem</text>
+      <g opacity=".45">
+        <circle cx="250" cy="120" r="56" fill="var(--paper-2)"/><use href="#i-camera" x="214" y="84" width="72" height="72" style="color:var(--ink)"/>
+        <circle cx="370" cy="400" r="56" fill="var(--paper-2)"/><use href="#i-laptop" x="334" y="364" width="72" height="72" style="color:var(--ink)"/>
+        <circle cx="790" cy="490" r="56" fill="var(--paper-2)"/><use href="#i-list" x="754" y="454" width="72" height="72" style="color:var(--ink)"/>
+      </g>
+      <g>
+        <rect x="560" y="44" width="376" height="252" rx="18" fill="var(--idea-soft)" stroke="var(--idea)" stroke-width="4"/>
+        <use href="#i-server" x="700" y="74" width="96" height="96" style="color:var(--idea)"/>
+        <g class="waves" fill="none" stroke="var(--idea)" stroke-width="6" stroke-linecap="round">
+          <path d="M806 100 q 14 30 0 60"/><path d="M826 86 q 24 44 0 88"/><path d="M846 72 q 32 58 0 116"/>
+        </g>
+        <text class="lbl" x="748" y="228" text-anchor="middle" style="fill:var(--idea)">Escutar a rede</text>
+        <text class="lbl" x="748" y="266" text-anchor="middle" style="fill:var(--idea)">no servidor</text>
+      </g>
+    </svg>
+    <div>
+      <ul class="checks">
+        <li data-at="1"><span class="tick">✓</span>Sem câmera</li>
+        <li data-at="2"><span class="tick">✓</span>Nada instalado no aluno</li>
+        <li data-at="3"><span class="tick">✓</span>Funciona com a internet que o aluno já tem</li>
+      </ul>
+      <p class="small" data-at="4" style="margin-top:46px">Mais justo com quem tem menos equipamento: ODS 4 (Educação de Qualidade) e ODS 10 (Redução das Desigualdades).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12. Fim -->
+<section class="slide" id="s-end">
+  <div class="kicker">Projeto de Formatura · Engenharia de Telecomunicações · Poli-USP</div>
+  <h1>Obrigado!</h1>
+  <p class="lead" style="color:var(--muted);max-width:1400px">Quem está fazendo a prova? Detectar robôs pelo tráfego de rede, sem câmera e sem instalar nada no aluno.</p>
+  <div class="who">Eduardo Maravieski Morale<br>Orientadora: Profa. Dra. Tereza Cristina Melo de Brito Carvalho<br>Escola Politécnica da Universidade de São Paulo · 2026</div>
+</section>
+
+<div id="count"></div>
+</div>
+
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+  // gerador determinístico, para o desenho ser igual em toda gravação
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  // ---------- linhas do tempo ----------
+  const T = 44, X0 = 40, W = 1560;
+  const xOf = t => X0 + (t / T) * W;
+  function timeline(svg, events, opt) {
+    const h = +svg.getAttribute('viewBox').split(' ')[3];
+    const base = h - 30;
+    el('line', { x1: X0, y1: base, x2: X0 + W, y2: base, class: 'axis' }, svg);
+    const sweep = opt.sweep || 3.2;
+    events.forEach((ev, i) => {
+      const n = opt.burst ? opt.burst[i] : 1;
+      for (let j = 0; j < n; j++) {
+        const t = ev + j * 0.11;
+        const bh = opt.burst ? 40 + rnd() * (opt.maxH - 40) : opt.maxH;
+        const b = el('rect', { x: xOf(t) - 2.5, y: base - bh, width: 5, height: bh, rx: 2, fill: opt.color, class: 'bar' }, svg);
+        b.style.animationDelay = ((t / T) * sweep).toFixed(2) + 's';
+      }
+    });
+    if (opt.notes) opt.notes.forEach(([a, b, txt]) => {
+      const tx = el('text', { x: (xOf(a) + xOf(b)) / 2, y: base - 150, class: 'note', 'text-anchor': 'middle' }, svg);
+      tx.textContent = txt;
+    });
+    return svg;
+  }
+  const humanT = [0.5, 7.5, 17, 21.5, 33, 39];
+  const humanBurst = [9, 7, 8, 6, 9, 7];
+  const notes = [[1.5, 7.5, 'lendo...'], [8.5, 17, 'pensando...'], [22.5, 33, 'lendo...']];
+  timeline(document.getElementById('tl-h'), humanT, { burst: humanBurst, maxH: 160, color: 'var(--human)', notes });
+  seed = 7;
+  timeline(document.getElementById('tl-h2'), humanT, { burst: humanBurst, maxH: 160, color: 'var(--human)', sweep: 0.001 });
+  timeline(document.getElementById('tl-r'), [1, 7, 13, 19, 25, 31, 37, 43], { maxH: 80, color: 'var(--robot)' });
+  timeline(document.getElementById('tl-r2'), [1, 4.5, 13, 16, 24.5, 33.5, 38, 42], { maxH: 80, color: 'var(--robot)' });
+
+  // ---------- museu: pegadas e paradas ----------
+  const PAINT = [430, 760, 1090, 1420];
+  function museum(svg, stops, color) {
+    PAINT.forEach((cx, i) => {
+      const g = el('g', {}, svg);
+      el('rect', { x: cx - 62, y: 6, width: 124, height: 84, rx: 6, fill: 'var(--card)', stroke: 'var(--ink)', 'stroke-width': 6 }, g);
+      el('circle', { cx: cx + 26, cy: 30, r: 10, fill: 'var(--warn)' }, g);
+      el('path', { d: `M${cx - 52} 82 L${cx - 18} 44 L${cx + 6} 66 L${cx + 22} 52 L${cx + 52} 82 Z`, fill: 'var(--line)' }, g);
+    });
+    const STEP = .2, STRIDE = 78, Y = [158, 200];
+    let x = 250, t = 0, k = 0;
+    const foot = (fx, fy, at) => {
+      const u = el('use', { href: '#i-foot', x: fx, y: fy, width: 62, height: 30, class: 'fstep' }, svg);
+      u.style.color = color; u.style.animationDelay = at.toFixed(2) + 's';
+    };
+    PAINT.forEach((cx, i) => {
+      while (x < cx - 110) { foot(x, Y[k % 2], t); k++; x += STRIDE; t += STEP; }
+      foot(cx - 31, Y[0], t); foot(cx - 31, Y[1], t);
+      const g = el('g', { class: 'fstep stop' }, svg); g.style.animationDelay = (t + .1).toFixed(2) + 's';
+      el('rect', { x: cx - 46, y: 104, width: 92, height: 42, rx: 21, fill: 'var(--card)', stroke: color, 'stroke-width': 3 }, g);
+      el('text', { x: cx, y: 134, 'text-anchor': 'middle' }, g).textContent = stops[i] + ' s';
+      t += .25 + stops[i] * .035; x = cx + 80; k = 0;
+    });
+    while (x < 1540) { foot(x, Y[k % 2], t); k++; x += STRIDE; t += STEP; }
+  }
+  museum(document.getElementById('mus-h'), [12, 40, 6, 25], 'var(--human)');
+  museum(document.getElementById('mus-r'), [5, 5, 5, 5], 'var(--robot)');
+
+  // ---------- notas de suspeita ----------
+  const scores = [.22, .35, .18, .41, .27, .9, .31, .15];
+  const THR = .72;
+  const sc = document.getElementById('scores');
+  scores.forEach((v, i) => {
+    const row = document.createElement('div'); row.className = 'srow';
+    row.innerHTML = `<div class="n">Aluno ${'ABCDEFGH'[i]}</div><div class="track"><div class="fill" data-v="${v}"></div></div>`;
+    sc.appendChild(row);
+  });
+  const thr = document.createElement('div');
+  thr.className = 'thr'; thr.dataset.at = '2'; thr.classList.add('fade');
+  thr.style.left = `calc(180px + (100% - 180px) * ${THR})`; thr.style.top = '-14px'; thr.style.height = (scores.length * 62 + 28) + 'px';
+  thr.innerHTML = '<span>limite</span>';
+  sc.appendChild(thr);
+
+  // ---------- motor dos slides ----------
+  const slides = [...document.querySelectorAll('.slide')];
+  const maxStep = s => Math.max(0, ...[...s.querySelectorAll('[data-at]')].map(e => +e.dataset.at));
+  let cur = 0, step = 0;
+
+  const hooks = {
+    's-hook': (s, k) => {
+      const h = document.getElementById('hook-h'), r = document.getElementById('hook-r'), c = document.getElementById('hook-cap-h');
+      h.style.opacity = k >= 1 ? 0 : 1; h.style.transform = k >= 1 ? 'scale(.85)' : 'none';
+      r.style.opacity = k >= 1 ? 1 : 0; r.style.transform = k >= 1 ? 'none' : 'scale(.85)';
+      c.style.opacity = k >= 1 ? 0 : 1;
+    },
+    's-practice': (s, k) => {
+      s.querySelectorAll('.fill').forEach(f => {
+        const v = +f.dataset.v;
+        f.style.width = k >= 1 ? (v * 100) + '%' : '0';
+        f.style.background = (k >= 3 && v > THR) ? 'var(--robot)' : 'var(--human)';
+      });
+    }
+  };
+
+  function render() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+    const s = slides[cur];
+    s.querySelectorAll('[data-at]').forEach(e => e.classList.toggle('on', step >= +e.dataset.at));
+    if (hooks[s.id]) hooks[s.id](s, step);
+    document.getElementById('count').textContent = `${cur + 1}/${slides.length} · passo ${step}/${maxStep(s)}`;
+    history.replaceState(null, '', `#s=${cur + 1}&k=${step}`);
+  }
+  function go(d) {
+    const m = maxStep(slides[cur]);
+    if (d > 0) { if (step < m) step++; else if (cur < slides.length - 1) { cur++; step = 0; } }
+    else { if (step > 0) step--; else if (cur > 0) { cur--; step = maxStep(slides[cur]); } }
+    render();
+  }
+
+  const hp = new URLSearchParams(location.hash.slice(1));
+  if (hp.get('s')) cur = Math.min(slides.length, Math.max(1, +hp.get('s'))) - 1;
+  if (hp.get('k')) step = Math.min(maxStep(slides[cur]), +hp.get('k'));
+  if (location.search.includes('static')) document.body.classList.add('static');
+
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(-1); }
+    else if (e.key === 'Home') { cur = 0; step = 0; render(); }
+    else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+    else if (e.key === 'p' || e.key === 'P') document.body.classList.toggle('showcount');
+  });
+  addEventListener('click', () => go(1));
+
+  function fit() {
+    const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    document.getElementById('stage').style.transform = `translate(-50%,-50%) scale(${k})`;
+  }
+  addEventListener('resize', fit); fit();
+
+  let idle; addEventListener('mousemove', () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 1500); });
+
+  render();
+})();
+</script>
+</body>
+</html>
