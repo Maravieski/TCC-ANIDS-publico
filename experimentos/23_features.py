@@ -105,7 +105,7 @@ NOMES_F1 = ("media", "mediana", "minimo", "p10", "p25", "p75", "p90", "maximo",
 F2_FRAC = (1.0, 3.0, 5.0)  # 3 s é o do R2; 1 e 5 s de sensibilidade (§4.2, limiares internos)
 NOMES_F2 = ("media", "mediana", "p10", "p90", "p99", "maximo", "cv", "hurst_dfa", "hurst_rs") + \
     tuple(f"frac_gt_{x:g}" for x in F2_FRAC)
-HURST_N_MIN = 32  # o do R2; a P3 pode ajustar
+HURST_N_MIN = 96  # decisão "hurstn" (autor, DC49): 96 nas duas versões; o R2 usava 32
 MEDIDAS_F3 = ("pacotes", "bytes", "carga", "conexoes")
 RESUMOS_F3 = ("media", "mediana", "minimo", "p10", "p90", "maximo", "cv")
 CONEXOES_NA_NORMALIZADA = False  # decisão "f3": contagem de conexões é o atalho 6 em estado puro
