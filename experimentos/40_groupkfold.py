@@ -76,7 +76,7 @@ def main():
     fpr, escala = [], []
     for trat, g in df.groupby("tratamento"):
         g = g.set_index("sessao").loc[hum.index]
-        X = g[comum.colunas_de(g, comum.FAMILIAS)]
+        X = g[comum.colunas_de(g, comum.FAMILIAS, cortes=False)]
         for det in DETECTORES:
             for seed in comum.SEEDS:
                 for agrupado in (True, False):

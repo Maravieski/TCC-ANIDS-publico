@@ -113,7 +113,7 @@ def main():
     assim, nan, tarefas = [], [], []
     for trat, g in df.groupby("tratamento"):
         g = g.set_index("sessao").loc[hum.index]
-        todas = comum.colunas_de(g, comum.FAMILIAS)
+        todas = comum.colunas_de(g, comum.FAMILIAS, cortes=False)
         for c in todas:
             f = comum._escala(c)
             x = g[c].astype(float).dropna()

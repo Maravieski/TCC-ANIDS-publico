@@ -93,7 +93,7 @@ def main():
 
     # 1. A de Vargha & Delaney, features de sessão
     ses = {o: tabela("hibridos_{}.csv.gz", o) for o in OPCOES}
-    cols = comum.colunas_de(ses["A"], FAMILIAS)
+    cols = comum.colunas_de(ses["A"], FAMILIAS, cortes=False)
     r1 = comparar(ses, ["segmentacao", "tau", "tratamento"], cols).assign(tabela="sessao")
     # A2: unidades (conexões ou páginas), distribuições não pareadas
     a2 = {o: tabela("a2_hibridos_{}.csv.gz", o) for o in OPCOES}

@@ -646,11 +646,29 @@ BASELINES = ("f2_cv", "f2_hurst_rs", "f2_frac_gt_3", "f2_maximo",     # as quatr
              "f1_mediana", "f3_bytes_mediana", "f4_bytes")            # decisão "baselines"
 
 
-def colunas_de(df, familias, bulk=False):
-    """Colunas das famílias (prefixo = família, §4.6), sem variações e sem colunas só NaN."""
+# decisão "cortes" (autor, DC50; §4.2): saem da grade as colunas que a 24_eda.ipynb
+# propôs (resultados/24_eda/cortes_propostos.csv). As 6 de bulk saem por COLUNAS_BULK
+# (atalho 11) e voltam na robustez "atalho11"; as 14 abaixo saem sempre.
+CORTES = (
+    "f1_burstiness", "f4_pacotes_s",                                   # redundantes (fórmula)
+    "f5_header_len_media", "f5_header_len_desvio", "f5_seg_size_avg_media", "f5_seg_size_avg_desvio",
+    "f5_subflow_pkts_media", "f5_subflow_pkts_desvio", "f5_subflow_byts_media", "f5_subflow_byts_desvio",
+    "f5_psh_flags_desvio",                                             # redundante só nos humanos
+    "f5_urg_flags_media", "f5_urg_flags_desvio",                       # constantes
+    "f1_sampen_m2",                                                    # indefinida em mais da metade
+)
+
+
+def colunas_de(df, familias, bulk=False, cortes=True):
+    """Colunas das famílias (prefixo = família, §4.6), sem variações e sem colunas só NaN.
+
+    `cortes=False` mantém as colunas da decisão "cortes"; só os testes registrados antes
+    dela (32, 40 e 41) usam, para reproduzir os números do protocolo."""
     cols = [c for c in df.columns if c.split("_")[0] in familias]
     if not bulk:
         cols = [c for c in cols if not any(b in c for b in COLUNAS_BULK)]
+    if cortes:
+        cols = [c for c in cols if c not in CORTES]
     return [c for c in cols if df[c].notna().any()]
 
 
