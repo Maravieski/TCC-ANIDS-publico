@@ -37,7 +37,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.covariance import LedoitWolf
+from sklearn.covariance import EmpiricalCovariance, LedoitWolf
+from sklearn.decomposition import PCA
 from sklearn.ensemble import IsolationForest, RandomForestClassifier
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import (GroupKFold, KFold, StratifiedGroupKFold,
@@ -632,6 +633,12 @@ COLUNAS_S2C_A2 = ("pkts", "bytes", "pkt_len_max", "pkt_len_min", "pkt_len_mean",
                   "iat_tot", "iat_max", "iat_min", "iat_mean", "iat_std", "psh_flags", "urg_flags", "init_win_byts",
                   "seg_size_avg", "pkts_s", "byts_b_avg", "pkts_b_avg", "blk_rate_avg", "subflow_pkts", "subflow_byts")
 DETECTORES = ("if", "lof", "ocsvm", "gauss")
+# Gaussiano (decisão "gauss", §4.4): quatro formas da covariância. "gauss" aponta para a
+# principal, escolhida pela regra só com humanos (42_gaussiano.py) antes do pré-registro;
+# as outras três rodam como sensibilidade ("gauss_<forma>").
+GAUSS_FORMAS = ("lw", "diag", "pca", "pinv")   # A Ledoit-Wolf, B diagonal, C componentes, D pseudo-inversa
+GAUSS_PRINCIPAL = "lw"     # provisório até o teste do 42_gaussiano.py
+GAUSS_PCA_FRACAO = None    # fração da variância guardada pela C; None dá erro até o autor fixar
 SUPERVISIONADO = "rf"
 AGREGACOES = ("media", "maximo")     # decisão "agreg": as duas, como configurações
 TAU_NUCLEO = 1.0
@@ -671,6 +678,44 @@ def preparar(X_tr, X_te):
     return ((a - mu) / dp).to_numpy(), ((b - mu) / dp).to_numpy()
 
 
+def mahalanobis(a, b, forma, fracao=None):
+    """Distância de Mahalanobis ao quadrado das linhas de b à nuvem a (já padronizada
+    por `preparar`), com a covariância na forma pedida (decisão "gauss", §4.4).
+
+    lw   Ledoit-Wolf: encolhimento automático para a identidade escalada.
+    diag só a diagonal: com as colunas padronizadas no treino, soma dos z².
+    pca  componentes principais guardando `fracao` da variância (padrão GAUSS_PCA_FRACAO),
+         covariância completa nos componentes; o que fica fora deles não conta.
+    pinv pseudo-inversa da covariância amostral: direções sem variância são ignoradas
+         (autovalor abaixo da tolerância do posto do numpy, maior autovalor · max(n, p) · eps).
+    """
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    if forma == "lw":
+        return LedoitWolf().fit(a).mahalanobis(b)
+    if forma == "diag":
+        dp = a.std(axis=0)
+        dp[dp == 0] = 1.0
+        return (((b - a.mean(axis=0)) / dp) ** 2).sum(axis=1)
+    if forma == "pca":
+        fracao = GAUSS_PCA_FRACAO if fracao is None else fracao
+        if fracao is None:
+            raise NotImplementedError("fração da variância da variante C ainda não fixada (§4.4)")
+        pca = PCA(n_components=fracao, svd_solver="full").fit(a)
+        return EmpiricalCovariance().fit(pca.transform(a)).mahalanobis(pca.transform(b))
+    if forma == "pinv":
+        mu = a.mean(axis=0)
+        val, vec = np.linalg.eigh(np.cov(a - mu, rowvar=False, bias=True))
+        ok = val > val.max() * max(a.shape) * np.finfo(float).eps
+        z = (b - mu) @ vec[:, ok]
+        return (z ** 2 / val[ok]).sum(axis=1)
+    raise ValueError(forma)
+
+
+def componentes_pca(a, fracao):
+    """Quantos componentes principais guardam `fracao` da variância de a (padronizada)."""
+    return PCA(n_components=fracao, svd_solver="full").fit(np.asarray(a, float)).n_components_
+
+
 def pontuador(nome, seed, prep=None):
     """pontuar(X_treino, y_treino, X_teste) -> scores (maior = mais bot), default do sklearn (§4.4).
 
@@ -685,8 +730,8 @@ def pontuador(nome, seed, prep=None):
             return -LocalOutlierFactor(novelty=True, n_neighbors=min(20, len(a) - 1)).fit(a).score_samples(b)
         if nome == "ocsvm":
             return -OneClassSVM().fit(a).score_samples(b)
-        if nome == "gauss":
-            return LedoitWolf().fit(a).mahalanobis(b)  # decisão "gauss"
+        if nome == "gauss" or nome.startswith("gauss_"):
+            return mahalanobis(a, b, GAUSS_PRINCIPAL if nome == "gauss" else nome.removeprefix("gauss_"))
         if nome == "rf":
             return RandomForestClassifier(random_state=seed).fit(a, y_tr).predict_proba(b)[:, 1]
         raise ValueError(nome)
