@@ -74,7 +74,13 @@ páginas de cada híbrido. --amostra N limita a N pares por tipo (teste);
 --controle C troca o CONTROLE dos pcaps; --tipos HB,BH e --series pausa_carga
 limitam os tipos (por prefixo) e as séries escritas (teste do 32_controle.py).
 
+--ociosidade: referência de plausibilidade da emenda (DC43), só humanos limpos reais,
+nos dois receptores: quanto tempo uma conexão fica ociosa entre páginas antes de ser
+usada (preconexão aberta numa página e usada na seguinte) ou reaproveitada
+(keep-alive com conteúdo em duas páginas). Saída em ociosidade_real.csv.
+
 Rodar: python experimentos/31_hibridos.py [--receptor corte_com_fundo] [--pcaps [--amostra N] [--controle C] [--tipos T] [--series S]]
+       python experimentos/31_hibridos.py --ociosidade
 """
 
 import filecmp
@@ -314,8 +320,38 @@ def escrever(rec, esperas, serie, fundo, controle, destino):
     return ini
 
 
+def ociosidade_real():
+    """Ociosidade das conexões entre páginas nos humanos limpos reais (s), por receptor."""
+    cat = comum.catalogo()
+    pag = pd.read_csv(DIR_PAGINAS / "paginas.csv")
+    linhas = []
+    for receptor in RECEPTORES:
+        for s in cat.index[cat["tipo"] == "humano"]:
+            x = Sessao(cat.loc[s], pag, receptor)
+            if not x.limpa:
+                continue
+            for c in np.unique(x.conexao[x.conexao >= 0]):
+                m = np.flatnonzero(x.conexao == c)
+                m = m[np.argsort(x.ticks[m])]
+                p = m[x.payload[m]]
+                if not len(p):
+                    continue
+                if x.pg[m[0]] < x.pg[p[0]]:
+                    linhas.append((receptor, s, "preconexao", (x.ticks[p[0]] - x.ticks[m[0]]) / 1e6))
+                tp, pgp = x.ticks[p], x.pg[p]
+                linhas.extend((receptor, s, "keep_alive", (tp[i] - tp[i - 1]) / 1e6)
+                              for i in range(1, len(p)) if pgp[i] != pgp[i - 1])
+    d = pd.DataFrame(linhas, columns=["receptor", "sessao", "tipo", "ociosa_s"])
+    r = d.groupby(["receptor", "tipo"])["ociosa_s"].describe(percentiles=[.1, .5, .9])
+    r.to_csv(DIR_SAIDA / "ociosidade_real.csv", float_format="%.3f")
+    print(r.round(1).to_string())
+
+
 def main():
     arg = lambda k, padrao: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else padrao
+    if "--ociosidade" in sys.argv:
+        ociosidade_real()
+        return
     receptor = arg("--receptor", "corte")
     assert receptor in RECEPTORES, receptor
     com_fundo = receptor == "corte_com_fundo"
