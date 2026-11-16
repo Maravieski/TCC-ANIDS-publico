@@ -35,7 +35,11 @@ Saídas em experimentos/resultados/21_fluxos/: corte/, sem_corte/, corte_com_fun
 CSV por sessão; os pcaps recortados ficam em pcap/, fora do git), sessoes.csv,
 checagem_coleta.csv.
 
-Rodar: python experimentos/21_fluxos.py [--so-sem-dup]
+Conferência do DC49 (`--conferir-fundo`): o corte_com_fundo novo tem de ser idêntico,
+byte a byte, ao corte de antes da retirada do fundo, lido do git (REV_ANTES_DO_FUNDO),
+nas versões com e sem a contagem dupla. Prova que tirar o fundo só mexeu onde devia.
+
+Rodar: python experimentos/21_fluxos.py [--so-sem-dup | --conferir-fundo]
 """
 
 import filecmp
@@ -95,7 +99,30 @@ def sem_dup(tarefas):
     return [(pcap, csv.parent.parent / f"{csv.parent.name}_sem_dup" / csv.name) for pcap, csv in tarefas]
 
 
+REV_ANTES_DO_FUNDO = "55f3b12~1"  # último commit com o corte ainda com o fundo (DC49)
+
+
+def conferir_fundo():
+    """corte_com_fundo atual contra o corte do git antes da retirada do fundo, byte a byte."""
+    import subprocess
+    cat = comum.catalogo()
+    dif = []
+    for v in ("corte", "corte_sem_dup"):
+        for s in cat.index:
+            novo = (DIR_SAIDA / v.replace("corte", "corte_com_fundo") / f"{s}.csv").read_bytes()
+            velho = subprocess.run(["git", "show", f"{REV_ANTES_DO_FUNDO}:experimentos/resultados/21_fluxos/{v}/{s}.csv"],
+                                   capture_output=True, check=True, cwd=comum.RAIZ).stdout
+            if novo != velho:
+                dif.append((v, s))
+    n = 2 * len(cat)
+    print(f"corte_com_fundo idêntico ao corte de {REV_ANTES_DO_FUNDO} byte a byte em {n - len(dif)} de {n} CSVs"
+          f"{'; diferentes: ' + str(dif[:5]) if dif else ''}")
+
+
 def main():
+    if "--conferir-fundo" in sys.argv:
+        conferir_fundo()
+        return
     if "--so-sem-dup" in sys.argv:
         # só a versão corrigida, sobre os pcaps recortados que já existem
         cat = comum.catalogo()
