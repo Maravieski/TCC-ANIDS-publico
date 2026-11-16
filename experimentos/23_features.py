@@ -671,7 +671,7 @@ def checar_nolds(cat):
 def main_hibridos():
     """Extração dos híbridos de cada versão escrita pelo 31_hibridos.py --pcaps."""
     todas = pd.read_csv(DIR_SAIDA / "features.csv.gz", low_memory=False)
-    colunas = [c for c in real.columns if c[:3] in ("f1_", "f2_", "f3_", "f4_", "f5_", "ata", "sen", "met")
+    colunas = [c for c in todas.columns if c[:3] in ("f1_", "f2_", "f3_", "f4_", "f5_", "ata", "sen", "met")
                and not c.startswith("atalho10")]
     chave = ["segmentacao", "tau", "tratamento"]
     so = sys.argv[sys.argv.index("--versao") + 1].split(",") if "--versao" in sys.argv else None
