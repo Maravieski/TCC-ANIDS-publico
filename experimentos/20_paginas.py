@@ -31,10 +31,16 @@ Checagens:
 Saídas em experimentos/resultados/20_paginas/: eventos.csv, sessoes.csv,
 paginas.csv, checagem_bots.csv.
 
-Rodar: python experimentos/20_paginas.py
+--descritivos: fatos do catálogo de atalhos (§7) contados no pcap da coleta, sem
+detector: GETs de attempt.php por sessão de bot (atalho 7, o bot segue o redirect e
+pede a página de novo) e sessões com payload cliente→servidor por tipo (atalho 1).
+Saída em descritivos_atalhos.csv; não mexe nas outras saídas.
+
+Rodar: python experimentos/20_paginas.py [--descritivos]
 """
 
 import re
+import sys
 from urllib.parse import parse_qs
 
 import numpy as np
@@ -183,7 +189,26 @@ def checagem_bots(cat, pag):
     return pd.DataFrame(linhas)
 
 
+def descritivos():
+    from collections import Counter
+    cat = comum.catalogo()
+    linhas = []
+    for s, r in cat.iterrows():
+        ps = list(comum.pacotes(r["pcap"]))
+        gets = sum(1 for p in ps if not p.s2c and p.payload.startswith(b"GET /moodle/mod/quiz/attempt.php"))
+        c2s = sum(1 for p in ps if not p.s2c and p.n_payload)
+        linhas.append(dict(sessao=s, tipo=r["tipo"], gets_attempt=gets, pacotes_c2s_com_payload=c2s))
+    d = pd.DataFrame(linhas)
+    d.to_csv(DIR_SAIDA / "descritivos_atalhos.csv", index=False)
+    print("GETs de attempt.php por sessão de bot:", dict(Counter(d.loc[d["tipo"] == "bot", "gets_attempt"])))
+    print("sessões com payload cliente→servidor:",
+          d.groupby("tipo")["pacotes_c2s_com_payload"].apply(lambda x: f"{(x > 0).sum()} de {len(x)}").to_dict())
+
+
 def main():
+    if "--descritivos" in sys.argv:
+        descritivos()
+        return
     cat = comum.catalogo()
     eventos, sessoes, paginas = [], [], []
     for _, r in cat.iterrows():
