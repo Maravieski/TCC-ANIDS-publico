@@ -791,6 +791,10 @@ def configuracoes():
         for ag in AGREGACOES:
             out += [dict(base, eixo="A2", segmentacao=seg, tau=tau, tratamento=trat, familias=(), detector=d, agreg=ag)
                     for d in dets]
+    # sensibilidade da forma do Gaussiano (decisão "atalhos", parte 2): as 3 formas reserva
+    # em cada configuração do núcleo em que o Gaussiano roda; nunca nas de robustez
+    out += [dict(c, detector=f"gauss_{f}", nome=f"gauss_{f}") for c in list(out)
+            if c["detector"] == "gauss" for f in GAUSS_FORMAS if f != GAUSS_PRINCIPAL]
     # robustez: um eixo por vez, com "todas" e a família que a versão afeta, em todos os detectores
     def rob(nome, fams, **muda):
         for trat in ("bruta", "normalizada"):
