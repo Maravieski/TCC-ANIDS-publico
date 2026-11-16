@@ -36,7 +36,7 @@ PAGINAS_LIMPAS = [str(i) for i in range(12)]
 def esperas_humanas(cat, pag):
     """Sessão -> lista de (página, espera), em ordem, só páginas completas."""
     return {s: list(zip(d["pagina"], d["pausa_carga"]))
-            for s in cat.index[cat["tipo"] == "humano"] for d in [comum.pausas(s, pag)]}
+            for s in cat.index[cat["tipo"] == "humano"] for d in [comum.pausas(s, pag, versao="corte_com_fundo")]}
 
 
 def features(w):

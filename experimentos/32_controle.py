@@ -132,7 +132,7 @@ def main():
           "máximo dos humanos limpos reais")
     cat = comum.catalogo()
     limpos = pd.read_csv(DIR_HIB / "pares.csv").query("tipo == 'embaralhado'")["receptor"].unique()
-    real = [x for s in limpos for x in maior_ociosidade(comum.DIR_FLUXOS / "pcap" / "corte" / f"{s}.pcap")]
+    real = [x for s in limpos for x in maior_ociosidade(comum.DIR_FLUXOS / "pcap" / "corte_com_fundo" / f"{s}.pcap")]
     teto = max(real)
     print(f"  humanos limpos reais ({len(limpos)}): {np.median(real):.1f} / {np.quantile(real, .99):.1f} / {teto:.1f}")
     linhas = []

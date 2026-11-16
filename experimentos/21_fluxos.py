@@ -5,7 +5,9 @@ Implementa docs/protocolo-experimental.md §1.1 (flows na borda da tentativa).
 Os flows do CSV congelado não podem ser cortados depois de prontos (média,
 desvio e duração de um flow não se desmontam), então o corte é feito antes:
   1. para cada sessão e versão, um pcap só com os pacotes das páginas que ficam
-     (paginas.csv do 20_paginas.py): "corte" sem o resumo, "sem_corte" com ele
+     (paginas.csv do 20_paginas.py): "corte" sem o resumo, "sem_corte" com ele,
+     os dois sem o tráfego de fundo (comum.registros_de_fundo, §4.2, P4, DC49);
+     "corte_com_fundo" é o corte com o fundo (§7 atalho 9)
   2. o mesmo CICFlowMeter da coleta (python 0.5.0) roda sobre esse pcap
 
 O CICFlowMeter 0.5.0 tem uma thread de coleta de lixo que usa a hora atual
@@ -14,13 +16,14 @@ entrada dá saídas diferentes, com linhas duplicadas. O runner (comum.cicflow) 
 essa thread; os flows continuam sendo fechados por FIN, a cada 1000 pacotes e
 no fim, sempre pelo horário do pacote.
 
-O runner também roda sobre o pcap original (janela inteira da coleta): a
-versão "janela" é o atalho do pré-roll (§1.1, catálogo de atalhos §7), guardado
-para mostrar que ele existia.
+O runner também roda sobre o pcap original sem o fundo (janela inteira da
+coleta, em pcap/janela/): a versão "janela" é o atalho do pré-roll (§1.1,
+catálogo de atalhos §7), guardado para mostrar que ele existia, e difere da
+principal só no recorte.
 
 Checagens:
-  - coleta: o runner sobre o pcap original reproduz o CSV congelado, tirando
-    as linhas duplicadas
+  - coleta: o runner sobre o pcap original (com o fundo, numa pasta
+    temporária) reproduz o CSV congelado, tirando as linhas duplicadas
   - determinismo: rodar de novo dá arquivos idênticos
   - conexões partidas pelo corte (limitação): contadas por sessão e versão
 
@@ -28,7 +31,7 @@ A contagem dupla do primeiro pacote de cada flow (outro defeito do 0.5.0, DC43,
 §7 atalho 10) é corrigida numa segunda execução, em <versao>_sem_dup/; a
 original fica como a versão com o atalho. `--so-sem-dup` roda só essa parte.
 
-Saídas em experimentos/resultados/21_fluxos/: corte/, sem_corte/ e janela/ (um
+Saídas em experimentos/resultados/21_fluxos/: corte/, sem_corte/, corte_com_fundo/ e janela/ (um
 CSV por sessão; os pcaps recortados ficam em pcap/, fora do git), sessoes.csv,
 checagem_coleta.csv.
 
@@ -98,7 +101,7 @@ def main():
         cat = comum.catalogo()
         tarefas = [(DIR_SAIDA / "pcap" / v / f"{s}.pcap", DIR_SAIDA / v / f"{s}.csv")
                    for s in cat.index for v in comum.VERSOES_FLUXOS]
-        tarefas += [(cat.loc[s, "pcap"], DIR_SAIDA / "janela" / f"{s}.csv") for s in cat.index]
+        tarefas += [(DIR_SAIDA / "pcap" / "janela" / f"{s}.pcap", DIR_SAIDA / "janela" / f"{s}.csv") for s in cat.index]
         comum.cicflow_varios(sem_dup(tarefas), sem_dup=True)
         print(f"{len(tarefas)} execuções sem a contagem dupla, em <versao>_sem_dup/")
         return
@@ -110,22 +113,26 @@ def main():
     tarefas, linhas = [], []
     for s in cat.index:
         g = pag[pag["sessao"] == s]
+        fundo = comum.registros_de_fundo(cat.loc[s, "pcap"], g)
         for v in comum.VERSOES_FLUXOS:
-            ivs = intervalos(g[g["no_corte"]] if v == "corte" else g)
+            ivs = intervalos(g[g["no_corte"]] if v != "sem_corte" else g)
             pcap = DIR_SAIDA / "pcap" / v / f"{s}.pcap"
-            n = comum.recortar_pcap(cat.loc[s, "pcap"], pcap, ivs)
+            n = comum.recortar_pcap(cat.loc[s, "pcap"], pcap, ivs, None if v == "corte_com_fundo" else fundo)
             conexoes, partidas, dois_lados = conexoes_partidas(cat.loc[s, "pcap"], ivs)
             linhas.append(dict(sessao=s, tipo=cat.loc[s, "tipo"], versao=v, pacotes=n,
+                               registros_de_fundo=0 if v == "corte_com_fundo" else len(fundo),
                                conexoes_tocadas=conexoes, conexoes_partidas=partidas,
                                partidas_payload_s2c_dois_lados=dois_lados))
             (DIR_SAIDA / v).mkdir(parents=True, exist_ok=True)
             tarefas.append((pcap, DIR_SAIDA / v / f"{s}.csv"))
+        comum.recortar_pcap(cat.loc[s, "pcap"], DIR_SAIDA / "pcap" / "janela" / f"{s}.pcap", None, fundo)
 
     tmp = Path(tempfile.mkdtemp())
     (DIR_SAIDA / "janela").mkdir(parents=True, exist_ok=True)
     for s in cat.index:
-        tarefas.append((cat.loc[s, "pcap"], DIR_SAIDA / "janela" / f"{s}.csv"))
-    comum.cicflow_varios(tarefas)
+        tarefas.append((DIR_SAIDA / "pcap" / "janela" / f"{s}.pcap", DIR_SAIDA / "janela" / f"{s}.csv"))
+    (tmp / "coleta").mkdir()
+    comum.cicflow_varios(tarefas + [(cat.loc[s, "pcap"], tmp / "coleta" / f"{s}.csv") for s in cat.index])
     # versão com a correção da contagem dupla do primeiro pacote (DC43, §7 atalho 10)
     comum.cicflow_varios(sem_dup(tarefas), sem_dup=True)
 
@@ -136,7 +143,7 @@ def main():
     chk = []
     for s in cat.index:
         congelado = pd.read_csv(comum.DIR_CSV / f"{s}.csv")
-        novo = DIR_SAIDA / "janela" / f"{s}.csv"
+        novo = tmp / "coleta" / f"{s}.csv"
         chk.append(dict(sessao=s, linhas_congelado=len(congelado),
                         duplicadas_congelado=int(congelado.duplicated().sum()),
                         linhas_runner=len(pd.read_csv(novo)),
@@ -160,7 +167,8 @@ def main():
           f"{(chk['linhas_runner'] != chk['linhas_congelado'] - chk['duplicadas_congelado']).sum()} sessões fora disso")
     print(f"determinismo: {sum(iguais)}/{len(iguais)} reexecuções idênticas")
     for (t, v), g in ses.groupby(["tipo", "versao"]):
-        print(f"{t:6s} {v:9s} flows {g['flows'].sum():5d} | conexões partidas {g['conexoes_partidas'].sum():4d} "
+        print(f"{t:6s} {v:15s} fundo {g['registros_de_fundo'].sum():4d} registros em "
+              f"{(g['registros_de_fundo'] > 0).sum():2d} sessões | flows {g['flows'].sum():5d} | conexões partidas {g['conexoes_partidas'].sum():4d} "
               f"de {g['conexoes_tocadas'].sum():5d} tocadas, com payload s2c dos dois lados "
               f"{g['partidas_payload_s2c_dois_lados'].sum():3d}")
     print(f"saídas em {DIR_SAIDA.relative_to(comum.RAIZ)}/")

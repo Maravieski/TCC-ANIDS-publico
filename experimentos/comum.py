@@ -4,7 +4,8 @@
 Módulo importado por todos os scripts de experimentos/ (sem número). O porquê de
 cada regra mora em docs/protocolo-experimental.md; aqui fica só a implementação:
   - §1  leitura dos dados congelados: catálogo das 150 sessões, flows do CICFlowMeter, pacotes dos pcaps;
-        recorte de pcap na tentativa (§1.1); fim da carga e pausas por página (§4.6)
+        recorte de pcap na tentativa (§1.1); fim da carga e pausas por página (§4.6); tráfego
+        de fundo (§4.2, P4, DC49)
   - §3  folds agrupados (participante / conta de bot), 20 seeds, variante de fora
   - §2  métricas: detecção a 5% de FPR e ROC AUC por variante (média por fold); cenários
   - §4  pipeline, detectores e configurações da grade (DC44)
@@ -24,6 +25,7 @@ detector roda em dado real.
 import csv
 import json
 import os
+import re
 import struct
 import subprocess
 from collections import namedtuple
@@ -54,11 +56,14 @@ MANIFESTO = DIR_PCAP / "manifest_recorte.csv"
 BOT_SESSIONS = RAIZ / "data" / "eda" / "bot_sessions.jsonl"
 DIR_RESULTADOS = RAIZ / "experimentos" / "resultados"
 DIR_FLUXOS = DIR_RESULTADOS / "21_fluxos"  # CSVs do CICFlowMeter sobre o pcap recortado (§1.1)
-VERSOES_FLUXOS = ("corte", "sem_corte")     # com e sem o corte do resumo (§1.2)
+# com e sem o corte do resumo (§1.2), sem o tráfego de fundo; corte_com_fundo é o corte com ele (§7 atalho 9, DC49)
+VERSOES_FLUXOS = ("corte", "sem_corte", "corte_com_fundo")
 
 IP_SERVIDOR = "10.0.0.59"  # §1: direção por flow sempre pela coluna src_ip
 
 X_CARGA = 3.0  # §4.6 (DC42): silêncio que encerra a carga da página; 2 e 5 s são sensibilidade
+LIMITE_PEDIDO_S = 1.0  # §5, decisão "pedido": pedido = conexão do 303 seguinte no último 1 s da página
+RE_3XX = re.compile(rb"HTTP/1\.[01] 3\d\d ")
 
 VARIANTES = ("constante", "poisson", "gamma_lognormal")
 
@@ -139,12 +144,14 @@ def ler_flows(sessao, versao="corte", sem_dup=False):
     """Flows do CICFlowMeter de uma sessão, com a coluna booleana `fwd_e_s2c`.
 
     versao: "corte" (padrão do estudo: pcap recortado na tentativa, sem o
-    resumo), "sem_corte" (recortado na tentativa, com o resumo), "janela" (pcap
-    original, janela inteira da coleta: a versão com o atalho do pré-roll, §7)
-    ou "coleta" (CSV congelado da janela inteira, só como registro; tem 19
-    linhas duplicadas pelo bug do CICFlowMeter, §1.3). As três primeiras saem
-    do 21_fluxos.py, pelo CICFlowMeter determinístico; sem_dup=True lê a versão
-    com a correção da contagem dupla do primeiro pacote (pasta <versao>_sem_dup).
+    resumo e sem o tráfego de fundo), "sem_corte" (recortado na tentativa, com o
+    resumo, sem fundo), "corte_com_fundo" (o corte com o tráfego de fundo: §7
+    atalho 9, DC49), "janela" (pcap original sem o fundo, janela inteira da
+    coleta: a versão com o atalho do pré-roll, §7) ou "coleta" (CSV congelado da
+    janela inteira, só como registro; tem 19 linhas duplicadas pelo bug do
+    CICFlowMeter, §1.3). As quatro primeiras saem do 21_fluxos.py, pelo
+    CICFlowMeter determinístico; sem_dup=True lê a versão com a correção da
+    contagem dupla do primeiro pacote (pasta <versao>_sem_dup).
 
     Cuidado (§1): nas 48 humanas unidirecionais o fwd é servidor→cliente; nas
     bidirecionais (12 humanas e os 90 bots) o fwd é cliente→servidor. Toda coluna
@@ -213,24 +220,29 @@ def pacotes(pcap, todos=False):
                      total - ihl - doff, tcp[doff:])
 
 
-def recortar_pcap(origem, destino, intervalos):
+def recortar_pcap(origem, destino, intervalos, fora=None):
     """Copia para `destino` só os registros de `origem` com tempo em algum [a, b).
 
-    Os registros são copiados byte a byte (cabeçalho do pcap e de cada pacote),
-    sem reescrever nada. Devolve quantos pacotes ficaram.
+    intervalos=None mantém todos os tempos; `fora` é um conjunto de índices de
+    registro (na ordem do arquivo, como `pacotes(todos=True)`) que não entram
+    (tráfego de fundo, `registros_de_fundo`). Os registros são copiados byte a
+    byte (cabeçalho do pcap e de cada pacote), sem reescrever nada. Devolve
+    quantos pacotes ficaram.
     """
     b = Path(origem).read_bytes()
     fim = "<" if b[:4] in (b"\xd4\xc3\xb2\xa1", b"\x4d\x3c\xb2\xa1") else ">"
     escala = 1e9 if b[:4] in (b"\x4d\x3c\xb2\xa1", b"\xa1\xb2\x3c\x4d") else 1e6
-    iv = np.asarray(intervalos, dtype=float).reshape(-1, 2)
-    partes, n, off = [b[:24]], 0, 24
+    iv = None if intervalos is None else np.asarray(intervalos, dtype=float).reshape(-1, 2)
+    fora = fora or set()
+    partes, n, off, i = [b[:24]], 0, 24, 0
     while off + 16 <= len(b):
         seg, frac, incl, _ = struct.unpack(fim + "IIII", b[off:off + 16])
         t = seg + frac / escala
-        if ((t >= iv[:, 0]) & (t < iv[:, 1])).any():
+        if i not in fora and (iv is None or ((t >= iv[:, 0]) & (t < iv[:, 1])).any()):
             partes.append(b[off:off + 16 + incl])
             n += 1
         off += 16 + incl
+        i += 1
     Path(destino).parent.mkdir(parents=True, exist_ok=True)
     Path(destino).write_bytes(b"".join(partes))
     return n
@@ -379,8 +391,63 @@ def fim_da_carga(t, x=X_CARGA):
     return t[quebra[0]] if len(quebra) else t[-1]
 
 
-def pausas(sessao, pag, xs=(X_CARGA,)):
+def registros_de_fundo(pcap, pag_s, x=X_CARGA, limite_pedido=LIMITE_PEDIDO_S):
+    """Índices (ordem do arquivo) dos registros de tráfego de fundo de uma sessão (§4.2, P4, DC49).
+
+    pcap: o pcap original da sessão; pag_s: as páginas dela no paginas.csv
+    (todas, com e sem corte). Em cada página com payload servidor→cliente, a
+    carga acaba em `fim_da_carga` (X = 3 s), como na `pausa_carga`. Pedido da
+    página seguinte: registros sem payload do servidor da conexão do 303 que
+    fecha a página, no último `limite_pedido` s dela (a mesma regra do
+    31_hibridos.py). Fundo = as conexões com payload servidor→cliente depois do
+    fim da carga e antes do fim da página (autosave, AJAX, recarga); delas saem:
+      - todos os registros, nas duas direções, nessa janela, menos o pedido
+        (resposta, pedido do cliente, abertura, confirmações)
+      - os sem payload depois do fim da página, até o próximo payload da
+        conexão (fechamento)
+    O gatilho é só o payload servidor→cliente, visível igual nas 48 sessões
+    unidirecionais e nas 12 bidirecionais: payload cliente→servidor sozinho (o
+    keep-alive de 1 byte do navegador) só aparece nas bidirecionais e criaria
+    uma diferença entre os dois tipos de captura (P7).
+    """
+    pk = list(pacotes(pcap, todos=True))
+    t = np.array([p.t if p else np.nan for p in pk])
+    pl = np.array([bool(p and p.n_payload) for p in pk])
+    s2c_pl = np.array([bool(p and p.s2c and p.n_payload) for p in pk])
+    cli = [p.cliente if p else None for p in pk]
+    us = lambda v: int(round(v * 1e6))
+    c303 = {us(p.t): p.cliente for p in pk if p and p.s2c and p.n_payload and RE_3XX.match(p.payload)}
+    por_con = {}
+    for i in np.argsort(t, kind="stable"):
+        if cli[i] is not None:
+            por_con.setdefault(cli[i], []).append(i)
+    fora = set()
+    for r in pag_s.itertuples():
+        dentro = (t >= r.t_ini) & (t < r.t_fim)
+        tp = np.sort(t[dentro & s2c_pl])
+        if not len(tp):
+            continue
+        fc = fim_da_carga(tp, x)
+        c_fim = c303.get(us(r.t_fim))
+        pedido = lambda i: cli[i] == c_fim and t[i] >= r.t_fim - limite_pedido and not s2c_pl[i]
+        conexoes = {cli[i] for i in np.where(dentro & (t > fc) & s2c_pl)[0]}
+        for c in conexoes:
+            for i in por_con[c]:
+                if fc < t[i] < r.t_fim and not pedido(i):
+                    fora.add(int(i))
+                elif t[i] >= r.t_fim:
+                    if pl[i]:
+                        break
+                    fora.add(int(i))
+    return fora
+
+
+def pausas(sessao, pag, xs=(X_CARGA,), versao="corte"):
     """Pausas das páginas completas de uma sessão na versão com corte (§4.6).
+
+    versao: o pcap recortado lido, "corte" (sem fundo, a principal) ou
+    "corte_com_fundo"; a pausa_carga é a mesma nas duas, e a `pausa` só é a
+    do atalho 9 na com fundo (na sem fundo coincide com a pausa_carga).
 
     pag: o paginas.csv do 20_paginas.py (todas as sessões ou só esta). Uma linha
     por página completa no corte, em ordem, com k, pagina, t_ini, t_fim e, sobre
@@ -392,7 +459,7 @@ def pausas(sessao, pag, xs=(X_CARGA,)):
                      primeiro intervalo > x (DC42)
       pausa_carga    a de X_CARGA, a série da F1
     """
-    t_all = np.sort([p.t for p in pacotes(DIR_FLUXOS / "pcap" / "corte" / f"{sessao}.pcap")
+    t_all = np.sort([p.t for p in pacotes(DIR_FLUXOS / "pcap" / versao / f"{sessao}.pcap")
                      if p.s2c and p.n_payload])
     g = pag[(pag["sessao"] == sessao) & pag["no_corte"] & pag["completa"]].sort_values("k")
     linhas = []
@@ -669,7 +736,8 @@ def configuracoes():
     rob("atalho3", [todas], dado="sem_corte")
     rob("atalho2", [todas, ("f4",)], dado="janela", segmentacao="gap", tau=TAU_NUCLEO)
     rob("atalho5", [todas, ("f1",), ("f3",)], segmentacao="gap_todos", tau=TAU_NUCLEO)
-    rob("atalho9", [todas, ("f1",)], trocar=("f1_", "atalho9_f1_"), serie="pausa")
+    rob("fundo", [todas], dado="corte_com_fundo")  # §7 atalho 9 nas famílias de pacote (DC49)
+    rob("atalho9", [todas, ("f1",)], dado="corte_com_fundo", trocar=("f1_", "atalho9_f1_"), serie="pausa")
     rob("atalho10", [todas, ("f5",)], trocar=("f5_", "atalho10_f5_"))
     rob("atalho11", [todas, ("f5",)], bulk=True)
     rob("x2", [todas, ("f1",)], trocar=("f1_", "sens_x2_f1_"))

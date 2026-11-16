@@ -57,7 +57,7 @@ def medir(cat, pag):
     partes = []
     for s in cat.index:
         r = cat.loc[s]
-        d = comum.pausas(s, pag, X_CARGA)
+        d = comum.pausas(s, pag, X_CARGA, versao="corte_com_fundo")
         d.insert(1, "tipo", r["tipo"])
         d.insert(2, "variante", r["variante"])
         if r["tipo"] == "bot":
@@ -66,7 +66,7 @@ def medir(cat, pag):
         else:
             d["delay"] = np.nan
         # tipo das respostas depois da carga (só diagnóstico; a regra usa só tempo)
-        resp = [p for p in comum.pacotes(comum.DIR_FLUXOS / "pcap" / "corte" / f"{s}.pcap")
+        resp = [p for p in comum.pacotes(comum.DIR_FLUXOS / "pcap" / "corte_com_fundo" / f"{s}.pcap")
                 if p.s2c and p.n_payload and RE_RESPOSTA.match(p.payload)]
         tipos_col = []
         for _, p in d.iterrows():

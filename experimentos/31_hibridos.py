@@ -10,7 +10,12 @@ sessão (o doador, que dá o timing):
 Humano limpo = páginas 0..11 completas e sem revisita no corte (49, §5).
 
 Construção, sempre a partir do pcap recortado na versão com corte (21_fluxos.py),
-em ticks inteiros do pcap (µs) para não haver arredondamento:
+em ticks inteiros do pcap (µs) para não haver arredondamento. O receptor vem do
+corte sem o tráfego de fundo (a principal, §4.2, P4, DC49), e os pcaps vão para
+<CONTROLE>_sem_fundo; com --receptor corte_com_fundo, do corte com o fundo (a
+versão com atalho, §7 atalho 9: a geração do DC44 e do DC46), para
+<CONTROLE>_<FUNDO>. Sem o fundo no receptor, a regra FUNDO não tem o que mover e
+a série pausa coincide com a pausa_carga, então só a pausa_carga é gerada.
   - espera da página k = do fim da carga (comum.fim_da_carga, X = 3 s) até o 303
     que abre a página k + 1; na versão com atalho (série "pausa", §7 atalho 9),
     do último pacote servidor→cliente com payload
@@ -59,7 +64,8 @@ Checagens (§5, antes de qualquer detector):
   4. ordem: nenhum pacote passa o seguinte da própria conexão
 
 Saídas em experimentos/resultados/31_hibridos/: pares.csv (todos os pares do
-PAREAMENTO) e checagens.csv (uma linha por par, série e FUNDO). Com --pcaps,
+PAREAMENTO) e checagens.csv (receptor com fundo) ou checagens_sem_fundo.csv (uma
+linha por par, série e FUNDO). Com --pcaps,
 escreve em pcap/, fluxos/ e paginas/ (fora do git, como os pcaps do 21), para o
 23_features.py --hibridos: os pcaps dos híbridos do FUNDO e do CONTROLE
 escolhidos, mais uma "identidade" por receptor (a sessão com as próprias
@@ -68,7 +74,7 @@ páginas de cada híbrido. --amostra N limita a N pares por tipo (teste);
 --controle C troca o CONTROLE dos pcaps; --tipos HB,BH e --series pausa_carga
 limitam os tipos (por prefixo) e as séries escritas (teste do 32_controle.py).
 
-Rodar: python experimentos/31_hibridos.py [--pcaps [--amostra N] [--controle C] [--tipos T] [--series S]]
+Rodar: python experimentos/31_hibridos.py [--receptor corte_com_fundo] [--pcaps [--amostra N] [--controle C] [--tipos T] [--series S]]
 """
 
 import filecmp
@@ -89,20 +95,21 @@ FUNDOS = ("distancia", "proporcional", "retirar")
 FUNDO = "distancia"
 CONTROLES = ("conexao", "fundo", "cortar")
 CONTROLE = "conexao"
-LIMITE_PEDIDO_S = 1.0
+LIMITE_PEDIDO_S = comum.LIMITE_PEDIDO_S  # 1 s (decidido)
 PAREAMENTO = "mesma_prova"
 SERIES = ("pausa_carga", "pausa")  # pausa = versão com atalho (§7 atalho 9)
 PAGINAS_LIMPAS = [str(i) for i in range(12)]
 
-RE_3XX = re.compile(rb"HTTP/1\.[01] 3\d\d ")
+RE_3XX = comum.RE_3XX
+RECEPTORES = ("corte", "corte_com_fundo")
 
 
 class Sessao:
     """Pcap recortado (corte) de uma sessão receptora ou doadora, em ticks."""
 
-    def __init__(self, r, pag):
+    def __init__(self, r, pag, receptor="corte"):
         self.nome, self.tipo, self.variante, self.prova = r["sessao"], r["tipo"], r["variante"], r["prova"]
-        self.pcap = comum.DIR_FLUXOS / "pcap" / "corte" / f"{self.nome}.pcap"
+        self.pcap = comum.DIR_FLUXOS / "pcap" / receptor / f"{self.nome}.pcap"
         self.ticks, self.escala, _ = comum.registros(self.pcap)
         pk = list(comum.pacotes(self.pcap, todos=True))
         assert len(pk) == len(self.ticks)
@@ -113,7 +120,7 @@ class Sessao:
         self.conexao = np.array([codigos[c] if c else -1 for c in clientes])
         self.portas_usadas = {c[1] for c in codigos}
 
-        pz = comum.pausas(self.nome, pag)
+        pz = comum.pausas(self.nome, pag, versao=receptor)
         self.paginas = pz["pagina"].astype(str).tolist()
         self.ini = np.array([tk(x) for x in pz["t_ini"]])
         self.fim = np.array([tk(x) for x in pz["t_fim"]])
@@ -308,12 +315,18 @@ def escrever(rec, esperas, serie, fundo, controle, destino):
 
 
 def main():
+    arg = lambda k, padrao: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else padrao
+    receptor = arg("--receptor", "corte")
+    assert receptor in RECEPTORES, receptor
+    com_fundo = receptor == "corte_com_fundo"
+    series_rec = SERIES if com_fundo else ("pausa_carga",)
+    print(f"receptor: {receptor}; séries {', '.join(series_rec)}")
     cat = comum.catalogo()
     pag = pd.read_csv(DIR_PAGINAS / "paginas.csv")
     ses = {}
     for s in cat.index:
         r = cat.loc[s]
-        x = Sessao(r, pag)
+        x = Sessao(r, pag, receptor)
         if r["tipo"] == "bot" or x.limpa:
             assert x.contigua(), s
             assert len(x.ini) == 12, s
@@ -328,7 +341,7 @@ def main():
     tmp = Path(tempfile.mkdtemp())
     falhas, retirar_ok = [], True
     for x in ses.values():
-        for serie in SERIES:
+        for serie in series_rec:
             espera = (x.ticks > x.marco[serie][x.pg])
             for controle in CONTROLES:
                 for fundo in ("distancia", "proporcional"):
@@ -342,7 +355,7 @@ def main():
             escrever(x, x.espera["pausa_carga"], "pausa_carga", FUNDO, controle, tmp / "id.pcap")
             if not filecmp.cmp(x.pcap, tmp / "id.pcap", shallow=False):
                 falhas.append((x.nome, "pausa_carga", FUNDO, controle, "bytes"))
-    print(f"1. identidade: {len(ses)} receptores × 2 séries × {len(CONTROLES)} CONTROLE × 2 FUNDO, deslocamento zero, e pcap "
+    print(f"1. identidade: {len(ses)} receptores × {len(series_rec)} séries × {len(CONTROLES)} CONTROLE × 2 FUNDO, deslocamento zero, e pcap "
           f"igual byte a byte: {'ok' if not falhas else falhas[:5]}; retirar só tira a espera: {retirar_ok}")
 
     # 2 e 3, em todos os pares
@@ -352,14 +365,14 @@ def main():
         .to_csv(DIR_SAIDA / "pares.csv", index=False)
     linhas = []
     for tipo, rec, doa in lista:
-        for serie in SERIES:
+        for serie in series_rec:
             for controle in CONTROLES:
                 for fundo in FUNDOS:
                     linhas.append(dict(tipo=tipo, receptor=rec.nome, doador=doa.nome, serie=serie,
                                        controle=controle, fundo=fundo,
                                        **checar(rec, doa.espera[serie], serie, fundo, controle)))
     chk = pd.DataFrame(linhas)
-    chk.to_csv(DIR_SAIDA / "checagens.csv", index=False, float_format="%.6f")
+    chk.to_csv(DIR_SAIDA / ("checagens.csv" if com_fundo else "checagens_sem_fundo.csv"), index=False, float_format="%.6f")
     print(f"\n{len(lista)} pares ({PAREAMENTO}): " +
           ", ".join(f"{t} {n}" for t, n in pd.Series([p[0] for p in lista]).value_counts().sort_index().items()))
     print("2. fidelidade: espera medida contra a do doador; conteúdo da carga igual ao do receptor")
@@ -381,13 +394,12 @@ def main():
                   f"conexões novas {q('conexoes_novas')}")
 
     if "--pcaps" in sys.argv:
-        arg = lambda k, padrao: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else padrao
         controle = arg("--controle", CONTROLE)
         assert controle in CONTROLES, controle
         tipos = tuple(arg("--tipos", "").split(",")) if "--tipos" in sys.argv else ("",)
-        series = tuple(arg("--series", ",".join(SERIES)).split(","))
-        assert set(series) <= set(SERIES), series
-        versao = f"{controle}_{FUNDO}"
+        series = tuple(arg("--series", ",".join(series_rec)).split(","))
+        assert set(series) <= set(series_rec), series
+        versao = f"{controle}_{FUNDO}" if com_fundo else f"{controle}_sem_fundo"
         dest = DIR_SAIDA / "pcap" / versao
         lista = [p for p in lista if p[0].startswith(tipos)]
         if "--amostra" in sys.argv:

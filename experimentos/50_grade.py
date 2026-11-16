@@ -33,7 +33,8 @@ import pandas as pd
 import comum
 
 DIR_FEATURES = comum.DIR_RESULTADOS / "23_features"
-VERSAO_HIBRIDOS = "conexao_distancia"
+VERSAO_HIBRIDOS = "conexao_sem_fundo"            # receptores sem o fundo (principal, DC49)
+VERSAO_HIBRIDOS_COM_FUNDO = "conexao_distancia"  # receptores com o fundo (§7 atalho 9)
 D = {}  # tabelas compartilhadas com os processos filhos
 
 
@@ -59,7 +60,7 @@ def tabelas(c):
         r = filtrar(D["a1"], c)
         r = r[r["tratamento"] == c["tratamento"]].set_index("sessao")
         h = D["hib"]
-        if len(h) and c["dado"] == "corte":
+        if len(h) and c["dado"] in ("corte", "corte_com_fundo"):
             h = filtrar(h, c)
             h = h[(h["tratamento"] == c["tratamento"]) & (h["serie"] == c["serie"])].set_index("sessao")
         else:
@@ -203,8 +204,11 @@ def main():
     else:
         D["a1"] = pd.read_csv(DIR_FEATURES / "features.csv.gz", low_memory=False)
         D["a2"] = pd.read_csv(DIR_FEATURES / "a2.csv.gz", low_memory=False)
-        D["hib"] = pd.read_csv(DIR_FEATURES / f"hibridos_{VERSAO_HIBRIDOS}.csv.gz", low_memory=False)
-        D["a2hib"] = pd.read_csv(DIR_FEATURES / f"a2_hibridos_{VERSAO_HIBRIDOS}.csv.gz", low_memory=False)
+        ler = lambda nome, v, dado: pd.read_csv(DIR_FEATURES / f"{nome}_{v}.csv.gz", low_memory=False).assign(dado=dado)
+        D["hib"] = pd.concat([ler("hibridos", VERSAO_HIBRIDOS, "corte"),
+                              ler("hibridos", VERSAO_HIBRIDOS_COM_FUNDO, "corte_com_fundo")], ignore_index=True)
+        D["a2hib"] = pd.concat([ler("a2_hibridos", VERSAO_HIBRIDOS, "corte"),
+                                ler("a2_hibridos", VERSAO_HIBRIDOS_COM_FUNDO, "corte_com_fundo")], ignore_index=True)
         D["seeds"] = comum.SEEDS
         cfg = comum.configuracoes()
         saida = comum.DIR_RESULTADOS / "50_grade"

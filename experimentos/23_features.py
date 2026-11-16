@@ -5,8 +5,9 @@ Implementa docs/protocolo-experimental.md §4.6 (o que o 23 gera), com §1.1
 (tentativa), §1.2 (corte do resumo), §4.3 (segmentação), §4.5 (bruta e
 normalizada) e §7 (versões com atalho).
 
-Combinações (§4.6): dado × segmentação × tratamento, menos a janela com oráculo = 76.
-  dado          corte (principal), sem_corte (§1.2), janela (pcap da coleta inteiro, §7 atalho 2)
+Combinações (§4.6): dado × segmentação × tratamento, menos a janela com oráculo = 102.
+  dado          corte (principal), sem_corte (§1.2), janela (pcap da coleta inteiro, §7 atalho 2),
+                os três sem o tráfego de fundo; corte_com_fundo (o corte com ele, §7 atalho 9, DC49)
   segmentação   oraculo (paginas.csv do 20_paginas.py); gap com τ em TAUS, só pacotes
                 com payload; gap_todos, a mesma lista de τ com todos os pacotes (§7 atalho 5)
   tratamento    bruta (todos os pacotes servidor→cliente) e normalizada (só os com payload)
@@ -55,8 +56,9 @@ Tabela do A2 (a2.csv.gz): coluna cic = "sem_dup" ou "original" para os flows do
 CICFlowMeter (bruta) e "pagina" para as unidades por página da normalizada, uma
 por página em cada segmentação.
 
-Checagens: a série do oráculo no corte é a do comum.pausas; a F1 com a pausa
-bate com as features do 25_testes_pausa.py; SampEn contra uma implementação
+Checagens: a série do oráculo no corte e no corte_com_fundo é a do
+comum.pausas; sem o fundo, a pausa do atalho 9 coincide com a pausa_carga; a F1
+com a pausa (corte_com_fundo) bate com as features do 25_testes_pausa.py; SampEn contra uma implementação
 direta; Hurst em séries com resposta conhecida; SampEn, DFA e R/S contra o
 nolds, quando ele está no ambiente (só para esta checagem, fora do
 requirements.txt); colunas_s2c contra o CICFlowMeter, conexão a conexão, com e
@@ -64,7 +66,8 @@ sem a contagem dupla; número de pausas e NaN por segmentação (medida, sem
 comparar classes).
 
 Híbridos (--hibridos): a mesma extração sobre os pcaps do 31_hibridos.py --pcaps,
-só na versão corte, nas 13 segmentações e nos 2 tratamentos, sem o atalho 10. A
+só na versão corte (dado = corte nas versões *_sem_fundo, de receptores sem o
+fundo; corte_com_fundo nas outras), nas 13 segmentações e nos 2 tratamentos, sem o atalho 10. A
 linha do híbrido traz tipo = "hibrido", variante = tipo do par (HB-*, BH,
 embaralhado) e as colunas serie, receptor e doador. Checagem: cada sessão
 reconstruída com as próprias esperas ("identidade") dá as features da sessão real.
@@ -90,7 +93,7 @@ DIR_SAIDA = comum.DIR_RESULTADOS / "23_features"
 DIR_PAGINAS = comum.DIR_RESULTADOS / "20_paginas"
 DIR_HIBRIDOS = comum.DIR_RESULTADOS / "31_hibridos"
 
-DADOS = ("corte", "sem_corte", "janela")
+DADOS = ("corte", "sem_corte", "janela", "corte_com_fundo")
 TAUS = (0.5, 1.0, 2.0, 3.0, 5.0, 10.0)
 TRATAMENTOS = ("bruta", "normalizada")
 SERIES_F1 = {  # prefixo da coluna: (medida, X)
@@ -567,20 +570,20 @@ def extrair_versao(r, dado, pcap, pags_o, fl, fl_at):
 
 def extrair_sessao(r, pag_s):
     """Linhas da sessão real (uma por combinação), flows do A2 e as pausas do oráculo no corte (checagem)."""
-    linhas, a2, oraculo_corte = [], [], None
+    linhas, a2, oraculo_corte = [], [], {}
     for dado in DADOS:
+        pcap = comum.DIR_FLUXOS / "pcap" / dado / f"{r['sessao']}.pcap"
         if dado == "janela":
-            pcap, pags_o = r["pcap"], None
+            pags_o = None
         else:
-            pcap = comum.DIR_FLUXOS / "pcap" / dado / f"{r['sessao']}.pcap"
             pags_o = (pag_s if dado == "sem_corte" else pag_s[pag_s["no_corte"]]).sort_values("k")
         fl = fluxos_s2c(comum.ler_flows(r["sessao"], dado, sem_dup=CIC_SEM_DUP))
         fl_at = fluxos_s2c(comum.ler_flows(r["sessao"], dado, sem_dup=not CIC_SEM_DUP))
         ls, tabs, oraculo = extrair_versao(r, dado, pcap, pags_o, fl, fl_at)
         linhas += ls
         a2 += tabs
-        if dado == "corte":
-            oraculo_corte = oraculo
+        if dado in ("corte", "corte_com_fundo"):
+            oraculo_corte[dado] = oraculo
     return linhas, pd.concat(a2, ignore_index=True), oraculo_corte
 
 
@@ -591,7 +594,8 @@ def extrair_hibrido(args):
     r = dict(sessao=nome, tipo="hibrido", variante=tipo, prova=g["prova"].iloc[0])
     pcap = DIR_HIBRIDOS / "pcap" / versao / f"{nome}.pcap"
     fl = fluxos_s2c(comum.ler_csv_flows(DIR_HIBRIDOS / "fluxos" / versao / f"{nome}.csv"))
-    ls, tabs, _ = extrair_versao(r, "corte", pcap, g.sort_values("k"), fl, pd.DataFrame(columns=list(COLUNAS_S2C)))
+    dado = "corte" if versao.endswith("_sem_fundo") else "corte_com_fundo"
+    ls, tabs, _ = extrair_versao(r, dado, pcap, g.sort_values("k"), fl, pd.DataFrame(columns=list(COLUNAS_S2C)))
     return pd.DataFrame(ls).assign(serie=serie, receptor=receptor, doador=doador), \
         pd.concat(tabs, ignore_index=True).assign(serie=serie, receptor=receptor, doador=doador)
 
@@ -666,8 +670,7 @@ def checar_nolds(cat):
 
 def main_hibridos():
     """Extração dos híbridos de cada versão escrita pelo 31_hibridos.py --pcaps."""
-    real = pd.read_csv(DIR_SAIDA / "features.csv.gz", low_memory=False)
-    real = real[real["dado"] == "corte"]
+    todas = pd.read_csv(DIR_SAIDA / "features.csv.gz", low_memory=False)
     colunas = [c for c in real.columns if c[:3] in ("f1_", "f2_", "f3_", "f4_", "f5_", "ata", "sen", "met")
                and not c.startswith("atalho10")]
     chave = ["segmentacao", "tau", "tratamento"]
@@ -677,6 +680,7 @@ def main_hibridos():
         if so and versao not in so:
             continue
         pag = pd.read_csv(arq)
+        real = todas[todas["dado"] == ("corte" if versao.endswith("_sem_fundo") else "corte_com_fundo")]
         tarefas = [(n, versao, g) for n, g in pag.groupby("sessao", sort=False)]
         with multiprocessing.Pool(max(1, (os.cpu_count() or 2) // 2)) as pool:
             saidas = pool.map(extrair_hibrido, tarefas, chunksize=8)
@@ -715,42 +719,46 @@ def main():
         print(f"colunas_s2c contra o CICFlowMeter {'sem a duplicata' if sem_dup else 'original'}, "
               f"{n} conexões: diferença relativa máxima {pior:.2e} ({nome})")
     pag = pd.read_csv(DIR_PAGINAS / "paginas.csv")
-    linhas, a2, dif_max = [], [], 0.0
+    linhas, a2, dif_max, dif_fundo = [], [], 0.0, 0.0
     for s in cat.index:
         r = cat.loc[s]
         ls, fl, pz = extrair_sessao(r, pag[pag["sessao"] == s])
         linhas += ls
         a2.append(fl)
-        ref = comum.pausas(s, pag)
-        assert len(ref) == len(pz), s
-        dif_max = max(dif_max, np.abs(ref["pausa_carga"].to_numpy() - pz["f1_"].to_numpy()).max(),
-                      np.abs(ref["pausa"].to_numpy() - pz["atalho9_f1_"].to_numpy()).max())
+        for dado, oz in pz.items():
+            ref = comum.pausas(s, pag, versao=dado)
+            assert len(ref) == len(oz), s
+            dif_max = max(dif_max, np.abs(ref["pausa_carga"].to_numpy() - oz["f1_"].to_numpy()).max(),
+                          np.abs(ref["pausa"].to_numpy() - oz["atalho9_f1_"].to_numpy()).max())
+        dif_fundo = max(dif_fundo, np.abs(pz["corte"]["f1_"].to_numpy() - pz["corte"]["atalho9_f1_"].to_numpy()).max(),
+                        np.abs(pz["corte"]["f1_"].to_numpy() - pz["corte_com_fundo"]["f1_"].to_numpy()).max())
     df = pd.DataFrame(linhas)
     a2 = pd.concat(a2, ignore_index=True)
-    print(f"oráculo no corte contra comum.pausas: diferença máxima {dif_max:.2e} s (pausa_carga e pausa)")
+    print(f"oráculo no corte e no corte_com_fundo contra comum.pausas: diferença máxima {dif_max:.2e} s (pausa_carga e pausa)")
+    print(f"sem o fundo, pausa = pausa_carga, e a pausa_carga não muda com o fundo: diferença máxima {dif_fundo:.2e} s")
 
     combos = df.groupby(["dado", "segmentacao", "tau", "tratamento"], dropna=False).ngroups
-    assert combos == 76 and len(df) == 76 * len(cat), (combos, len(df))
+    assert combos == 102 and len(df) == 102 * len(cat), (combos, len(df))
     cols = [c for c in df.columns if c.startswith(tuple(SERIES_F1))]
     a = df[df["tratamento"] == "bruta"][cols].to_numpy()
     b = df[df["tratamento"] == "normalizada"][cols].to_numpy()
     assert np.array_equal(a, b, equal_nan=True)
     fam = {f: sum(c.startswith(f"f{f}_") for c in df.columns) for f in range(1, 6)}
-    print(f"{len(df)} linhas = 76 combinações × {len(cat)} sessões; colunas por família "
+    print(f"{len(df)} linhas = 102 combinações × {len(cat)} sessões; colunas por família "
           + ", ".join(f"F{f} {n}" for f, n in fam.items()) + "; F1 igual na bruta e na normalizada")
 
     red = pd.read_csv(comum.DIR_RESULTADOS / "25_testes_pausa" / "redundancia.csv")
     red = red[red["medida"] == "pausa"].set_index("sessao")
-    o = df[(df["dado"] == "corte") & (df["segmentacao"] == "oraculo") & (df["tratamento"] == "bruta")]
+    o = df[(df["dado"] == "corte_com_fundo") & (df["segmentacao"] == "oraculo") & (df["tratamento"] == "bruta")]
     o = o.set_index("sessao").loc[red.index]
     dif = max(np.nanmax(np.abs(o[f"atalho9_f1_{k}"] - red[k])) for k in
               ("mediana", "cv", "p90", "maximo", "burstiness", "memoria"))
     print(f"atalho9_f1 contra o 25_testes_pausa.py (mediana, cv, p90, máximo, burstiness, memória): "
           f"diferença máxima {dif:.2e}")
 
-    # F3 contra o paginas.csv: pacotes servidor→cliente por página no oráculo, bruta
+    # F3 contra o paginas.csv (contado com o fundo): pacotes servidor→cliente por página no oráculo, bruta
     ref = pag[pag["no_corte"] & pag["completa"]].groupby("sessao")["pkts_s2c"].median()
-    print(f"F3 contra o paginas.csv (mediana de pacotes por página, oráculo, corte, bruta): diferença máxima "
+    print(f"F3 contra o paginas.csv (mediana de pacotes por página, oráculo, corte_com_fundo, bruta): diferença máxima "
           f"{np.abs(o['f3_pacotes_mediana'] - ref.loc[o.index]).max():.2e}")
 
     print("\nnúmero de pausas por sessão (p10 / mediana / p90) e NaN da SampEn m = 1 / m = 2, versão corte, bruta")
@@ -764,6 +772,7 @@ def main():
                           f"NaN {gt['f1_sampen_m1'].isna().mean():.0%}/{gt['f1_sampen_m2'].isna().mean():.0%}")
         print(f"  {nome:16s} " + "; ".join(partes))
     print("\nNaN por coluna (versão corte, oráculo, bruta):")
+    o = df[(df["dado"] == "corte") & (df["segmentacao"] == "oraculo") & (df["tratamento"] == "bruta")]
     nan = o[[c for c in df.columns if c[:2] in ("f1", "f2", "f3", "f4", "f5")]].isna().sum()
     print("  " + (", ".join(f"{k} {n}" for k, n in nan[nan > 0].items()) or "nenhum"))
     print(f"\nA2: {len(a2)} unidades (" + ", ".join(f"{c} {n}" for c, n in a2["cic"].value_counts().items()) + ")")
