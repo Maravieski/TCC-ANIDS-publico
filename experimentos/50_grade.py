@@ -96,7 +96,7 @@ def _tabelas(c):
     h = filtrar(D["a2hib"], c) if len(D["a2hib"]) else D["a2hib"]
     h = h[(h["cic"] == cic) & (h["serie"] == c["serie"])].set_index("sessao") if len(h) else h.set_index("sessao")
     bulk = c["bulk"]
-    return r, h, [x for x in comum.COLUNAS_S2C_A2 if bulk or x not in comum.COLUNAS_BULK]
+    return r, h, comum.colunas_a2(bulk)
 
 
 def pontuar_sessao(pontuar, X_tr, y, X_te, agreg):

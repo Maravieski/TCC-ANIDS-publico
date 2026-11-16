@@ -661,6 +661,16 @@ CORTES = (
 )
 
 
+# decisão "cortes" no A2 (autor, DC50): a mesma regra da 24_eda.ipynb, só humanos, nas
+# três versões do A2 (flow, página oráculo, página τ = 1 s): uma constante e 4 cópias exatas
+CORTES_A2 = ("urg_flags", "subflow_pkts", "subflow_byts", "seg_size_avg", "header_len")
+
+
+def colunas_a2(bulk=False):
+    """Colunas do A2: as do CICFlowMeter servidor→cliente, sem bulk (atalho 11) e sem os cortes."""
+    return [c for c in COLUNAS_S2C_A2 if (bulk or c not in COLUNAS_BULK) and c not in CORTES_A2]
+
+
 def colunas_de(df, familias, bulk=False, cortes=True):
     """Colunas das famílias (prefixo = família, §4.6), sem variações e sem colunas só NaN.
 
