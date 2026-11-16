@@ -81,13 +81,13 @@ PESOS_CENARIOS = {
     "realista": {"constante": 0.2, "poisson": 0.7, "gamma_lognormal": 0.1},
 }
 CENARIOS = ("pior_caso", "igualmente_comuns", "realista")
-# Pesos com híbridos: None dá erro em resumo_cenarios até a decisão "pesoshib" (§6).
-# Proposta recomendada na ficha, para trocar no pré-registro:
-PESOS_HIBRIDOS_PROPOSTA = {
+# §2, cenários com híbridos (decisão "pesoshib", DC50). Realista: os 0,1 do HB na
+# proporção dos reais, que se reescalam para 0,9; BH e embaralhado sem peso.
+# Igualmente comuns: peso igual para cada variante vista (1/8 com as 8), em resumo_cenarios.
+PESOS_HIBRIDOS = {
     "realista": {"constante": 0.18, "poisson": 0.63, "gamma_lognormal": 0.09,
                  "HB-constante": 0.02, "HB-poisson": 0.07, "HB-gamma_lognormal": 0.01},
 }
-PESOS_HIBRIDOS = None
 PRE_REGISTRO = False  # True no commit de pré-registro; o 50_grade.py recusa dado real antes disso
 
 # Contagens esperadas do dado congelado (§1); o catálogo falha se não bater.
@@ -593,8 +593,7 @@ def resumo_cenarios(deteccao):
     """Resumo entre variantes nos três cenários do §2.
 
     deteccao: {variante: taxa}. Com 2 variantes (escolha pela variante de fora),
-    os pesos são renormalizados sobre as vistas. Só cobre as variantes reais: os
-    pesos dos híbridos ainda não foram fixados (roadmap F5).
+    os pesos são renormalizados sobre as vistas. Com híbridos, usa PESOS_HIBRIDOS.
     """
     vs = set(deteccao)
     out = {"pior_caso": min(deteccao.values())}
