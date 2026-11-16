@@ -638,7 +638,7 @@ DETECTORES = ("if", "lof", "ocsvm", "gauss")
 # as outras três rodam como sensibilidade ("gauss_<forma>").
 GAUSS_FORMAS = ("lw", "diag", "pca", "pinv")   # A Ledoit-Wolf, B diagonal, C componentes, D pseudo-inversa
 GAUSS_PRINCIPAL = "lw"     # provisório até o teste do 42_gaussiano.py
-GAUSS_PCA_FRACAO = None    # fração da variância guardada pela C; None dá erro até o autor fixar
+GAUSS_PCA_FRACAO = 0.95    # fração da variância guardada pela C (autor, DC50)
 SUPERVISIONADO = "rf"
 AGREGACOES = ("media", "maximo")     # decisão "agreg": as duas, como configurações
 TAU_NUCLEO = 1.0
