@@ -12,6 +12,9 @@ Regras:
   - RF com a variante de fora: treina com 2 variantes e mede a terceira, nas 3
     combinações; os híbridos saem do RF treinado com as 3 (§3)
   - A2: score por unidade, agregado na sessão pela `agreg` da configuração
+  - baseline_melhor: cada feature do núcleo vira um baseline; com 2 variantes, escolhe a
+    de maior resumo no cenário do `criterio` e mede na terceira (coluna `feature`);
+    os híbridos usam a escolhida com as 3 variantes, como no RF
 
 Saídas em experimentos/resultados/50_grade/: metricas.csv.gz (uma linha por
 configuração, seed e variante), por_prova.csv.gz (fração acima do limiar por
@@ -120,12 +123,28 @@ def rodar_config(c):
     assert set(cols) <= set(r.columns), c
     linhas, provas = [], []
     for seed in D["seeds"]:
-        def guardar(m, so=None):
+        def guardar(m, so=None, **extra):
             for v in m["deteccao"]:
                 if so is None or v in so:
                     linhas.append(dict(id=c["id"], seed=seed, variante=v, deteccao=m["deteccao"][v], auc=m["auc"][v],
-                                       fpr=m["fpr_realizado"], limiar=m["limiar"]))
-        if c["detector"] == "baseline":
+                                       fpr=m["fpr_realizado"], limiar=m["limiar"], **extra))
+        if c["detector"] == "baseline_melhor":
+            mets = {col: comum.metricas(uma_rodada(c, seed, r, h, [col], comum.pontuar_baseline, ()))
+                    for col in cols}
+            def melhor(vistas):
+                """Maior resumo no cenário do critério; empate pela AUC média nas vistas, depois pela ordem."""
+                def chave(col):
+                    m = mets[col]
+                    return (comum.resumo_cenarios({v: m["deteccao"][v] for v in vistas})[c["criterio"]],
+                            np.mean([m["auc"][v] for v in vistas]))
+                return max(cols, key=chave)
+            for vistas, fora in comum.variantes_de_fora():
+                f = melhor(vistas)
+                guardar(mets[f], so=(fora,), feature=f)
+            if len(h):  # híbridos: a feature escolhida com as 3 variantes reais, como no RF
+                f = melhor(comum.VARIANTES)
+                guardar(mets[f], so=tuple(set(h["variante"])), feature=f)
+        elif c["detector"] == "baseline":
             oof = uma_rodada(c, seed, r, h, cols, comum.pontuar_baseline, ())
             guardar(comum.metricas(oof))
             provas += por_prova(c, seed, oof)
@@ -199,7 +218,8 @@ def main():
         D["seeds"] = comum.SEEDS[:3]
         cfg = [c for c in comum.configuracoes() if c["nome"] == "nucleo" and c["tratamento"] == "bruta" and
                (c["segmentacao"] == "flow" or (c["segmentacao"] == "oraculo" and c["familias"] in (("f1",), ("f3",))
-                                               and c["detector"] != "baseline"))]
+                                               and c["detector"] != "baseline")
+                or (c["segmentacao"] == "oraculo" and c["detector"] == "baseline_melhor"))]
         saida = comum.DIR_RESULTADOS / "50_grade_sintetico"
     else:
         D["a1"] = pd.read_csv(DIR_FEATURES / "features.csv.gz", low_memory=False)

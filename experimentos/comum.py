@@ -642,8 +642,10 @@ GAUSS_PCA_FRACAO = 0.95    # fração da variância guardada pela C (autor, DC50
 SUPERVISIONADO = "rf"
 AGREGACOES = ("media", "maximo")     # decisão "agreg": as duas, como configurações
 TAU_NUCLEO = 1.0
+# decisão "baselines" (autor, DC50): A, lista curta fixada (as quatro do R2 e uma por família
+# nova), e B, a melhor feature única escolhida pela variante de fora ("baseline_melhor")
 BASELINES = ("f2_cv", "f2_hurst_rs", "f2_frac_gt_3", "f2_maximo",     # as quatro do R2
-             "f1_mediana", "f3_bytes_mediana", "f4_bytes")            # decisão "baselines"
+             "f1_mediana", "f3_bytes_mediana", "f4_bytes")            # uma por família nova
 
 
 # decisão "cortes" (autor, DC50; §4.2): saem da grade as colunas que a 24_eda.ipynb
@@ -780,6 +782,10 @@ def configuracoes():
                 out += [dict(base, segmentacao=seg, tau=tau, tratamento=trat, familias=f, detector=d) for d in dets]
             out += [dict(base, segmentacao=seg, tau=tau, tratamento=trat, familias=(b.split("_")[0],),
                          detector="baseline", baseline=b) for b in BASELINES]
+            # decisão "baselines", parte B: a melhor feature única, escolhida com 2 variantes
+            # e medida na terceira, uma escolha por cenário (critério)
+            out += [dict(base, segmentacao=seg, tau=tau, tratamento=trat, familias=FAMILIAS,
+                         detector="baseline_melhor", criterio=cen) for cen in CENARIOS]
     # A2: bruta = flows; normalizada = páginas, em cada segmentação
     for seg, tau, trat in (("flow", None, "bruta"), ("oraculo", None, "normalizada"), ("gap", TAU_NUCLEO, "normalizada")):
         for ag in AGREGACOES:
