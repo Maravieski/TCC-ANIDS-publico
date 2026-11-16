@@ -791,9 +791,13 @@ def configuracoes():
         for ag in AGREGACOES:
             out += [dict(base, eixo="A2", segmentacao=seg, tau=tau, tratamento=trat, familias=(), detector=d, agreg=ag)
                     for d in dets]
+    # controles B e C do TCP nos HB (decisão "atalhos", parte 3): só avaliação, no núcleo,
+    # menos as configurações só com F1, que não mudam por construção (§5, teste do DC46)
+    for c in out:
+        c["controles"] = c["familias"] != ("f1",)
     # sensibilidade da forma do Gaussiano (decisão "atalhos", parte 2): as 3 formas reserva
     # em cada configuração do núcleo em que o Gaussiano roda; nunca nas de robustez
-    out += [dict(c, detector=f"gauss_{f}", nome=f"gauss_{f}") for c in list(out)
+    out += [dict(c, detector=f"gauss_{f}", nome=f"gauss_{f}", controles=False) for c in list(out)
             if c["detector"] == "gauss" for f in GAUSS_FORMAS if f != GAUSS_PRINCIPAL]
     # robustez: um eixo por vez, com "todas" e a família que a versão afeta, em todos os detectores
     def rob(nome, fams, **muda):
@@ -802,7 +806,7 @@ def configuracoes():
                 if nome == "atalho10" and trat != "bruta":
                     continue
                 c = {**base, "segmentacao": "oraculo", "tau": None, "tratamento": trat, "familias": f,
-                     "nome": nome, **muda}
+                     "nome": nome, "controles": False, **muda}
                 out.extend(dict(c, detector=d) for d in dets)
     todas = FAMILIAS
     rob("atalho3", [todas], dado="sem_corte")

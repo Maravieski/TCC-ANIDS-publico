@@ -12,6 +12,8 @@ Regras:
   - RF com a variante de fora: treina com 2 variantes e mede a terceira, nas 3
     combinações; os híbridos saem do RF treinado com as 3 (§3)
   - A2: score por unidade, agregado na sessão pela `agreg` da configuração
+  - controles B e C do TCP (§5): os HB gerados com eles só são avaliados, nas configurações
+    com `controles` (variante "HB-...@fundo" e "HB-...@cortar"); ficam fora dos cenários
   - baseline_melhor: cada feature do núcleo vira um baseline; com 2 variantes, escolhe a
     de maior resumo no cenário do `criterio` e mede na terceira (coluna `feature`);
     os híbridos usam a escolhida com as 3 variantes, como no RF
@@ -38,6 +40,9 @@ import comum
 DIR_FEATURES = comum.DIR_RESULTADOS / "23_features"
 VERSAO_HIBRIDOS = "conexao_sem_fundo"            # receptores sem o fundo (principal, DC49)
 VERSAO_HIBRIDOS_COM_FUNDO = "conexao_distancia"  # receptores com o fundo (§7 atalho 9)
+# controles B e C do TCP (§5, DC46), só HB e só avaliação, nas configurações com `controles`
+# (decisão "atalhos", parte 3): variante e sessão ganham o sufixo "@<controle>"
+VERSOES_CONTROLE = {"fundo": "fundo_sem_fundo", "cortar": "cortar_sem_fundo"}
 D = {}  # tabelas compartilhadas com os processos filhos
 
 
@@ -57,8 +62,23 @@ def colunas_a1(tab, c):
     return cols
 
 
+def com_controle(h, controle):
+    """HB de um controle B ou C, com sufixo na variante e na sessão para não colidir com o A."""
+    h = h[h["variante"].str.startswith("HB-")].copy()
+    h["variante"] = h["variante"] + "@" + controle
+    h["sessao"] = h["sessao"] + "@" + controle
+    return h
+
+
 def tabelas(c):
     """Matriz das sessões reais, dos híbridos e as colunas de uma configuração."""
+    r, h, cols = _tabelas(c)
+    if len(h) and not c.get("controles"):
+        h = h[~h["variante"].str.contains("@", regex=False)]
+    return r, h, cols
+
+
+def _tabelas(c):
     if c["eixo"] == "A1":
         r = filtrar(D["a1"], c)
         r = r[r["tratamento"] == c["tratamento"]].set_index("sessao")
@@ -167,6 +187,7 @@ def resumir(met, cfg):
     linhas = []
     for i, g in medias.groupby("id"):
         det = dict(zip(g["variante"], g["deteccao"]))
+        det = {v: x for v, x in det.items() if "@" not in v}  # controles B e C: só na tabela por variante
         reais = {v: x for v, x in det.items() if v in comum.VARIANTES}
         hib = {v: x for v, x in det.items() if v not in comum.VARIANTES}
         for nome, d in (("sem_hibridos", reais), ("com_hibridos", det), ("so_hibridos", hib)):
@@ -204,6 +225,9 @@ def tabelas_sinteticas(cat):
     a2["pkts"] = a2["pkts"] * np.exp(6 * a2["sessao"].map(cat["tipo"] == "bot").to_numpy())
     a2h = unidades(hib).merge(hib[["sessao", "serie", "variante", "receptor", "doador"]], on="sessao")
     a2h["pkts"] = a2h["pkts"] * np.exp(6 * (a2h["variante"] == "BH").to_numpy())
+    # controles B e C: cópias dos HB (devem dar a mesma detecção que o A)
+    hib = pd.concat([hib] + [com_controle(hib, k) for k in VERSOES_CONTROLE], ignore_index=True)
+    a2h = pd.concat([a2h] + [com_controle(a2h, k) for k in VERSOES_CONTROLE], ignore_index=True)
     return a1, hib, a2, a2h
 
 
@@ -226,9 +250,13 @@ def main():
         D["a2"] = pd.read_csv(DIR_FEATURES / "a2.csv.gz", low_memory=False)
         ler = lambda nome, v, dado: pd.read_csv(DIR_FEATURES / f"{nome}_{v}.csv.gz", low_memory=False).assign(dado=dado)
         D["hib"] = pd.concat([ler("hibridos", VERSAO_HIBRIDOS, "corte"),
-                              ler("hibridos", VERSAO_HIBRIDOS_COM_FUNDO, "corte_com_fundo")], ignore_index=True)
+                              ler("hibridos", VERSAO_HIBRIDOS_COM_FUNDO, "corte_com_fundo")]
+                             + [com_controle(ler("hibridos", v, "corte"), k) for k, v in VERSOES_CONTROLE.items()],
+                             ignore_index=True)
         D["a2hib"] = pd.concat([ler("a2_hibridos", VERSAO_HIBRIDOS, "corte"),
-                                ler("a2_hibridos", VERSAO_HIBRIDOS_COM_FUNDO, "corte_com_fundo")], ignore_index=True)
+                                ler("a2_hibridos", VERSAO_HIBRIDOS_COM_FUNDO, "corte_com_fundo")]
+                               + [com_controle(ler("a2_hibridos", v, "corte"), k) for k, v in VERSOES_CONTROLE.items()],
+                               ignore_index=True)
         D["seeds"] = comum.SEEDS
         cfg = comum.configuracoes()
         saida = comum.DIR_RESULTADOS / "50_grade"
