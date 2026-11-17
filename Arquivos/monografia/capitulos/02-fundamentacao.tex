@@ -25,7 +25,7 @@ em que $E[h(x)]$ é a profundidade média do ponto nas árvores e $c(n)$ é a pr
 
 \textbf{Local Outlier Factor (LOF).} Compara a densidade local de cada ponto, medida pela distância aos seus $k$ vizinhos mais próximos, com a densidade local desses vizinhos. Um ponto numa região muito menos densa que a dos vizinhos recebe nota alta \cite{breunig2000}.
 
-\textbf{One-Class SVM (OCSVM).} Procura, num espaço de atributos definido por um núcleo, a fronteira que contém a maior parte dos dados de treino com a maior margem possível em relação à origem. O parâmetro $\nu$ limita a fração de pontos de treino fora da fronteira; o valor padrão da biblioteca é $\nu = 0{,}5$ \cite{scholkopf2001}.
+\textbf{One-Class SVM (OCSVM).} Procura, num espaço de atributos definido por uma função de núcleo (\textit{kernel}), a fronteira que contém a maior parte dos dados de treino com a maior margem possível em relação à origem. O parâmetro $\nu$ limita a fração de pontos de treino fora da fronteira; o valor padrão da biblioteca é $\nu = 0{,}5$ \cite{scholkopf2001}.
 
 \textbf{Gaussiano.} Supõe que os humanos formam uma nuvem elíptica e usa como nota a distância de Mahalanobis ao centro,
 \begin{equation}
@@ -37,7 +37,7 @@ Para calcular essa distância, o detector precisa estimar, a partir dos humanos 
 \end{equation}
 O peso $\delta$, entre 0 e 1, é calculado a partir do próprio dado: quanto menos confiável a estimativa direta, maior o peso da versão simplificada \cite{ledoit2004}. Essa é a forma principal do Gaussiano no estudo, e três outras entram como sensibilidade (Seção~\ref{sec:detectores-desenho}).
 
-Como referência, o estudo usa também um classificador supervisionado, o Random Forest (RF), um conjunto de árvores de decisão treinadas em amostras do dado com subconjuntos aleatórios de colunas \cite{breiman2001}. O RF treina com exemplos de humanos e de bots e, por isso, não concorre à configuração final: ele mede quanto custa não ter exemplos de fraude.
+Como referência, o estudo usa também um classificador supervisionado, o Random Forest (RF), um conjunto de árvores de decisão treinadas em amostras do dado com subconjuntos aleatórios de colunas \cite{breiman2001}. O RF treina com exemplos de humanos e de bots e, por isso, não concorre à escolha do detector final do estudo (Seção~\ref{sec:final}): ele mede quanto custa não ter exemplos de fraude.
 
 \section{Ameaça interna e análise de comportamento}
 
@@ -83,11 +83,11 @@ O Quadro~\ref{qua:correlatos} resume os trabalhos mais próximos. Os seis primei
 \textbf{Trabalho} & \textbf{Sinal} & \textbf{Amostra} & \textbf{Rótulo} & \textbf{Validação} & \textbf{Resultado relatado} \\ \hline
 \citeonline{erdem2025} & dados de provas online de uma instituição & 129 registros, 40 atributos & derivado de limiares de tempo de resposta por questão, fixados com especialistas & 10 partições & XGBoost, 97,7\% de acurácia em três classes \\ \hline
 \citeonline{alsabhan2023} & notas em partes da avaliação (7WiseUp) & 110 estudantes & casos de cola inseridos de forma sintética & divisão treino e teste & LSTM, 90\% de acurácia \\ \hline
-\citeonline{garg2025} & sequência de cliques de ferramenta de quiz & 221 estudantes, 3312 pares & conluio entre pares num ambiente que o induz & 5 partições estratificadas sobre pares & RF, 98,8\% de acurácia e F1 de 82,9\% \\ \hline
+\citeonline{garg2025} & sequência de cliques de ferramenta de quiz & 221 estudantes, 3312 pares & conluio entre pares num ambiente que o induz & 5 partições estratificadas sobre pares & RF, 98,8\% de acurácia e medida F1 de 82,9\% \\ \hline
 \citeonline{balderas2021} & registros do ambiente virtual & 103 estudantes & sem rótulo verdadeiro & não se aplica (sem aprendizado) & ao menos 21 estudantes com indício \\ \hline
 \citeonline{vacariu2026} & registros do Moodle em janelas de tempo & 12 conjuntos & regras fixas & 5 partições estratificadas, 3 repetições & RF e AdaBoost melhores, com troca entre revocação e precisão \\ \hline
 \citeonline{shatnawi2025} & registros de quiz do Moodle & 438.290 registros, 1232 estudantes & casos sintéticos injetados (8 estudantes) & casos injetados & identifica a maior parte dos casos injetados \\ \hline
-\citeonline{suchacka2021} & registros HTTP de loja online & 13.395 sessões & bot ou humano & 10 partições & F1 de 0,96 a mais de 0,98 \\ \hline
+\citeonline{suchacka2021} & registros HTTP de loja online & 13.395 sessões & bot ou humano & 10 partições & medida F1 de 0,96 a mais de 0,98 \\ \hline
 \citeonline{suchacka2020} & registros HTTP & 4922 sessões & bot ou humano & treino e teste separados & acurácia de 0,91 a 0,93 \\ \hline
 \citeonline{chua2024} & registros web de comércio eletrônico & 2.591.287 registros de treino & teste rotulado por especialistas & contra especialistas & IF, 93\% de acurácia \\ \hline
 \citeonline{schummer2024} & tráfego de rede emulado & 1000 registros & anomalias geradas na emulação & validação cruzada & RF, 94,3\% de acurácia \\ \hline

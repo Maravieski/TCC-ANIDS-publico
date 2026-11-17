@@ -8,7 +8,7 @@ O estudo compara configurações de detecção sobre o mesmo dado. Uma configura
 \section{Métrica}
 \label{sec:metrica}
 
-A métrica principal é a taxa de detecção de cada variante de bot com o alarme falso travado em 5\% dos humanos. Falso positivo, aqui, é acusar um aluno honesto, por isso ele é fixado e a detecção é medida sob essa restrição. Acurácia e F1 ficam de fora porque dependem da proporção entre humanos e bots, e a proporção do dado (60 para 90) foi definida na coleta.
+A métrica principal é a taxa de detecção de cada variante de bot com o alarme falso travado em 5\% dos humanos. Falso positivo, aqui, é acusar um aluno honesto, por isso ele é fixado e a detecção é medida sob essa restrição. Acurácia e medida F1 ficam de fora porque dependem da proporção entre humanos e bots, e a proporção do dado (60 para 90) foi definida na coleta.
 
 O limiar é calculado sobre as notas dos 60 humanos fora da amostra: cada humano recebe a nota do modelo da partição em que ficou no teste, as 60 notas são juntadas, e o limiar é o maior valor que deixa no máximo $\lfloor 0{,}05 \cdot 60 \rfloor = 3$ humanos acima. Empate no limiar não é marcado, de modo que o alarme falso realizado nunca passa de 5\%. Com 60 humanos, a resolução do alarme falso é de uma sessão em 60 (cerca de 1,7 ponto percentual), e um alarme falso de 1\% não é estimável. Junto da detecção, o estudo relata a área sob a curva ROC (AUC), calculada em cada partição e depois promediada, que não depende do limiar \cite{forman2010}.
 
@@ -65,6 +65,8 @@ Antes do detector, as medidas de escala positiva (tempos, bytes, contagens, taxa
 O Gaussiano tem quatro formas de covariância: Ledoit-Wolf, só a diagonal, componentes principais com 95\% da variância e pseudoinversa. A principal foi escolhida por uma regra só com humanos (a mediana do alarme falso em humanos novos mais perto de 5\%, com preferência para Ledoit-Wolf se a diferença fosse menor que um ponto percentual). Ficou Ledoit-Wolf; as outras três rodam como sensibilidade.
 
 \textbf{Atributo único.} Dois detectores de um atributo só servem de linha de base, com nota $|x - \text{mediana}|/\text{IQR}$ calculada com os humanos de treino. O primeiro é uma lista curta fixada antes: as quatro medidas do desenho inicial (Seção~\ref{sec:trajetoria}) e uma por família nova (28 configurações). O segundo escolhe, entre todas as colunas, a de maior detecção em duas variantes e mede na terceira (12 configurações). Se uma linha de base empatar com um detector de muitas colunas, isso é achado.
+
+As combinações dos eixos acima com os valores principais de cada limiar ($\tau = 1$~s e $X = 3$~s), nos cinco detectores, mais as linhas de base, formam o \textit{núcleo} da grade: 290 configurações. As versões com atalho, as sensibilidades de limiar (Seção~\ref{sec:atalhos-desenho}) e as formas reserva do Gaussiano ficam fora do núcleo e servem para medir quanto cada escolha pesa.
 
 \section{Sessões híbridas}
 \label{sec:hibridos}

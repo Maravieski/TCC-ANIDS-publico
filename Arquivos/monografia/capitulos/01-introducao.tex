@@ -34,7 +34,7 @@ A pergunta que orienta o estudo é:
 O que faz um A-NIDS baseado em tráfego de rede separar sessões humanas de sessões automatizadas numa prova online, e o quanto esse resultado sobrevive a um adversário que não estava no treino?
 \end{citacao}
 
-O objetivo é estudar como e o que faz um A-NIDS funcionar nesse cenário. Para isso, o estudo compara, sobre um conjunto único de sessões humanas e de bots coletadas num Moodle próprio, cinco famílias de medidas (ritmo entre páginas, ritmo entre pacotes, estrutura de cada página, volume da sessão e estatísticas de fluxo), dois níveis de decisão (a sessão inteira ou cada conexão), duas formas de achar as páginas (lendo o conteúdo ou só pelo silêncio entre pacotes) e quatro detectores treinados só com humanos, com um classificador supervisionado como referência. A resposta à segunda metade da pergunta vem de sessões híbridas construídas no nível de pacote, que separam o ritmo da estrutura e simulam um bot que usa navegador.
+O objetivo é estudar como e o que faz um A-NIDS funcionar nesse cenário. Para isso, o estudo compara, sobre um conjunto único de sessões humanas e de bots coletadas num Moodle próprio, cinco famílias de medidas (ritmo entre páginas, F1; ritmo entre pacotes, F2; estrutura de cada página, F3; volume da sessão, F4; e estatísticas de fluxo, F5), dois níveis de decisão (a sessão inteira ou cada conexão), duas formas de achar as páginas (lendo o conteúdo ou só pelo silêncio entre pacotes) e quatro detectores treinados só com humanos, com um classificador supervisionado como referência. Cada combinação desses eixos é uma \textit{configuração}, e o conjunto das 750 configurações avaliadas é chamado de \textit{grade}. A resposta à segunda metade da pergunta vem de sessões híbridas construídas no nível de pacote, que separam o ritmo da estrutura e simulam um bot que usa navegador.
 
 \section{Contribuições}
 
@@ -44,7 +44,7 @@ As contribuições do trabalho são:
 	\item um conjunto de dados de tráfego de prova online com 60 sessões humanas de 33 participantes e 90 sessões de bot de três variantes de espera, todas capturadas no mesmo servidor;
 	\item uma comparação de 750 configurações de detecção com as regras de avaliação fixadas em código antes dos resultados (pré-registro);
 	\item a medida da detecção com o alarme falso travado em 5\% dos humanos, porque o alarme falso, neste problema, é acusar um aluno honesto;
-	\item um catálogo de onze atalhos, isto é, diferenças entre humano e bot que vêm da coleta, da ferramenta ou da implementação do bot, e não do comportamento, cada um com evidência e com a versão do dado que o contém guardada para mostrar seu efeito;
+	\item um catálogo de onze atalhos, isto é, diferenças entre humano e bot que vêm da coleta, da ferramenta ou da implementação do bot, e não do comportamento, numerados de 1 a 11 e listados no Apêndice~\ref{ap:atalhos}, cada um com evidência e com a versão do dado que o contém guardada para mostrar seu efeito;
 	\item sessões híbridas geradas no nível de pacote, que permitem dizer se um detector se apoia no ritmo ou na estrutura do tráfego.
 \end{itemize}
 
