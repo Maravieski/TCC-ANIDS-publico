@@ -141,10 +141,6 @@ svg text{font-family:var(--sans)}
 .thr span{position:absolute;bottom:-56px;left:-46px;font-size:36px;font-weight:700;white-space:nowrap}
 .alert{display:inline-flex;align-items:center;gap:14px;background:var(--warn-soft);border:3px solid var(--warn);border-radius:20px;padding:16px 28px;font-size:38px;font-weight:700;white-space:nowrap;margin:84px 0 0 200px}
 
-/* ---------- 11. por que é melhor ---------- */
-.checks{list-style:none;display:flex;flex-direction:column;gap:30px}
-.checks li{font-size:46px;font-weight:700;display:flex;align-items:center;gap:26px}
-.checks .tick{width:72px;height:72px;font-size:44px}
 
 /* ---------- 12. fim ---------- */
 #s-end{display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
@@ -433,43 +429,7 @@ body.static .waves path{animation:none !important;opacity:1}
   </div>
 </section>
 
-<!-- 10. Por que é melhor -->
-<section class="slide" id="s-better">
-  <h2>Por que escutar a rede</h2>
-  <div class="mapwrap" style="grid-template-columns:760px 1fr">
-    <svg class="map" viewBox="0 0 1000 720">
-      <rect x="100" y="20" width="860" height="600" rx="20" fill="var(--card)" stroke="var(--line)" stroke-width="3"/>
-      <line x1="530" y1="20" x2="530" y2="620" stroke="var(--line)" stroke-width="3" stroke-dasharray="10 10"/>
-      <line x1="100" y1="320" x2="960" y2="320" stroke="var(--line)" stroke-width="3" stroke-dasharray="10 10"/>
-      <text x="530" y="680" text-anchor="middle">invasivo  ←  →  não invasivo</text>
-      <text x="40" y="320" text-anchor="middle" transform="rotate(-90 40 320)">enxerga pouco  ←  →  enxerga bem</text>
-      <g opacity=".45">
-        <circle cx="250" cy="120" r="56" fill="var(--paper-2)"/><use href="#i-camera" x="214" y="84" width="72" height="72" style="color:var(--ink)"/>
-        <circle cx="370" cy="400" r="56" fill="var(--paper-2)"/><use href="#i-laptop" x="334" y="364" width="72" height="72" style="color:var(--ink)"/>
-        <circle cx="790" cy="490" r="56" fill="var(--paper-2)"/><use href="#i-list" x="754" y="454" width="72" height="72" style="color:var(--ink)"/>
-      </g>
-      <g>
-        <rect x="560" y="44" width="376" height="252" rx="18" fill="var(--idea-soft)" stroke="var(--idea)" stroke-width="4"/>
-        <use href="#i-server" x="700" y="74" width="96" height="96" style="color:var(--idea)"/>
-        <g class="waves" fill="none" stroke="var(--idea)" stroke-width="6" stroke-linecap="round">
-          <path d="M806 100 q 14 30 0 60"/><path d="M826 86 q 24 44 0 88"/><path d="M846 72 q 32 58 0 116"/>
-        </g>
-        <text class="lbl" x="748" y="228" text-anchor="middle" style="fill:var(--idea)">Escutar a rede</text>
-        <text class="lbl" x="748" y="266" text-anchor="middle" style="fill:var(--idea)">no servidor</text>
-      </g>
-    </svg>
-    <div>
-      <ul class="checks">
-        <li data-at="1"><span class="tick">✓</span>Sem câmera</li>
-        <li data-at="2"><span class="tick">✓</span>Nada instalado no aluno</li>
-        <li data-at="3"><span class="tick">✓</span>Funciona com a internet que o aluno já tem</li>
-      </ul>
-      <p class="small" data-at="4" style="margin-top:46px">Mais justo com quem tem menos equipamento: ODS 4 (Educação de Qualidade) e ODS 10 (Redução das Desigualdades).</p>
-    </div>
-  </div>
-</section>
-
-<!-- 11. Fim -->
+<!-- 10. Fim -->
 <section class="slide" id="s-end">
   <div class="kicker">Projeto de Formatura · Engenharia de Telecomunicações · Poli-USP</div>
   <h1>Obrigado!</h1>
