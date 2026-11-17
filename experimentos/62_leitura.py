@@ -146,6 +146,112 @@ def main():
                       "$\\rho$ de Spearman": o["rho"].map(dec), "Mesma melhor": o["mesma_melhor"].map({True: "sim", False: "não"})})
     tabela_tex(o, "dose1_cenarios", "llrl")
     print(f"tabelas da dose 1 em {DIR_SAIDA.relative_to(comum.RAIZ)}/")
+    dose2(c, det, real)
+
+
+# ---------------------------------------------------------------------------
+# Dose 2: o que faz funcionar (famílias, 2×2, versões, detectores, segmentação, A2)
+# ---------------------------------------------------------------------------
+
+def dose2(c, det, real):
+    """Tudo no realista, só variantes reais, núcleo. Asterisco: o teste corrigido com BH
+    (60_figuras/diferencas.csv, cenário realista) separa a célula da referência da tabela."""
+    dif = pd.read_csv(DIR_60 / "diferencas.csv")
+    dif = dif[dif["cenario"] == "realista"]
+    separa = {(int(a), int(b)): bool(x) for a, b, x in zip(dif["a"], dif["b"], dif["difere"])}
+    nuc = c[c["nome"] == "nucleo"]
+    dets = comum.DETECTORES + (comum.SUPERVISIONADO,)
+    hb = det[["HB-constante", "HB-poisson", "HB-gamma_lognormal"]].mean(axis=1)
+
+    def ids_a1(seg, trat, fam=None, d=None):
+        m = (nuc["eixo"] == "A1") & (nuc["segmentacao"] == seg) & (nuc["tratamento"] == trat) & nuc["detector"].isin(dets)
+        x = nuc[m]
+        if fam is not None:
+            x = x[x["rotulo"] == fam]
+        if d is not None:
+            x = x[x["detector"] == d]
+        return x
+
+    def marca(a, b, v):
+        s = pct(v)
+        return s + ("*" if separa.get((a, b)) or separa.get((b, a)) else "")
+
+    conjuntos = ["F1", "F2", "F3", "F4", "F5", "todas"] + [f"todas menos F{k}" for k in range(1, 6)]
+
+    # 1. famílias × detector (oráculo, bruta); * = separa de "todas" com o mesmo detector
+    lin = []
+    for fam in conjuntos:
+        linha = {"Features": fam}
+        for d in dets:
+            i = int(ids_a1("oraculo", "bruta", fam, d)["id"].iloc[0])
+            ref = int(ids_a1("oraculo", "bruta", "todas", d)["id"].iloc[0])
+            linha[NOMES_DET[d]] = pct(real[i]) if fam == "todas" else marca(ref, i, real[i])
+        lin.append(linha)
+    tabela_tex(pd.DataFrame(lin), "dose2_familias", "lrrrrr")
+
+    # 2. quem pega o quê: para cada família sozinha e "todas", o one-class de maior
+    # detecção no realista (oráculo, bruta), e o que ele faz nos híbridos
+    lin = []
+    for fam in ["F1", "F2", "F3", "F4", "F5", "todas"]:
+        x = ids_a1("oraculo", "bruta", fam)
+        x = x[x["detector"].isin(comum.DETECTORES)]
+        i = int(real[x["id"]].idxmax())
+        lin.append({"Features": fam, "Melhor one-class": NOMES_DET[c.at[i, "detector"]],
+                    "Bots reais (realista)": pct(real[i]), "HB (média)": pct(hb[i]),
+                    "BH": pct(det.at[i, "BH"]), "Embaralhado": pct(det.at[i, "embaralhado"])})
+    tabela_tex(pd.DataFrame(lin), "dose2_quem_pega", "llrrrr")
+
+    # 3. bruta contra normalizada (oráculo); * = o teste separa as duas
+    lin = []
+    for fam in ["F1", "F2", "F3", "F4", "F5", "todas"]:
+        linha = {"Features": fam}
+        for d in dets:
+            a = int(ids_a1("oraculo", "bruta", fam, d)["id"].iloc[0])
+            b = int(ids_a1("oraculo", "normalizada", fam, d)["id"].iloc[0])
+            linha[NOMES_DET[d]] = f"{pct(real[a])} / {marca(a, b, real[b])}"
+        lin.append(linha)
+    tabela_tex(pd.DataFrame(lin), "dose2_versoes", "lccccc")
+
+    # 4. detectores: distribuição no realista nas 50 configurações de cada um
+    lin = []
+    for d in dets:
+        ids = nuc.index[nuc["detector"] == d]
+        i = int(real[ids].idxmax())
+        lin.append({"Detector": NOMES_DET[d], "Configurações": len(ids), "Mediana": pct(real[ids].median()),
+                    "Melhor": pct(real[ids].max()), "Com 100\\%": int((real[ids] == 1).sum()),
+                    "HB na melhor": pct(hb[i])})
+    tabela_tex(pd.DataFrame(lin), "dose2_detectores", "lrrrrr")
+    contagem = dif.groupby("tabela")["difere"].agg(["sum", "size"]).reset_index()
+    nome_t = {"familias": "famílias contra todas", "bruta_normalizada": "bruta contra normalizada",
+              "detectores": "detectores entre si", "segmentacao": "oráculo contra silêncio",
+              "a1_a2": "sessão (A1) contra conexão/página (A2)", "atalhos": "atalhos contra o núcleo"}
+    contagem = pd.DataFrame({"Comparação": contagem["tabela"].map(nome_t),
+                             "Pares": contagem["size"], "O teste separa": contagem["sum"]})
+    tabela_tex(contagem, "dose2_testes", "lrr")
+
+    # 5. oráculo contra silêncio (τ = 1 s), bruta; * = o teste separa
+    lin = []
+    for fam in ["F1", "F3", "todas"]:
+        linha = {"Features": fam}
+        for d in dets:
+            a = int(ids_a1("oraculo", "bruta", fam, d)["id"].iloc[0])
+            b = int(ids_a1("gap", "bruta", fam, d)["id"].iloc[0])
+            linha[NOMES_DET[d]] = f"{pct(real[a])} / {marca(a, b, real[b])}"
+        lin.append(linha)
+    tabela_tex(pd.DataFrame(lin), "dose2_segmentacao", "lccccc")
+
+    # 6. A2 (nota por conexão ou página, agregada na sessão) contra A1 com todas as famílias
+    nome_a2 = {("flow", "media"): "conexão, média", ("flow", "maximo"): "conexão, máximo",
+               ("oraculo", "media"): "página (oráculo), média", ("oraculo", "maximo"): "página (oráculo), máximo",
+               ("gap", "media"): "página (silêncio), média", ("gap", "maximo"): "página (silêncio), máximo"}
+    a2 = nuc[(nuc["eixo"] == "A2") & nuc["detector"].isin(dets)]
+    lin = [{"Unidade": "sessão (A1, todas, bruta)",
+            **{NOMES_DET[d]: pct(real[int(ids_a1("oraculo", "bruta", "todas", d)["id"].iloc[0])]) for d in dets}}]
+    for (seg, ag), nome in nome_a2.items():
+        x = a2[(a2["segmentacao"] == seg) & (a2["agreg"] == ag)]
+        lin.append({"Unidade": nome, **{NOMES_DET[d]: pct(real[int(x.loc[x["detector"] == d, "id"].iloc[0])]) for d in dets}})
+    tabela_tex(pd.DataFrame(lin), "dose2_a2", "lrrrrr")
+    print(f"tabelas da dose 2 em {DIR_SAIDA.relative_to(comum.RAIZ)}/")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,6 @@
+Detector,Configurações,Mediana,Melhor,Com 100\%,HB na melhor
+IF,50,14,59,0,11
+LOF,50,70,100,20,4
+OCSVM,50,70,100,20,4
+Gaussiano,50,70,100,20,4
+RF,50,100,100,42,4
