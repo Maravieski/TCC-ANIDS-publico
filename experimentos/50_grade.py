@@ -26,12 +26,22 @@ por fold: entrada do teste corrigido da decisão "diferença", §2), configuraco
 três cenários em três resultados: sem, com e só híbridos). --sintetico escreve
 em 50_grade_sintetico/.
 
-Rodar: python experimentos/50_grade.py [--sintetico]
+Rodar: python experimentos/50_grade.py [--sintetico | --carga]
+
+--carga (antes do pré-registro, DC51): checagem de carga em dado real, sem detector.
+  1. estrutura: cada configuração encontra as suas sessões, colunas e híbridos nas
+     tabelas reais (carga.csv, uma linha por configuração, coluna `problema`); e quantos
+     híbridos de cada variante caem no teste em cada seed (folds.csv)
+  2. tempo: as mesmas tabelas com os valores das features trocados por ruído (o detector
+     nunca vê um valor real), uma amostra de configurações por estrato com 1 seed;
+     estima a duração da grade (tempo.csv). Métricas do ruído são descartadas.
+  Saídas em experimentos/resultados/50_grade_carga/.
 """
 
 import multiprocessing
 import os
 import sys
+import time
 
 import numpy as np
 import pandas as pd
@@ -235,12 +245,183 @@ def tabelas_sinteticas(cat):
     return a1, hib, a2, a2h
 
 
+def carregar_reais():
+    D["a1"] = pd.read_csv(DIR_FEATURES / "features.csv.gz", low_memory=False)
+    D["a2"] = pd.read_csv(DIR_FEATURES / "a2.csv.gz", low_memory=False)
+    ler = lambda nome, v, dado: pd.read_csv(DIR_FEATURES / f"{nome}_{v}.csv.gz", low_memory=False).assign(dado=dado)
+    D["hib"] = pd.concat([ler("hibridos", VERSAO_HIBRIDOS, "corte"),
+                          ler("hibridos", VERSAO_HIBRIDOS_COM_FUNDO, "corte_com_fundo")]
+                         + [com_controle(ler("hibridos", v, "corte"), k) for k, v in VERSOES_CONTROLE.items()],
+                         ignore_index=True)
+    D["a2hib"] = pd.concat([ler("a2_hibridos", VERSAO_HIBRIDOS, "corte"),
+                            ler("a2_hibridos", VERSAO_HIBRIDOS_COM_FUNDO, "corte_com_fundo")]
+                           + [com_controle(ler("a2_hibridos", v, "corte"), k) for k, v in VERSOES_CONTROLE.items()],
+                           ignore_index=True)
+    for k in ("a1", "a2", "hib", "a2hib"):
+        D[k] = D[k].copy()  # desfragmenta depois do assign/concat (só memória, não muda valor)
+
+
+# ---------------------------------------------------------------------------
+# --carga: checagem antes do pré-registro, sem detector em valor real (DC51)
+# ---------------------------------------------------------------------------
+
+PREFIXOS_FEATURE = ("f1", "f2", "f3", "f4", "f5", "atalho9", "atalho10", "sens")
+HIB_BASE = ("BH", "HB-constante", "HB-gamma_lognormal", "HB-poisson", "embaralhado")
+
+
+def esperado_hibridos(c):
+    """Variantes híbridas que a configuração deve ter (§5): só no dado com corte."""
+    if c["eixo"] == "A1" and (c["dado"] not in ("corte", "corte_com_fundo") or c["nome"] == "atalho10"):
+        return set()
+    v = set(HIB_BASE)
+    if c.get("controles"):
+        v |= {f"{x}@{k}" for x in HIB_BASE if x.startswith("HB-") for k in VERSOES_CONTROLE}
+    return v
+
+
+def checar_config(c, ref):
+    """Uma linha da carga.csv: o que a configuração encontra nas tabelas reais."""
+    cat = D["cat"]
+    r, h, cols = tabelas(c)
+    prob = []
+    sess = set(r.index)
+    if sess != set(cat.index):
+        prob.append(f"sessões: {len(sess)} de {len(cat)}")
+    if c["eixo"] == "A1" and not r.index.is_unique:
+        prob.append("sessão repetida")
+    if not cols:
+        prob.append("sem colunas")
+    falta = [x for x in cols if x not in r.columns]
+    if falta:
+        prob.append(f"colunas faltando: {falta[:5]}")
+    ok = [x for x in cols if x in r.columns]
+    so_nan = [x for x in ok if r[x].isna().all()]
+    if so_nan:
+        prob.append(f"colunas só NaN: {so_nan[:5]}")
+    X = r[ok]
+    linhas_nan = int(X.isna().all(axis=1).groupby(level=0).all().sum()) if ok else 0
+    if linhas_nan:
+        prob.append(f"{linhas_nan} sessões sem nenhum valor")
+    esp = esperado_hibridos(c)
+    var = set(h["variante"]) if len(h) else set()
+    if var != esp:
+        prob.append(f"híbridos: faltam {sorted(esp - var)}, sobram {sorted(var - esp)}")
+    n_var = h.reset_index().groupby("variante")["sessao"].nunique().to_dict() if len(h) else {}
+    dif = {v: (n, ref.get(v)) for v, n in n_var.items() if n != ref.get(v)}
+    if dif:
+        prob.append(f"híbridos por variante diferem da referência: {dif}")
+    h_so_nan, h_falta = [], []
+    if len(h):
+        h_falta = [x for x in cols if x not in h.columns]
+        h_so_nan = [x for x in cols if x in h.columns and h[x].isna().all()]
+        if h_falta:
+            prob.append(f"colunas faltando nos híbridos: {h_falta[:5]}")
+        if h_so_nan:
+            prob.append(f"colunas só NaN nos híbridos: {h_so_nan[:5]}")
+        fora = set(h["receptor"]) - set(cat.index) | set(h["doador"]) - set(cat.index)
+        if fora:
+            prob.append(f"receptor/doador fora do catálogo: {sorted(fora)[:3]}")
+    return dict(id=c["id"], nome=c["nome"], eixo=c["eixo"], detector=c["detector"], dado=c["dado"],
+                segmentacao=c["segmentacao"], tau=c["tau"], tratamento=c["tratamento"],
+                familias="+".join(c["familias"]), agreg=c["agreg"], n_linhas=len(r), n_sessoes=len(sess),
+                n_colunas=len(cols), frac_nan=float(X.isna().to_numpy().mean()) if ok else np.nan,
+                n_hibridos=sum(n_var.values()), variantes_hib=len(var), problema="; ".join(prob))
+
+
+def folds_hibridos(cat):
+    """Quantos híbridos de cada variante caem no teste (receptor e doador no mesmo fold), por seed."""
+    h = D["hib"]
+    h = h[(h["dado"] == "corte") & (h["segmentacao"] == "oraculo") & (h["tratamento"] == "bruta")]
+    h = h[["sessao", "variante", "receptor", "doador"]].drop_duplicates("sessao")
+    linhas = []
+    for seed in comum.SEEDS:
+        f = comum.folds(cat, seed)
+        mesmo = h["receptor"].map(f) == h["doador"].map(f)
+        for v, n in h[mesmo].groupby("variante").size().items():
+            linhas.append(dict(seed=seed, variante=v, no_teste=n, total=(h["variante"] == v).sum()))
+    return pd.DataFrame(linhas)
+
+
+def trocar_por_ruido():
+    """Valores das features viram ruído lognormal; metadados (sessão, variante, receptor) ficam."""
+    rng = np.random.default_rng(0)
+    for k in ("a1", "hib"):
+        for col in [x for x in D[k].columns if x.split("_")[0] in PREFIXOS_FEATURE]:
+            D[k][col] = np.exp(rng.normal(size=len(D[k])))
+    for k in ("a2", "a2hib"):
+        for col in comum.COLUNAS_S2C_A2:
+            D[k][col] = np.exp(rng.normal(size=len(D[k])))
+
+
+def cronometrar(c):
+    t0 = time.perf_counter()
+    rodar_config(c)
+    return c["id"], time.perf_counter() - t0
+
+
+def estrato(c):
+    tem_hib = bool(esperado_hibridos(c))
+    return (c["eixo"], c["detector"], c["segmentacao"] == "flow", tem_hib, bool(c.get("controles")))
+
+
+def carga(cat):
+    cfg = comum.configuracoes()
+    saida = comum.DIR_RESULTADOS / "50_grade_carga"
+    saida.mkdir(parents=True, exist_ok=True)
+    carregar_reais()
+    h0 = D["hib"]
+    h0 = h0[(h0["dado"] == "corte") & (h0["segmentacao"] == "oraculo") & (h0["tratamento"] == "bruta")]
+    ref = h0.groupby("variante")["sessao"].nunique().to_dict()
+    print("referência de híbridos por variante (corte, oráculo, bruta):", ref, flush=True)
+
+    t0 = time.perf_counter()
+    tab = pd.DataFrame([checar_config(c, ref) for c in cfg])
+    tab.to_csv(saida / "carga.csv", index=False, float_format="%.4f")
+    ruins = tab[tab["problema"] != ""]
+    print(f"\n1. estrutura: {len(cfg)} configurações em {time.perf_counter() - t0:.0f} s; "
+          f"{len(ruins)} com problema", flush=True)
+    if len(ruins):
+        print(ruins.groupby("problema")["id"].agg(["count", "min"]).to_string(), flush=True)
+    fh = folds_hibridos(cat)
+    fh.to_csv(saida / "folds.csv", index=False)
+    print("\nhíbridos no teste por seed (mín e máx entre as 20 seeds):\n"
+          + fh.groupby("variante")["no_teste"].agg(["min", "max"]).to_string(), flush=True)
+
+    trocar_por_ruido()
+    D["seeds"] = comum.SEEDS[:1]
+    rng = np.random.default_rng(0)
+    grupos = pd.Series([estrato(c) for c in cfg])
+    amostra = []
+    for _, idx in grupos.groupby(grupos).groups.items():
+        amostra += list(rng.choice(list(idx), size=min(2, len(idx)), replace=False))
+    print(f"\n2. tempo: {len(amostra)} configurações de {grupos.nunique()} estratos, 1 seed, ruído", flush=True)
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    n_cpu = os.cpu_count() or 2
+    t0 = time.perf_counter()
+    with multiprocessing.Pool(n_cpu) as pool:
+        tempos = dict(pool.imap_unordered(cronometrar, [cfg[i] for i in amostra]))
+    parede = time.perf_counter() - t0
+    t = pd.DataFrame({"id": list(tempos), "s_por_seed": list(tempos.values())})
+    t["estrato"] = t["id"].map(lambda i: str(estrato(cfg[i])))
+    media = t.groupby("estrato")["s_por_seed"].mean()
+    est = pd.Series([media[str(estrato(c))] * len(comum.SEEDS) for c in cfg])
+    t.to_csv(saida / "tempo.csv", index=False, float_format="%.3f")
+    print(t.groupby("estrato")["s_por_seed"].mean().sort_values(ascending=False).round(2).to_string())
+    print(f"\namostra: {parede:.0f} s de parede com {n_cpu} processos")
+    print(f"grade estimada: {est.sum() / 3600:.1f} h de CPU; com {n_cpu} processos, ~{est.sum() / n_cpu / 3600:.1f} h "
+          f"(configuração mais longa ~{est.max() / 60:.0f} min)")
+    nucleo = est[[c["nome"] == "nucleo" for c in cfg]].sum()
+    print(f"só o núcleo: ~{nucleo / n_cpu / 3600:.1f} h com {n_cpu} processos")
+
+
 def main():
     sintetico = "--sintetico" in sys.argv
-    if not sintetico and not comum.PRE_REGISTRO:
-        sys.exit("dado real só depois do commit de pré-registro (comum.PRE_REGISTRO, protocolo §6)")
     cat = comum.catalogo()
     D["cat"] = cat
+    if "--carga" in sys.argv:
+        return carga(cat)
+    if not sintetico and not comum.PRE_REGISTRO:
+        sys.exit("dado real só depois do commit de pré-registro (comum.PRE_REGISTRO, protocolo §6)")
     if sintetico:
         D["a1"], D["hib"], D["a2"], D["a2hib"] = tabelas_sinteticas(cat)
         D["seeds"] = comum.SEEDS[:3]
@@ -250,17 +431,7 @@ def main():
                 or (c["segmentacao"] == "oraculo" and c["detector"] == "baseline_melhor"))]
         saida = comum.DIR_RESULTADOS / "50_grade_sintetico"
     else:
-        D["a1"] = pd.read_csv(DIR_FEATURES / "features.csv.gz", low_memory=False)
-        D["a2"] = pd.read_csv(DIR_FEATURES / "a2.csv.gz", low_memory=False)
-        ler = lambda nome, v, dado: pd.read_csv(DIR_FEATURES / f"{nome}_{v}.csv.gz", low_memory=False).assign(dado=dado)
-        D["hib"] = pd.concat([ler("hibridos", VERSAO_HIBRIDOS, "corte"),
-                              ler("hibridos", VERSAO_HIBRIDOS_COM_FUNDO, "corte_com_fundo")]
-                             + [com_controle(ler("hibridos", v, "corte"), k) for k, v in VERSOES_CONTROLE.items()],
-                             ignore_index=True)
-        D["a2hib"] = pd.concat([ler("a2_hibridos", VERSAO_HIBRIDOS, "corte"),
-                                ler("a2_hibridos", VERSAO_HIBRIDOS_COM_FUNDO, "corte_com_fundo")]
-                               + [com_controle(ler("a2_hibridos", v, "corte"), k) for k, v in VERSOES_CONTROLE.items()],
-                               ignore_index=True)
+        carregar_reais()
         D["seeds"] = comum.SEEDS
         cfg = comum.configuracoes()
         saida = comum.DIR_RESULTADOS / "50_grade"
