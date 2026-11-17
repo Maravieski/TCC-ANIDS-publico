@@ -131,17 +131,15 @@ svg text{font-family:var(--sans)}
 .hl{fill:var(--warn-soft);stroke:var(--warn);stroke-width:3}
 
 /* ---------- 10. na prática ---------- */
-.practice{display:grid;grid-template-columns:1040px 1fr;gap:90px;align-items:start}
+.practice{display:block;max-width:1460px}
 .scores{position:relative;margin-top:20px}
-.srow{display:grid;grid-template-columns:180px 1fr;align-items:center;height:62px}
-.srow .n{font-size:32px;color:var(--muted)}
-.track{position:relative;height:30px;background:var(--paper-2);border-radius:999px}
+.srow{display:grid;grid-template-columns:200px 1fr;align-items:center;height:74px}
+.srow .n{font-size:38px;color:var(--muted)}
+.track{position:relative;height:40px;background:var(--paper-2);border-radius:999px}
 .fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--human);width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1), background .6s ease}
 .thr{position:absolute;border-left:5px dashed var(--ink)}
-.thr span{position:absolute;bottom:-50px;left:-40px;font-size:30px;font-weight:700;white-space:nowrap}
-.alert{display:inline-flex;align-items:center;gap:14px;background:var(--warn-soft);border:3px solid var(--warn);border-radius:20px;padding:14px 24px;font-size:32px;font-weight:700;white-space:nowrap;margin:80px 0 0 180px}
-.side{display:flex;flex-direction:column;gap:30px;margin-top:20px}
-.side .box{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:30px;font-size:32px;line-height:1.35}
+.thr span{position:absolute;bottom:-56px;left:-46px;font-size:36px;font-weight:700;white-space:nowrap}
+.alert{display:inline-flex;align-items:center;gap:14px;background:var(--warn-soft);border:3px solid var(--warn);border-radius:20px;padding:16px 28px;font-size:38px;font-weight:700;white-space:nowrap;margin:84px 0 0 200px}
 
 /* ---------- 11. por que é melhor ---------- */
 .checks{list-style:none;display:flex;flex-direction:column;gap:30px}
@@ -432,9 +430,6 @@ body.static .waves path{animation:none !important;opacity:1}
     <div class="scores" id="scores" data-at="1"></div>
     <div class="alert" data-at="3"><span class="r">⚠</span> Prova do Aluno F marcada: passou do limite</div>
   </div>
-  <div class="side">
-    <div class="box" data-at="4"><b>O limite é ajustado</b> para quase nunca marcar um aluno honesto, nem quem sabe a matéria e responde rápido.</div>
-  </div>
   </div>
 </section>
 
@@ -562,7 +557,7 @@ body.static .waves path{animation:none !important;opacity:1}
   });
   const thr = document.createElement('div');
   thr.className = 'thr'; thr.dataset.at = '2'; thr.classList.add('fade');
-  thr.style.left = `calc(180px + (100% - 180px) * ${THR})`; thr.style.top = '-14px'; thr.style.height = (scores.length * 62 + 28) + 'px';
+  thr.style.left = `calc(200px + (100% - 200px) * ${THR})`; thr.style.top = '-14px'; thr.style.height = (scores.length * 74 + 28) + 'px';
   thr.innerHTML = '<span>limite</span>';
   sc.appendChild(thr);
 
