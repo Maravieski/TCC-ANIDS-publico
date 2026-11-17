@@ -11,6 +11,9 @@ Dose 1: a configuração final (decisão "final", §6), o empate no topo, a sens
 com o GL, o bot adversarial e os híbridos (decisão "pesogl", §2) e as referências
 fora da disputa (RF e baselines).
 
+Dose 2: o que faz funcionar (famílias, 2×2, versões, detectores, segmentação, A2) e o
+bot de navegador (dose2_hb: o grupo das 23 e quem pega mais HB).
+
 Saídas em experimentos/resultados/62_leitura/ (dose1_*.tex e dose1_*.csv).
 
 Rodar: python experimentos/62_leitura.py
@@ -147,6 +150,7 @@ def main():
     tabela_tex(o, "dose1_cenarios", "llrl")
     print(f"tabelas da dose 1 em {DIR_SAIDA.relative_to(comum.RAIZ)}/")
     dose2(c, det, real)
+    dose2_hb(c, det, auc, real)
 
 
 # ---------------------------------------------------------------------------
@@ -252,6 +256,34 @@ def dose2(c, det, real):
         lin.append({"Unidade": nome, **{NOMES_DET[d]: pct(real[int(x.loc[x["detector"] == d, "id"].iloc[0])]) for d in dets}})
     tabela_tex(pd.DataFrame(lin), "dose2_a2", "lrrrrr")
     print(f"tabelas da dose 2 em {DIR_SAIDA.relative_to(comum.RAIZ)}/")
+
+
+def dose2_hb(c, det, auc, real):
+    """O bot de navegador (HB, controle A): o grupo das 23 (detecção e AUC 1,0 no
+    realista, §6) e quem pega mais HB na grade. Números citados no chat do DC52 e
+    versionados aqui no DC53. Faixas do grupo por variante (mínimo a máximo nas 23);
+    "melhor" = maior média de detecção nos três HB."""
+    hb = ["HB-constante", "HB-poisson", "HB-gamma_lognormal"]
+    final = pd.read_csv(DIR_60 / "final.csv")
+    g = final.loc[(final["realista"] == 1) & (final["auc_realista"] == 1), "id"].tolist()
+    nuc = c[c["nome"] == "nucleo"]
+    oc = nuc.index[nuc["detector"].isin(comum.DETECTORES)]
+    media = det[hb].mean(axis=1)
+    faixa = lambda s, f: f"{f(s.min())} a {f(s.max())}"
+    lin = [{"Quem": f"grupo das {len(g)}", "id": "", "Detector": "LOF/OCSVM/Gauss.", "Features": "F3",
+            **{NOMES_V[v]: faixa(det.loc[g, v], pct) for v in hb},
+            "AUC nos HB": faixa(auc.loc[g, hb].stack(), lambda x: dec(x, 2)),
+            "Bots reais (realista)": pct(real[g].min())}]
+    semf1 = [i for i in oc if "f1" not in c.at[i, "familias"]]
+    rf = nuc.index[nuc["detector"] == comum.SUPERVISIONADO]
+    for quem, ids in (("melhor one-class", oc), ("melhor one-class sem F1", semf1), ("melhor RF (referência)", rf)):
+        i = int(media[ids].idxmax())
+        lin.append({"Quem": quem, "id": i, "Detector": NOMES_DET[c.at[i, "detector"]], "Features": c.at[i, "rotulo"],
+                    **{NOMES_V[v]: pct(det.at[i, v]) for v in hb},
+                    "AUC nos HB": faixa(auc.loc[i, hb], lambda x: dec(x, 2)),
+                    "Bots reais (realista)": pct(real[i])})
+    tabela_tex(pd.DataFrame(lin), "dose2_hb", "lrllrrrrr")
+    print(f"tabela do HB em {DIR_SAIDA.relative_to(comum.RAIZ)}/dose2_hb.*")
 
 
 if __name__ == "__main__":
