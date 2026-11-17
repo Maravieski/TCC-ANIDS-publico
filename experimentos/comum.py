@@ -37,6 +37,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 from sklearn.covariance import EmpiricalCovariance, LedoitWolf
 from sklearn.decomposition import PCA
 from sklearn.ensemble import IsolationForest, RandomForestClassifier
@@ -577,21 +578,53 @@ def metricas(oof, fpr=FPR_ALVO):
     hum = oof.loc[humanos, "score"].to_numpy()
     t = limiar_fpr(hum, fpr)
     out = {"limiar": t, "fpr_realizado": float(np.mean(hum > t)),
-           "deteccao": {}, "auc": {}}
+           "deteccao": {}, "auc": {}, "deteccao_fold": {}, "auc_fold": {}}
     for v, g in oof[~humanos].groupby("variante"):
         out["deteccao"][v] = float(np.mean(g["score"].to_numpy() > t))
-        aucs = []
+        aucs = {}
         for k, gk in g.groupby("fold"):
             h = oof.loc[humanos & (oof["fold"] == k), "score"].to_numpy()
             b = gk["score"].to_numpy()
             y = np.r_[np.zeros(len(h)), np.ones(len(b))]
-            aucs.append(roc_auc_score(y, np.r_[h, b]))
-        out["auc"][v] = float(np.mean(aucs))
+            aucs[k] = roc_auc_score(y, np.r_[h, b])
+        out["auc"][v] = float(np.mean(list(aucs.values())))
+        # por fold, para o teste corrigido (decisão "diferença", §2): detecção com o limiar da seed
+        out["deteccao_fold"][v] = {k: float(np.mean(gk["score"].to_numpy() > t)) for k, gk in g.groupby("fold")}
+        out["auc_fold"][v] = {k: float(a) for k, a in aucs.items()}
     return out
 
 
 def resumo_cenarios(deteccao):
     """Resumo entre variantes nos três cenários do §2.
+
+def teste_corrigido(dif, k=K_FOLDS):
+    """Teste t corrigido para k-fold repetido (decisão "diferença", §2).
+
+    Bouckaert & Frank (2004), §3.3, sobre a correção de Nadeau & Bengio (1999/2003):
+    dif = as k·r diferenças pareadas (mesmo fold e seed) entre duas configurações;
+    t = média / √((1/(k·r) + n₂/n₁)·s²), com n₂/n₁ = 1/(k − 1) no k-fold, e k·r − 1
+    graus de liberdade. Devolve (média, t, p bilateral)."""
+    d = np.asarray(dif, dtype=float)
+    d = d[~np.isnan(d)]
+    n, m = len(d), float(d.mean())
+    s2 = float(d.var(ddof=1))
+    if s2 == 0.0:
+        return m, (0.0 if m == 0 else np.inf * np.sign(m)), (1.0 if m == 0 else 0.0)
+    t = m / np.sqrt((1.0 / n + 1.0 / (k - 1)) * s2)
+    return m, float(t), float(2 * stats.t.sf(abs(t), n - 1))
+
+
+def benjamini_hochberg(p, alfa=0.05):
+    """Quais p passam no Benjamini-Hochberg a `alfa` (decisão "diferença": uma família por pergunta)."""
+    p = np.asarray(p, dtype=float)
+    ordem = np.argsort(p)
+    lim = alfa * np.arange(1, len(p) + 1) / len(p)
+    ok = p[ordem] <= lim
+    passa = np.zeros(len(p), dtype=bool)
+    if ok.any():
+        passa[ordem[: np.nonzero(ok)[0].max() + 1]] = True
+    return passa
+
 
     deteccao: {variante: taxa}. Com 2 variantes (escolha pela variante de fora),
     os pesos são renormalizados sobre as vistas. Com híbridos, usa PESOS_HIBRIDOS.
@@ -881,6 +914,19 @@ def _checar():
     X_tr = pd.DataFrame(np.exp(rng.normal(size=(48, 80))), columns=cols)
     h = pd.DataFrame(np.exp(rng.normal(size=(12, 80))), columns=cols)
     b = pd.DataFrame(np.exp(rng.normal(4, 1, size=(12, 80))), columns=cols)
+    # teste corrigido e Benjamini-Hochberg (decisão "diferença") em diferenças inventadas
+    rng0 = np.random.default_rng(1)
+    zero = rng0.normal(0, 0.1, size=K_FOLDS * len(SEEDS))
+    m, t, p = teste_corrigido(zero)
+    s2 = zero.var(ddof=1)
+    assert abs(t - zero.mean() / np.sqrt((1 / 100 + 1 / 4) * s2)) < 1e-12 and p > 0.05
+    _, _, p_desl = teste_corrigido(zero + 0.2)
+    _, t_ing, _ = teste_corrigido(zero + 0.02)
+    assert p_desl < 0.01 and abs(t_ing) < abs((zero + 0.02).mean() / np.sqrt(s2 / 100))  # mais exigente que o t comum
+    assert list(benjamini_hochberg([0.01, 0.04, 0.03, 0.5])) == [True, False, False, False]
+    assert list(benjamini_hochberg([0.01, 0.02, 0.03, 0.04])) == [True, True, True, True]
+    print(f"teste corrigido e Benjamini-Hochberg: ok (sem diferença p = {p:.2f}; deslocado 0,2 p = {p_desl:.1e})")
+
     X_tr.iloc[3, 5] = np.nan
     te = pd.concat([h, b], ignore_index=True)
     for d in DETECTORES:
