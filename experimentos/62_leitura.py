@@ -277,7 +277,13 @@ def dose2_hb(c, det, auc, real):
             "Bots reais (realista)": pct(real[g].min())}]
     semf1 = [i for i in oc if "f1" not in c.at[i, "familias"]]
     rf = nuc.index[nuc["detector"] == comum.SUPERVISIONADO]
-    for quem, ids in (("melhor one-class", oc), ("melhor one-class sem F1", semf1), ("melhor RF (referência)", rf)):
+    # F1 e F3 no mesmo detector (DC53, protocolo §9: por que as camadas usam dois detectores)
+    f1f3 = [i for i in oc if {"f1", "f3"} <= set(c.at[i, "familias"])]
+    f1f3_100 = [i for i in f1f3 if real[i] == 1]
+    print(f"F1 e F3 juntas: {len(f1f3)} configurações one-class do núcleo, {len(f1f3_100)} com 100% nos reais")
+    for quem, ids in (("melhor one-class", oc), ("melhor one-class sem F1", semf1),
+                      ("F1 e F3 juntas, melhor contra o HB", f1f3),
+                      ("F1 e F3 juntas, com 100% nos reais", f1f3_100), ("melhor RF (referência)", rf)):
         i = int(media[ids].idxmax())
         lin.append({"Quem": quem, "id": i, "Detector": NOMES_DET[c.at[i, "detector"]], "Features": c.at[i, "rotulo"],
                     **{NOMES_V[v]: pct(det.at[i, v]) for v in hb},
