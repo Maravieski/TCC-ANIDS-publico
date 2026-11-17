@@ -521,10 +521,7 @@ body.static .waves path{animation:none !important;opacity:1}
   const humanBurst = [9, 7, 8, 6, 9, 7];
   const notes = [[1.5, 7.5, 'lendo...'], [8.5, 17, 'pensando...'], [22.5, 33, 'lendo...']];
   timeline(document.getElementById('tl-h'), humanT, { burst: humanBurst, maxH: 160, color: 'var(--human)', notes });
-  seed = 7;
-  timeline(document.getElementById('tl-h2'), humanT, { burst: humanBurst, maxH: 160, color: 'var(--human)', sweep: 0.001 });
   timeline(document.getElementById('tl-r'), [1, 7, 13, 19, 25, 31, 37, 43], { maxH: 80, color: 'var(--robot)' });
-  timeline(document.getElementById('tl-r2'), [1, 4.5, 13, 16, 24.5, 33.5, 38, 42], { maxH: 80, color: 'var(--robot)' });
 
   // ---------- museu: pegadas e paradas ----------
   const PAINT = [430, 760, 1090, 1420];
