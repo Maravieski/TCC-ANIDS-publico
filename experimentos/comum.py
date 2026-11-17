@@ -93,7 +93,7 @@ PESOS_HIBRIDOS = {
     "realista": {"constante": 0.225, "poisson": 0.675, "gamma_lognormal": 0.0,
                  "HB-constante": 0.025, "HB-poisson": 0.075, "HB-gamma_lognormal": 0.0},
 }
-PRE_REGISTRO = False  # True no commit de pré-registro; o 50_grade.py recusa dado real antes disso
+PRE_REGISTRO = True  # pré-registro (DC51): daqui em diante as regras do protocolo estão fixadas; o 50_grade.py aceita dado real
 
 # Contagens esperadas do dado congelado (§1); o catálogo falha se não bater.
 N_HUMANOS, N_PARTICIPANTES = 60, 33
