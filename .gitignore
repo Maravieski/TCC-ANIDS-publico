@@ -40,3 +40,7 @@ graphify-out/
 __pycache__/
 *.pyc
 .venv/
+
+# SHAP por sessão (61_shap.py): grande, regenerado pelo script; resumos ficam no git
+experimentos/resultados/61_shap/valores/
+experimentos/resultados/61_shap_teste/
