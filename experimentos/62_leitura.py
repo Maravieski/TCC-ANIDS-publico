@@ -86,15 +86,18 @@ def main():
     tabela_tex(t, "dose1_candidatas", "lrrrr")
 
     # 2. o empate exato no topo: detecção 1,0 e AUC 1,0 no realista
+    # (sim = a configuração com esse detector tem detecção 1,0 e AUC 1,0; ids no CSV)
     topo = final[(final["realista"] == 1) & (final["auc_realista"] == 1)].copy()
     topo["conjunto"] = topo["id"].map(c["rotulo"])
-    lin = []
+    lin, lin_ids = [], []
     for (conj, trat), g in topo.groupby(["conjunto", "tratamento"], sort=False):
         ids = dict(zip(g["detector"], g["id"]))
-        lin.append({"Features": conj, "Versão": trat, "Colunas": int(g["n_colunas"].iloc[0]),
-                    **{NOMES_DET[d]: (str(ids[d]) if d in ids else "") for d in ("lof", "ocsvm", "gauss")}})
-    t = pd.DataFrame(lin).sort_values(["Colunas", "Versão"]).reset_index(drop=True)
-    tabela_tex(t, "dose1_empate_topo", "llrrrr")
+        base = {"Features": conj, "Versão": trat, "Colunas": int(g["n_colunas"].iloc[0])}
+        lin.append({**base, **{NOMES_DET[d]: ("sim" if d in ids else "não") for d in ("lof", "ocsvm", "gauss")}})
+        lin_ids.append({**base, **{NOMES_DET[d]: ids.get(d, "") for d in ("lof", "ocsvm", "gauss")}})
+    ordem = pd.DataFrame(lin_ids).sort_values(["Colunas", "Versão"]).index
+    tabela_tex(pd.DataFrame(lin).loc[ordem].reset_index(drop=True), "dose1_empate_topo", "llrccc")
+    pd.DataFrame(lin_ids).loc[ordem].to_csv(DIR_SAIDA / "dose1_empate_topo_ids.csv", index=False)
 
     # 3. as duas finais, com o realista de antes (GL a 0,1)
     lin = []
@@ -105,7 +108,7 @@ def main():
                     "Features": c.at[i, "rotulo"], "Colunas": int(final.loc[final["id"] == i, "n_colunas"].iloc[0]),
                     **{NOMES_V[v]: pct(det.at[i, v]) for v in comum.VARIANTES},
                     "Realista": pct(real[i]), "AUC realista": dec(final.loc[final["id"] == i, "auc_realista"].iloc[0]),
-                    "Com GL a 0,1": str(j)})
+                    "Muda com GL?": "não" if j == i else f"sim (id {j})"})
     tabela_tex(pd.DataFrame(lin), "dose1_finais", "lrllrrrrrrr")
 
     # 4. bot adversarial e híbridos: finais, a melhor de cada detector e as referências
@@ -116,14 +119,14 @@ def main():
     vs = ["gamma_lognormal", "HB-constante", "HB-poisson", "HB-gamma_lognormal", "BH", "embaralhado"]
     for _, x in adv[adv["papel"].isin(papeis)].iterrows():
         i = int(x["id"])
-        lin.append({"Quem": papeis[x["papel"]], "id": i, "Det.": NOMES_DET[c.at[i, "detector"]],
+        lin.append({"Quem": papeis[x["papel"]], "id": i, "Detector": NOMES_DET[c.at[i, "detector"]],
                     "Features": c.at[i, "rotulo"], **{NOMES_V[v]: pct(det.at[i, v]) for v in vs}})
     # a feature única que pega todos os bots reais (lista curta do baseline, oráculo, bruta)
     b = c[(c["nome"] == "nucleo") & (c["detector"] == "baseline") & (c["segmentacao"] == "oraculo")
           & (c["tratamento"] == "bruta")]
     for i in b["id"]:
         if real[i] == 1:
-            lin.append({"Quem": "uma feature", "id": int(i), "Det.": "distância", "Features": c.at[i, "rotulo"],
+            lin.append({"Quem": "uma feature", "id": int(i), "Detector": "distância", "Features": c.at[i, "rotulo"],
                         **{NOMES_V[v]: pct(det.at[i, v]) for v in vs}})
     tabela_tex(pd.DataFrame(lin), "dose1_adversarial", "lrllrrrrrr")
 

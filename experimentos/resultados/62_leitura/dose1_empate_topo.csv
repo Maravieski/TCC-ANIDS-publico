@@ -1,9 +1,9 @@
 Features,Versão,Colunas,LOF,OCSVM,Gaussiano
-F3,normalizada,22,76,,78
-F3,bruta,29,11,12,13
-todas menos F5,bruta,60,51,52,53
-todas menos F2,normalizada,67,101,102,103
-todas menos F1,bruta,73,31,32,33
-todas menos F2,bruta,75,36,37,38
-todas menos F4,bruta,82,46,47,48
-todas,bruta,87,26,27,28
+F3,normalizada,22,sim,não,sim
+F3,bruta,29,sim,sim,sim
+todas menos F5,bruta,60,sim,sim,sim
+todas menos F2,normalizada,67,sim,sim,sim
+todas menos F1,bruta,73,sim,sim,sim
+todas menos F2,bruta,75,sim,sim,sim
+todas menos F4,bruta,82,sim,sim,sim
+todas,bruta,87,sim,sim,sim
