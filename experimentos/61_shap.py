@@ -291,7 +291,8 @@ def rodar(tarefa):
                 X_tr = r.loc[r.index.isin(sess_tr), cols]
                 y = (cat.loc[X_tr.index, "tipo"] == "bot").astype(int)
                 if fora == "todas":  # humanos e híbridos
-                    X_te = pd.concat([te_reais[te_reais.index.map(cat["tipo"]) == "humano"], hk[cols]])
+                    X_te = pd.concat([te_reais[te_reais.index.map(cat["tipo"]) == "humano"]]
+                                     + ([hk[cols]] if len(hk) else []))  # RF sem híbridos (DC52)
                 else:                # bots reais da variante de fora
                     X_te = te_reais[te_reais.index.map(cat["variante"]) == fora]
                 ref = comum.pontuador(det, seed)(X_tr, y, X_te)
@@ -313,18 +314,28 @@ def rodar(tarefa):
         nomes, s, phi = agregar(c, X_te, s, phi, base)
         guardar(k, "one-class", nomes, s, phi, base)
     df = pd.DataFrame(linhas, columns=META + cols)
-    # aditividade: base + soma dos SHAP = score (no IF, na escala da profundidade: não confere)
-    if det != "if":
-        erro = (df["base"] + df[cols].sum(axis=1) - df["score"]).abs().max()
-        confere.append(dict(id=c["id"], seed=seed, conferencia="aditividade", valor=float(erro)))
-    # detecção da seed com o limiar dos humanos de teste, contra a metricas.csv da grade
-    if det != comum.SUPERVISIONADO:
-        reais = df[df["tipo"] != "hibrido"]
-        t = comum.limiar_fpr(reais.loc[reais["tipo"] == "humano", "score"].to_numpy())
-        for v, g in df[df["tipo"] != "humano"].groupby("variante"):
-            confere.append(dict(id=c["id"], seed=seed, conferencia=f"deteccao_{v}",
-                                valor=float(np.mean(g["score"].to_numpy() > t))))
-    return df, confere
+    return df, conferir_valores(det, df, cols)
+
+
+def conferir_valores(det, df, cols):
+    """Conferência de cada seed feita só com os valores gravados: aditividade e detecção.
+    No processo filho roda com a precisão cheia; para as configurações que terminaram antes
+    da queda do DC52 (sem conferência gravada) roda sobre o arquivo, com 5 algarismos."""
+    confere = []
+    for (i, seed), d in df.groupby(["id", "seed"]):
+        # aditividade relativa: |base + soma dos SHAP - score| / maior |score| (no IF, na
+        # escala da profundidade: não confere)
+        if det != "if":
+            erro = (d["base"] + d[cols].sum(axis=1) - d["score"]).abs().max() / d["score"].abs().max()
+            confere.append(dict(id=int(i), seed=int(seed), conferencia="aditividade", valor=float(erro)))
+        # detecção da seed com o limiar dos humanos de teste, contra a metricas.csv da grade
+        if det != comum.SUPERVISIONADO:
+            reais = d[d["tipo"] != "hibrido"]
+            t = comum.limiar_fpr(reais.loc[reais["tipo"] == "humano", "score"].to_numpy())
+            for v, g in d[d["tipo"] != "humano"].groupby("variante"):
+                confere.append(dict(id=int(i), seed=int(seed), conferencia=f"deteccao_{v}",
+                                    valor=float(np.mean(g["score"].to_numpy() > t))))
+    return confere
 
 
 def tarefas(esc, ids_pedidos):
@@ -338,6 +349,28 @@ def tarefas(esc, ids_pedidos):
     ids.sort(key=lambda i: -(custo[cfg[i]["detector"]] * (10 if i in com_hib else 1)))
     d = {i: dados(cfg[i], i in com_hib) for i in ids}
     return [(cfg[i], s, *d[i]) for i in ids for s in comum.SEEDS], ids
+
+
+def resumir_conferencia(esc, met):
+    """Uma linha por configuração lida (sem as cópias) que já tem valores gravados. A
+    conferência vem do processo filho (conf_id*.csv) ou, se faltar, é refeita do arquivo."""
+    cfg = comum.configuracoes()
+    linhas = []
+    for i in sorted(esc.loc[esc["copia_de"].isna(), "id"].unique()):
+        arq, carq = DIR_VALORES / f"id{i}.csv.gz", DIR_VALORES / f"conf_id{i}.csv"
+        if carq.exists():
+            conf, fonte = pd.read_csv(carq), "processo"
+        elif arq.exists():
+            v = pd.read_csv(arq)
+            conf, fonte = pd.DataFrame(conferir_valores(cfg[i]["detector"], v, [x for x in v.columns if x not in META])), "arquivo"
+        else:
+            continue
+        cg = conferir_contra_grade(conf, met)
+        ad = conf.loc[conf["conferencia"] == "aditividade", "valor"]
+        linhas.append(dict(id=i, detector=cfg[i]["detector"], fonte=fonte,
+                           max_dif_deteccao=cg["max_dif_deteccao"].max() if len(cg) else np.nan,
+                           max_erro_aditivo_rel=ad.max() if len(ad) else np.nan))
+    return pd.DataFrame(linhas)
 
 
 def conferir_contra_grade(conf, met):
@@ -467,25 +500,20 @@ def main():
     DIR_VALORES.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     t0 = time.perf_counter()
-    partes, conf = {}, []
+    partes, conf = {}, {}
     ctx = multiprocessing.get_context("spawn")  # filhos sem a memória do pai
     with ctx.Pool(procs, initializer=iniciar, initargs=(cat,)) as pool:
         for n, (df, cf) in enumerate(pool.imap_unordered(rodar, tar), 1):
             i = int(df["id"].iloc[0])
             partes.setdefault(i, []).append(df)
-            conf += cf
+            conf.setdefault(i, []).extend(cf)
             if len(partes[i]) == len(comum.SEEDS):
                 pd.concat(partes.pop(i)).sort_values(["seed", "fold", "modelo", "sessao"]) \
                     .to_csv(DIR_VALORES / f"id{i}.csv.gz", index=False, float_format="%.5g")
+                pd.DataFrame(conf.pop(i)).to_csv(DIR_VALORES / f"conf_id{i}.csv", index=False)
                 print(f"id {i} pronto ({n} de {len(tar)} tarefas, {(time.perf_counter() - t0) / 60:.0f} min)", flush=True)
-    conf = pd.DataFrame(conf)
-    cg = conferir_contra_grade(conf, met)
-    ad = conf[conf["conferencia"] == "aditividade"].groupby("id")["valor"].max().rename("max_erro_aditivo").reset_index()
-    resumo = pd.DataFrame({"id": ids}).merge(cg, on="id", how="left").merge(ad, on="id", how="left")
-    antigo = DIR_SAIDA / "conferencia.csv"
-    if antigo.exists():
-        resumo = pd.concat([pd.read_csv(antigo).query("id not in @ids"), resumo]).sort_values("id")
-    resumo.to_csv(antigo, index=False, float_format="%.3g")
+    resumo = resumir_conferencia(esc, met)
+    resumo.to_csv(DIR_SAIDA / "conferencia.csv", index=False, float_format="%.3g")
     print(resumo.to_string(index=False))
     ordem, fams, rep = ler(esc, c)
     ordem.to_csv(DIR_SAIDA / "ordem.csv", index=False, float_format="%.4f")
