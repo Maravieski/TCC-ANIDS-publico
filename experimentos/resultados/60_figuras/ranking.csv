@@ -1,0 +1,61 @@
+id,eixo,detector,rotulo,segmentacao,tratamento,agreg,pior_caso,igualmente_comuns,realista,cenario
+289,A2,rf,A2,gap,normalizada,maximo,1.000,1.000,1.000,pior_caso
+249,A1,rf,todas menos F5,gap,normalizada,-,1.000,1.000,1.000,pior_caso
+255,A1,baseline,f3_bytes_mediana,gap,normalizada,-,1.000,1.000,1.000,pior_caso
+244,A1,rf,todas menos F4,gap,normalizada,-,1.000,1.000,1.000,pior_caso
+233,A1,gauss,todas menos F2,gap,normalizada,-,1.000,1.000,1.000,pior_caso
+229,A1,rf,todas menos F1,gap,normalizada,-,1.000,1.000,1.000,pior_caso
+239,A1,rf,todas menos F3,gap,normalizada,-,1.000,1.000,1.000,pior_caso
+234,A1,rf,todas menos F2,gap,normalizada,-,1.000,1.000,1.000,pior_caso
+52,A1,ocsvm,todas menos F5,oraculo,bruta,-,1.000,1.000,1.000,pior_caso
+51,A1,lof,todas menos F5,oraculo,bruta,-,1.000,1.000,1.000,pior_caso
+49,A1,rf,todas menos F4,oraculo,bruta,-,1.000,1.000,1.000,pior_caso
+64,A1,baseline_melhor,todas,oraculo,bruta,-,1.000,1.000,1.000,pior_caso
+63,A1,baseline_melhor,todas,oraculo,bruta,-,1.000,1.000,1.000,pior_caso
+62,A1,baseline_melhor,todas,oraculo,bruta,-,1.000,1.000,1.000,pior_caso
+60,A1,baseline,f3_bytes_mediana,oraculo,bruta,-,1.000,1.000,1.000,pior_caso
+232,A1,ocsvm,todas menos F2,gap,normalizada,-,1.000,1.000,1.000,pior_caso
+231,A1,lof,todas menos F2,gap,normalizada,-,1.000,1.000,1.000,pior_caso
+46,A1,lof,todas menos F4,oraculo,bruta,-,1.000,1.000,1.000,pior_caso
+53,A1,gauss,todas menos F5,oraculo,bruta,-,1.000,1.000,1.000,pior_caso
+54,A1,rf,todas menos F5,oraculo,bruta,-,1.000,1.000,1.000,pior_caso
+289,A2,rf,A2,gap,normalizada,maximo,1.000,1.000,1.000,igualmente_comuns
+249,A1,rf,todas menos F5,gap,normalizada,-,1.000,1.000,1.000,igualmente_comuns
+255,A1,baseline,f3_bytes_mediana,gap,normalizada,-,1.000,1.000,1.000,igualmente_comuns
+244,A1,rf,todas menos F4,gap,normalizada,-,1.000,1.000,1.000,igualmente_comuns
+239,A1,rf,todas menos F3,gap,normalizada,-,1.000,1.000,1.000,igualmente_comuns
+234,A1,rf,todas menos F2,gap,normalizada,-,1.000,1.000,1.000,igualmente_comuns
+233,A1,gauss,todas menos F2,gap,normalizada,-,1.000,1.000,1.000,igualmente_comuns
+64,A1,baseline_melhor,todas,oraculo,bruta,-,1.000,1.000,1.000,igualmente_comuns
+62,A1,baseline_melhor,todas,oraculo,bruta,-,1.000,1.000,1.000,igualmente_comuns
+231,A1,lof,todas menos F2,gap,normalizada,-,1.000,1.000,1.000,igualmente_comuns
+63,A1,baseline_melhor,todas,oraculo,bruta,-,1.000,1.000,1.000,igualmente_comuns
+60,A1,baseline,f3_bytes_mediana,oraculo,bruta,-,1.000,1.000,1.000,igualmente_comuns
+232,A1,ocsvm,todas menos F2,gap,normalizada,-,1.000,1.000,1.000,igualmente_comuns
+229,A1,rf,todas menos F1,gap,normalizada,-,1.000,1.000,1.000,igualmente_comuns
+48,A1,gauss,todas menos F4,oraculo,bruta,-,1.000,1.000,1.000,igualmente_comuns
+47,A1,ocsvm,todas menos F4,oraculo,bruta,-,1.000,1.000,1.000,igualmente_comuns
+46,A1,lof,todas menos F4,oraculo,bruta,-,1.000,1.000,1.000,igualmente_comuns
+44,A1,rf,todas menos F3,oraculo,bruta,-,1.000,1.000,1.000,igualmente_comuns
+54,A1,rf,todas menos F5,oraculo,bruta,-,1.000,1.000,1.000,igualmente_comuns
+53,A1,gauss,todas menos F5,oraculo,bruta,-,1.000,1.000,1.000,igualmente_comuns
+289,A2,rf,A2,gap,normalizada,maximo,1.000,1.000,1.000,realista
+255,A1,baseline,f3_bytes_mediana,gap,normalizada,-,1.000,1.000,1.000,realista
+257,A1,baseline_melhor,todas,gap,normalizada,-,1.000,1.000,1.000,realista
+244,A1,rf,todas menos F4,gap,normalizada,-,1.000,1.000,1.000,realista
+49,A1,rf,todas menos F4,oraculo,bruta,-,1.000,1.000,1.000,realista
+234,A1,rf,todas menos F2,gap,normalizada,-,1.000,1.000,1.000,realista
+249,A1,rf,todas menos F5,gap,normalizada,-,1.000,1.000,1.000,realista
+239,A1,rf,todas menos F3,gap,normalizada,-,1.000,1.000,1.000,realista
+229,A1,rf,todas menos F1,gap,normalizada,-,1.000,1.000,1.000,realista
+231,A1,lof,todas menos F2,gap,normalizada,-,1.000,1.000,1.000,realista
+232,A1,ocsvm,todas menos F2,gap,normalizada,-,1.000,1.000,1.000,realista
+48,A1,gauss,todas menos F4,oraculo,bruta,-,1.000,1.000,1.000,realista
+53,A1,gauss,todas menos F5,oraculo,bruta,-,1.000,1.000,1.000,realista
+52,A1,ocsvm,todas menos F5,oraculo,bruta,-,1.000,1.000,1.000,realista
+51,A1,lof,todas menos F5,oraculo,bruta,-,1.000,1.000,1.000,realista
+64,A1,baseline_melhor,todas,oraculo,bruta,-,1.000,1.000,1.000,realista
+63,A1,baseline_melhor,todas,oraculo,bruta,-,1.000,1.000,1.000,realista
+62,A1,baseline_melhor,todas,oraculo,bruta,-,1.000,1.000,1.000,realista
+60,A1,baseline,f3_bytes_mediana,oraculo,bruta,-,1.000,1.000,1.000,realista
+233,A1,gauss,todas menos F2,gap,normalizada,-,1.000,1.000,1.000,realista

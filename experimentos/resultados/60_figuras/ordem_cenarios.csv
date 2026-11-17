@@ -1,0 +1,4 @@
+a,b,rho,mesma_melhor
+pior_caso,igualmente_comuns,0.984,True
+pior_caso,realista,0.986,True
+igualmente_comuns,realista,0.997,True

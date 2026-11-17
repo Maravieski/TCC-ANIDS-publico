@@ -1,0 +1,931 @@
+nome,tratamento,detector,rotulo,variante,deteccao,deteccao_nucleo,dif
+atalho3,bruta,if,todas,constante,0.853,0.545,0.308
+atalho3,bruta,if,todas,gamma_lognormal,0.755,0.675,0.080
+atalho3,bruta,if,todas,poisson,0.675,0.500,0.175
+atalho3,bruta,lof,todas,constante,1.000,1.000,0.000
+atalho3,bruta,lof,todas,gamma_lognormal,1.000,1.000,0.000
+atalho3,bruta,lof,todas,poisson,1.000,1.000,0.000
+atalho3,bruta,ocsvm,todas,constante,1.000,1.000,0.000
+atalho3,bruta,ocsvm,todas,gamma_lognormal,1.000,1.000,0.000
+atalho3,bruta,ocsvm,todas,poisson,1.000,1.000,0.000
+atalho3,bruta,gauss,todas,constante,1.000,1.000,0.000
+atalho3,bruta,gauss,todas,gamma_lognormal,1.000,1.000,0.000
+atalho3,bruta,gauss,todas,poisson,1.000,1.000,0.000
+atalho3,bruta,rf,todas,constante,1.000,1.000,0.000
+atalho3,bruta,rf,todas,gamma_lognormal,1.000,1.000,0.000
+atalho3,bruta,rf,todas,poisson,1.000,1.000,0.000
+atalho3,normalizada,if,todas,constante,0.133,0.043,0.090
+atalho3,normalizada,if,todas,gamma_lognormal,0.110,0.145,-0.035
+atalho3,normalizada,if,todas,poisson,0.102,0.063,0.038
+atalho3,normalizada,lof,todas,constante,1.000,1.000,0.000
+atalho3,normalizada,lof,todas,gamma_lognormal,1.000,1.000,0.000
+atalho3,normalizada,lof,todas,poisson,1.000,1.000,0.000
+atalho3,normalizada,ocsvm,todas,constante,1.000,1.000,0.000
+atalho3,normalizada,ocsvm,todas,gamma_lognormal,1.000,1.000,0.000
+atalho3,normalizada,ocsvm,todas,poisson,1.000,1.000,0.000
+atalho3,normalizada,gauss,todas,constante,1.000,1.000,0.000
+atalho3,normalizada,gauss,todas,gamma_lognormal,1.000,1.000,0.000
+atalho3,normalizada,gauss,todas,poisson,1.000,1.000,0.000
+atalho3,normalizada,rf,todas,constante,1.000,1.000,0.000
+atalho3,normalizada,rf,todas,gamma_lognormal,1.000,1.000,0.000
+atalho3,normalizada,rf,todas,poisson,1.000,1.000,0.000
+atalho2,bruta,if,todas,constante,0.997,0.498,0.498
+atalho2,bruta,if,todas,gamma_lognormal,0.902,0.680,0.222
+atalho2,bruta,if,todas,poisson,0.975,0.420,0.555
+atalho2,bruta,lof,todas,constante,1.000,1.000,0.000
+atalho2,bruta,lof,todas,gamma_lognormal,1.000,1.000,0.000
+atalho2,bruta,lof,todas,poisson,1.000,1.000,0.000
+atalho2,bruta,ocsvm,todas,constante,1.000,1.000,0.000
+atalho2,bruta,ocsvm,todas,gamma_lognormal,1.000,1.000,0.000
+atalho2,bruta,ocsvm,todas,poisson,1.000,1.000,0.000
+atalho2,bruta,gauss,todas,constante,1.000,1.000,0.000
+atalho2,bruta,gauss,todas,gamma_lognormal,1.000,1.000,0.000
+atalho2,bruta,gauss,todas,poisson,1.000,1.000,0.000
+atalho2,bruta,rf,todas,constante,1.000,1.000,0.000
+atalho2,bruta,rf,todas,gamma_lognormal,1.000,1.000,0.000
+atalho2,bruta,rf,todas,poisson,1.000,1.000,0.000
+atalho2,bruta,if,F4 volume,constante,0.208,0.287,-0.078
+atalho2,bruta,if,F4 volume,gamma_lognormal,0.167,0.240,-0.073
+atalho2,bruta,if,F4 volume,poisson,0.243,0.353,-0.110
+atalho2,bruta,lof,F4 volume,constante,0.485,0.730,-0.245
+atalho2,bruta,lof,F4 volume,gamma_lognormal,0.392,0.635,-0.243
+atalho2,bruta,lof,F4 volume,poisson,0.505,0.738,-0.233
+atalho2,bruta,ocsvm,F4 volume,constante,0.590,0.990,-0.400
+atalho2,bruta,ocsvm,F4 volume,gamma_lognormal,0.620,0.988,-0.368
+atalho2,bruta,ocsvm,F4 volume,poisson,0.610,0.987,-0.377
+atalho2,bruta,gauss,F4 volume,constante,0.507,0.952,-0.445
+atalho2,bruta,gauss,F4 volume,gamma_lognormal,0.507,0.972,-0.465
+atalho2,bruta,gauss,F4 volume,poisson,0.552,0.943,-0.392
+atalho2,bruta,rf,F4 volume,constante,1.000,1.000,0.000
+atalho2,bruta,rf,F4 volume,gamma_lognormal,1.000,1.000,0.000
+atalho2,bruta,rf,F4 volume,poisson,1.000,1.000,0.000
+atalho2,normalizada,if,todas,constante,0.978,0.025,0.953
+atalho2,normalizada,if,todas,gamma_lognormal,0.475,0.107,0.368
+atalho2,normalizada,if,todas,poisson,0.807,0.033,0.773
+atalho2,normalizada,lof,todas,constante,0.997,0.700,0.297
+atalho2,normalizada,lof,todas,gamma_lognormal,0.807,0.702,0.105
+atalho2,normalizada,lof,todas,poisson,0.943,0.700,0.243
+atalho2,normalizada,ocsvm,todas,constante,0.997,0.700,0.297
+atalho2,normalizada,ocsvm,todas,gamma_lognormal,0.853,0.700,0.153
+atalho2,normalizada,ocsvm,todas,poisson,0.977,0.700,0.277
+atalho2,normalizada,gauss,todas,constante,0.970,0.700,0.270
+atalho2,normalizada,gauss,todas,gamma_lognormal,0.587,0.702,-0.115
+atalho2,normalizada,gauss,todas,poisson,0.677,0.700,-0.023
+atalho2,normalizada,rf,todas,constante,1.000,1.000,0.000
+atalho2,normalizada,rf,todas,gamma_lognormal,1.000,1.000,0.000
+atalho2,normalizada,rf,todas,poisson,1.000,1.000,0.000
+atalho2,normalizada,if,F4 volume,constante,0.295,0.147,0.148
+atalho2,normalizada,if,F4 volume,gamma_lognormal,0.237,0.105,0.132
+atalho2,normalizada,if,F4 volume,poisson,0.292,0.168,0.123
+atalho2,normalizada,lof,F4 volume,constante,0.490,0.337,0.153
+atalho2,normalizada,lof,F4 volume,gamma_lognormal,0.418,0.308,0.110
+atalho2,normalizada,lof,F4 volume,poisson,0.515,0.372,0.143
+atalho2,normalizada,ocsvm,F4 volume,constante,0.493,0.305,0.188
+atalho2,normalizada,ocsvm,F4 volume,gamma_lognormal,0.417,0.267,0.150
+atalho2,normalizada,ocsvm,F4 volume,poisson,0.508,0.338,0.170
+atalho2,normalizada,gauss,F4 volume,constante,0.450,0.248,0.202
+atalho2,normalizada,gauss,F4 volume,gamma_lognormal,0.318,0.233,0.085
+atalho2,normalizada,gauss,F4 volume,poisson,0.498,0.318,0.180
+atalho2,normalizada,rf,F4 volume,constante,0.995,1.000,-0.005
+atalho2,normalizada,rf,F4 volume,gamma_lognormal,0.942,1.000,-0.058
+atalho2,normalizada,rf,F4 volume,poisson,0.997,1.000,-0.003
+atalho5,bruta,if,todas,constante,1.000,0.498,0.502
+atalho5,bruta,if,todas,gamma_lognormal,0.995,0.680,0.315
+atalho5,bruta,if,todas,poisson,0.993,0.420,0.573
+atalho5,bruta,lof,todas,constante,1.000,1.000,0.000
+atalho5,bruta,lof,todas,gamma_lognormal,0.953,1.000,-0.047
+atalho5,bruta,lof,todas,poisson,0.997,1.000,-0.003
+atalho5,bruta,ocsvm,todas,constante,1.000,1.000,0.000
+atalho5,bruta,ocsvm,todas,gamma_lognormal,0.982,1.000,-0.018
+atalho5,bruta,ocsvm,todas,poisson,1.000,1.000,0.000
+atalho5,bruta,gauss,todas,constante,0.938,1.000,-0.062
+atalho5,bruta,gauss,todas,gamma_lognormal,0.628,1.000,-0.372
+atalho5,bruta,gauss,todas,poisson,0.732,1.000,-0.268
+atalho5,bruta,rf,todas,constante,1.000,1.000,0.000
+atalho5,bruta,rf,todas,gamma_lognormal,1.000,1.000,0.000
+atalho5,bruta,rf,todas,poisson,1.000,1.000,0.000
+atalho5,bruta,if,F1 página,constante,0.745,0.270,0.475
+atalho5,bruta,if,F1 página,gamma_lognormal,0.700,0.578,0.122
+atalho5,bruta,if,F1 página,poisson,0.642,0.267,0.375
+atalho5,bruta,lof,F1 página,constante,0.803,0.438,0.365
+atalho5,bruta,lof,F1 página,gamma_lognormal,0.132,0.577,-0.445
+atalho5,bruta,lof,F1 página,poisson,0.372,0.293,0.078
+atalho5,bruta,ocsvm,F1 página,constante,0.663,0.465,0.198
+atalho5,bruta,ocsvm,F1 página,gamma_lognormal,0.097,0.565,-0.468
+atalho5,bruta,ocsvm,F1 página,poisson,0.275,0.265,0.010
+atalho5,bruta,gauss,F1 página,constante,0.637,0.143,0.493
+atalho5,bruta,gauss,F1 página,gamma_lognormal,0.042,0.292,-0.250
+atalho5,bruta,gauss,F1 página,poisson,0.192,0.065,0.127
+atalho5,bruta,rf,F1 página,constante,0.643,0.042,0.602
+atalho5,bruta,rf,F1 página,gamma_lognormal,0.813,0.377,0.437
+atalho5,bruta,rf,F1 página,poisson,0.862,0.315,0.547
+atalho5,bruta,if,F3 estrutura,constante,1.000,0.027,0.973
+atalho5,bruta,if,F3 estrutura,gamma_lognormal,1.000,0.173,0.827
+atalho5,bruta,if,F3 estrutura,poisson,1.000,0.043,0.957
+atalho5,bruta,lof,F3 estrutura,constante,1.000,1.000,0.000
+atalho5,bruta,lof,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+atalho5,bruta,lof,F3 estrutura,poisson,1.000,1.000,0.000
+atalho5,bruta,ocsvm,F3 estrutura,constante,1.000,1.000,0.000
+atalho5,bruta,ocsvm,F3 estrutura,gamma_lognormal,0.988,1.000,-0.012
+atalho5,bruta,ocsvm,F3 estrutura,poisson,0.998,1.000,-0.002
+atalho5,bruta,gauss,F3 estrutura,constante,0.970,1.000,-0.030
+atalho5,bruta,gauss,F3 estrutura,gamma_lognormal,0.968,1.000,-0.032
+atalho5,bruta,gauss,F3 estrutura,poisson,0.970,1.000,-0.030
+atalho5,bruta,rf,F3 estrutura,constante,1.000,1.000,0.000
+atalho5,bruta,rf,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+atalho5,bruta,rf,F3 estrutura,poisson,1.000,1.000,0.000
+atalho5,normalizada,if,todas,constante,0.998,0.025,0.973
+atalho5,normalizada,if,todas,gamma_lognormal,0.967,0.107,0.860
+atalho5,normalizada,if,todas,poisson,0.968,0.033,0.935
+atalho5,normalizada,lof,todas,constante,0.952,0.700,0.252
+atalho5,normalizada,lof,todas,gamma_lognormal,0.778,0.702,0.077
+atalho5,normalizada,lof,todas,poisson,0.895,0.700,0.195
+atalho5,normalizada,ocsvm,todas,constante,0.948,0.700,0.248
+atalho5,normalizada,ocsvm,todas,gamma_lognormal,0.748,0.700,0.048
+atalho5,normalizada,ocsvm,todas,poisson,0.892,0.700,0.192
+atalho5,normalizada,gauss,todas,constante,0.760,0.700,0.060
+atalho5,normalizada,gauss,todas,gamma_lognormal,0.488,0.702,-0.213
+atalho5,normalizada,gauss,todas,poisson,0.547,0.700,-0.153
+atalho5,normalizada,rf,todas,constante,1.000,1.000,0.000
+atalho5,normalizada,rf,todas,gamma_lognormal,1.000,1.000,0.000
+atalho5,normalizada,rf,todas,poisson,1.000,1.000,0.000
+atalho5,normalizada,if,F1 página,constante,0.745,0.270,0.475
+atalho5,normalizada,if,F1 página,gamma_lognormal,0.700,0.578,0.122
+atalho5,normalizada,if,F1 página,poisson,0.642,0.267,0.375
+atalho5,normalizada,lof,F1 página,constante,0.803,0.438,0.365
+atalho5,normalizada,lof,F1 página,gamma_lognormal,0.132,0.577,-0.445
+atalho5,normalizada,lof,F1 página,poisson,0.372,0.293,0.078
+atalho5,normalizada,ocsvm,F1 página,constante,0.663,0.465,0.198
+atalho5,normalizada,ocsvm,F1 página,gamma_lognormal,0.097,0.565,-0.468
+atalho5,normalizada,ocsvm,F1 página,poisson,0.275,0.265,0.010
+atalho5,normalizada,gauss,F1 página,constante,0.637,0.143,0.493
+atalho5,normalizada,gauss,F1 página,gamma_lognormal,0.042,0.292,-0.250
+atalho5,normalizada,gauss,F1 página,poisson,0.192,0.065,0.127
+atalho5,normalizada,rf,F1 página,constante,0.643,0.042,0.602
+atalho5,normalizada,rf,F1 página,gamma_lognormal,0.813,0.377,0.437
+atalho5,normalizada,rf,F1 página,poisson,0.862,0.315,0.547
+atalho5,normalizada,if,F3 estrutura,constante,1.000,0.002,0.998
+atalho5,normalizada,if,F3 estrutura,gamma_lognormal,1.000,0.182,0.818
+atalho5,normalizada,if,F3 estrutura,poisson,1.000,0.017,0.983
+atalho5,normalizada,lof,F3 estrutura,constante,1.000,1.000,0.000
+atalho5,normalizada,lof,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+atalho5,normalizada,lof,F3 estrutura,poisson,1.000,1.000,0.000
+atalho5,normalizada,ocsvm,F3 estrutura,constante,1.000,1.000,0.000
+atalho5,normalizada,ocsvm,F3 estrutura,gamma_lognormal,0.998,1.000,-0.002
+atalho5,normalizada,ocsvm,F3 estrutura,poisson,1.000,1.000,0.000
+atalho5,normalizada,gauss,F3 estrutura,constante,0.983,1.000,-0.017
+atalho5,normalizada,gauss,F3 estrutura,gamma_lognormal,0.977,1.000,-0.023
+atalho5,normalizada,gauss,F3 estrutura,poisson,0.982,1.000,-0.018
+atalho5,normalizada,rf,F3 estrutura,constante,1.000,1.000,0.000
+atalho5,normalizada,rf,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+atalho5,normalizada,rf,F3 estrutura,poisson,1.000,1.000,0.000
+fundo,bruta,if,todas,constante,0.488,0.545,-0.057
+fundo,bruta,if,todas,gamma_lognormal,0.638,0.675,-0.037
+fundo,bruta,if,todas,poisson,0.450,0.500,-0.050
+fundo,bruta,lof,todas,constante,1.000,1.000,0.000
+fundo,bruta,lof,todas,gamma_lognormal,1.000,1.000,0.000
+fundo,bruta,lof,todas,poisson,1.000,1.000,0.000
+fundo,bruta,ocsvm,todas,constante,1.000,1.000,0.000
+fundo,bruta,ocsvm,todas,gamma_lognormal,1.000,1.000,0.000
+fundo,bruta,ocsvm,todas,poisson,1.000,1.000,0.000
+fundo,bruta,gauss,todas,constante,1.000,1.000,0.000
+fundo,bruta,gauss,todas,gamma_lognormal,1.000,1.000,0.000
+fundo,bruta,gauss,todas,poisson,1.000,1.000,0.000
+fundo,bruta,rf,todas,constante,1.000,1.000,0.000
+fundo,bruta,rf,todas,gamma_lognormal,1.000,1.000,0.000
+fundo,bruta,rf,todas,poisson,1.000,1.000,0.000
+fundo,normalizada,if,todas,constante,0.030,0.043,-0.013
+fundo,normalizada,if,todas,gamma_lognormal,0.053,0.145,-0.092
+fundo,normalizada,if,todas,poisson,0.065,0.063,0.002
+fundo,normalizada,lof,todas,constante,1.000,1.000,0.000
+fundo,normalizada,lof,todas,gamma_lognormal,1.000,1.000,0.000
+fundo,normalizada,lof,todas,poisson,1.000,1.000,0.000
+fundo,normalizada,ocsvm,todas,constante,1.000,1.000,0.000
+fundo,normalizada,ocsvm,todas,gamma_lognormal,1.000,1.000,0.000
+fundo,normalizada,ocsvm,todas,poisson,1.000,1.000,0.000
+fundo,normalizada,gauss,todas,constante,1.000,1.000,0.000
+fundo,normalizada,gauss,todas,gamma_lognormal,1.000,1.000,0.000
+fundo,normalizada,gauss,todas,poisson,1.000,1.000,0.000
+fundo,normalizada,rf,todas,constante,1.000,1.000,0.000
+fundo,normalizada,rf,todas,gamma_lognormal,1.000,1.000,0.000
+fundo,normalizada,rf,todas,poisson,1.000,1.000,0.000
+atalho9,bruta,if,todas,constante,0.547,0.545,0.002
+atalho9,bruta,if,todas,gamma_lognormal,0.672,0.675,-0.003
+atalho9,bruta,if,todas,poisson,0.503,0.500,0.003
+atalho9,bruta,lof,todas,constante,1.000,1.000,0.000
+atalho9,bruta,lof,todas,gamma_lognormal,1.000,1.000,0.000
+atalho9,bruta,lof,todas,poisson,1.000,1.000,0.000
+atalho9,bruta,ocsvm,todas,constante,1.000,1.000,0.000
+atalho9,bruta,ocsvm,todas,gamma_lognormal,1.000,1.000,0.000
+atalho9,bruta,ocsvm,todas,poisson,1.000,1.000,0.000
+atalho9,bruta,gauss,todas,constante,1.000,1.000,0.000
+atalho9,bruta,gauss,todas,gamma_lognormal,1.000,1.000,0.000
+atalho9,bruta,gauss,todas,poisson,1.000,1.000,0.000
+atalho9,bruta,rf,todas,constante,1.000,1.000,0.000
+atalho9,bruta,rf,todas,gamma_lognormal,1.000,1.000,0.000
+atalho9,bruta,rf,todas,poisson,1.000,1.000,0.000
+atalho9,bruta,if,F1 página,constante,0.380,0.360,0.020
+atalho9,bruta,if,F1 página,gamma_lognormal,0.717,0.740,-0.023
+atalho9,bruta,if,F1 página,poisson,0.430,0.423,0.007
+atalho9,bruta,lof,F1 página,constante,0.525,0.467,0.058
+atalho9,bruta,lof,F1 página,gamma_lognormal,0.833,0.815,0.018
+atalho9,bruta,lof,F1 página,poisson,0.385,0.375,0.010
+atalho9,bruta,ocsvm,F1 página,constante,0.642,0.607,0.035
+atalho9,bruta,ocsvm,F1 página,gamma_lognormal,0.838,0.853,-0.015
+atalho9,bruta,ocsvm,F1 página,poisson,0.402,0.402,-0.000
+atalho9,bruta,gauss,F1 página,constante,0.288,0.210,0.078
+atalho9,bruta,gauss,F1 página,gamma_lognormal,0.832,0.775,0.057
+atalho9,bruta,gauss,F1 página,poisson,0.357,0.330,0.027
+atalho9,bruta,rf,F1 página,constante,0.103,0.073,0.030
+atalho9,bruta,rf,F1 página,gamma_lognormal,0.660,0.668,-0.008
+atalho9,bruta,rf,F1 página,poisson,0.513,0.518,-0.005
+atalho9,normalizada,if,todas,constante,0.020,0.043,-0.023
+atalho9,normalizada,if,todas,gamma_lognormal,0.052,0.145,-0.093
+atalho9,normalizada,if,todas,poisson,0.058,0.063,-0.005
+atalho9,normalizada,lof,todas,constante,1.000,1.000,0.000
+atalho9,normalizada,lof,todas,gamma_lognormal,1.000,1.000,0.000
+atalho9,normalizada,lof,todas,poisson,1.000,1.000,0.000
+atalho9,normalizada,ocsvm,todas,constante,1.000,1.000,0.000
+atalho9,normalizada,ocsvm,todas,gamma_lognormal,1.000,1.000,0.000
+atalho9,normalizada,ocsvm,todas,poisson,1.000,1.000,0.000
+atalho9,normalizada,gauss,todas,constante,1.000,1.000,0.000
+atalho9,normalizada,gauss,todas,gamma_lognormal,1.000,1.000,0.000
+atalho9,normalizada,gauss,todas,poisson,1.000,1.000,0.000
+atalho9,normalizada,rf,todas,constante,1.000,1.000,0.000
+atalho9,normalizada,rf,todas,gamma_lognormal,1.000,1.000,0.000
+atalho9,normalizada,rf,todas,poisson,1.000,1.000,0.000
+atalho9,normalizada,if,F1 página,constante,0.380,0.360,0.020
+atalho9,normalizada,if,F1 página,gamma_lognormal,0.717,0.740,-0.023
+atalho9,normalizada,if,F1 página,poisson,0.430,0.423,0.007
+atalho9,normalizada,lof,F1 página,constante,0.525,0.467,0.058
+atalho9,normalizada,lof,F1 página,gamma_lognormal,0.833,0.815,0.018
+atalho9,normalizada,lof,F1 página,poisson,0.385,0.375,0.010
+atalho9,normalizada,ocsvm,F1 página,constante,0.642,0.607,0.035
+atalho9,normalizada,ocsvm,F1 página,gamma_lognormal,0.838,0.853,-0.015
+atalho9,normalizada,ocsvm,F1 página,poisson,0.402,0.402,-0.000
+atalho9,normalizada,gauss,F1 página,constante,0.288,0.210,0.078
+atalho9,normalizada,gauss,F1 página,gamma_lognormal,0.832,0.775,0.057
+atalho9,normalizada,gauss,F1 página,poisson,0.357,0.330,0.027
+atalho9,normalizada,rf,F1 página,constante,0.103,0.073,0.030
+atalho9,normalizada,rf,F1 página,gamma_lognormal,0.660,0.668,-0.008
+atalho9,normalizada,rf,F1 página,poisson,0.513,0.518,-0.005
+atalho10,bruta,if,todas,constante,0.520,0.545,-0.025
+atalho10,bruta,if,todas,gamma_lognormal,0.653,0.675,-0.022
+atalho10,bruta,if,todas,poisson,0.480,0.500,-0.020
+atalho10,bruta,lof,todas,constante,1.000,1.000,0.000
+atalho10,bruta,lof,todas,gamma_lognormal,1.000,1.000,0.000
+atalho10,bruta,lof,todas,poisson,1.000,1.000,0.000
+atalho10,bruta,ocsvm,todas,constante,1.000,1.000,0.000
+atalho10,bruta,ocsvm,todas,gamma_lognormal,1.000,1.000,0.000
+atalho10,bruta,ocsvm,todas,poisson,1.000,1.000,0.000
+atalho10,bruta,gauss,todas,constante,1.000,1.000,0.000
+atalho10,bruta,gauss,todas,gamma_lognormal,1.000,1.000,0.000
+atalho10,bruta,gauss,todas,poisson,1.000,1.000,0.000
+atalho10,bruta,rf,todas,constante,1.000,1.000,0.000
+atalho10,bruta,rf,todas,gamma_lognormal,1.000,1.000,0.000
+atalho10,bruta,rf,todas,poisson,1.000,1.000,0.000
+atalho10,bruta,if,F5 CICFlowMeter,constante,0.593,0.460,0.133
+atalho10,bruta,if,F5 CICFlowMeter,gamma_lognormal,0.537,0.415,0.122
+atalho10,bruta,if,F5 CICFlowMeter,poisson,0.570,0.447,0.123
+atalho10,bruta,lof,F5 CICFlowMeter,constante,0.010,0.010,0.000
+atalho10,bruta,lof,F5 CICFlowMeter,gamma_lognormal,0.010,0.010,0.000
+atalho10,bruta,lof,F5 CICFlowMeter,poisson,0.008,0.008,0.000
+atalho10,bruta,ocsvm,F5 CICFlowMeter,constante,0.000,0.000,0.000
+atalho10,bruta,ocsvm,F5 CICFlowMeter,gamma_lognormal,0.000,0.000,0.000
+atalho10,bruta,ocsvm,F5 CICFlowMeter,poisson,0.000,0.000,0.000
+atalho10,bruta,gauss,F5 CICFlowMeter,constante,0.000,0.000,0.000
+atalho10,bruta,gauss,F5 CICFlowMeter,gamma_lognormal,0.000,0.000,0.000
+atalho10,bruta,gauss,F5 CICFlowMeter,poisson,0.000,0.000,0.000
+atalho10,bruta,rf,F5 CICFlowMeter,constante,1.000,1.000,0.000
+atalho10,bruta,rf,F5 CICFlowMeter,gamma_lognormal,1.000,1.000,0.000
+atalho10,bruta,rf,F5 CICFlowMeter,poisson,0.998,0.998,0.000
+atalho11,bruta,if,todas,constante,0.512,0.545,-0.033
+atalho11,bruta,if,todas,gamma_lognormal,0.668,0.675,-0.007
+atalho11,bruta,if,todas,poisson,0.532,0.500,0.032
+atalho11,bruta,lof,todas,constante,1.000,1.000,0.000
+atalho11,bruta,lof,todas,gamma_lognormal,1.000,1.000,0.000
+atalho11,bruta,lof,todas,poisson,1.000,1.000,0.000
+atalho11,bruta,ocsvm,todas,constante,1.000,1.000,0.000
+atalho11,bruta,ocsvm,todas,gamma_lognormal,1.000,1.000,0.000
+atalho11,bruta,ocsvm,todas,poisson,1.000,1.000,0.000
+atalho11,bruta,gauss,todas,constante,1.000,1.000,0.000
+atalho11,bruta,gauss,todas,gamma_lognormal,1.000,1.000,0.000
+atalho11,bruta,gauss,todas,poisson,1.000,1.000,0.000
+atalho11,bruta,rf,todas,constante,1.000,1.000,0.000
+atalho11,bruta,rf,todas,gamma_lognormal,1.000,1.000,0.000
+atalho11,bruta,rf,todas,poisson,1.000,1.000,0.000
+atalho11,bruta,if,F5 CICFlowMeter,constante,0.363,0.460,-0.097
+atalho11,bruta,if,F5 CICFlowMeter,gamma_lognormal,0.270,0.415,-0.145
+atalho11,bruta,if,F5 CICFlowMeter,poisson,0.350,0.447,-0.097
+atalho11,bruta,lof,F5 CICFlowMeter,constante,0.010,0.010,0.000
+atalho11,bruta,lof,F5 CICFlowMeter,gamma_lognormal,0.010,0.010,0.000
+atalho11,bruta,lof,F5 CICFlowMeter,poisson,0.008,0.008,0.000
+atalho11,bruta,ocsvm,F5 CICFlowMeter,constante,0.000,0.000,0.000
+atalho11,bruta,ocsvm,F5 CICFlowMeter,gamma_lognormal,0.000,0.000,0.000
+atalho11,bruta,ocsvm,F5 CICFlowMeter,poisson,0.000,0.000,0.000
+atalho11,bruta,gauss,F5 CICFlowMeter,constante,0.000,0.000,0.000
+atalho11,bruta,gauss,F5 CICFlowMeter,gamma_lognormal,0.000,0.000,0.000
+atalho11,bruta,gauss,F5 CICFlowMeter,poisson,0.000,0.000,0.000
+atalho11,bruta,rf,F5 CICFlowMeter,constante,1.000,1.000,0.000
+atalho11,bruta,rf,F5 CICFlowMeter,gamma_lognormal,0.998,1.000,-0.002
+atalho11,bruta,rf,F5 CICFlowMeter,poisson,0.998,0.998,0.000
+atalho11,normalizada,if,todas,constante,0.025,0.043,-0.018
+atalho11,normalizada,if,todas,gamma_lognormal,0.085,0.145,-0.060
+atalho11,normalizada,if,todas,poisson,0.063,0.063,0.000
+atalho11,normalizada,lof,todas,constante,1.000,1.000,0.000
+atalho11,normalizada,lof,todas,gamma_lognormal,1.000,1.000,0.000
+atalho11,normalizada,lof,todas,poisson,1.000,1.000,0.000
+atalho11,normalizada,ocsvm,todas,constante,1.000,1.000,0.000
+atalho11,normalizada,ocsvm,todas,gamma_lognormal,1.000,1.000,0.000
+atalho11,normalizada,ocsvm,todas,poisson,1.000,1.000,0.000
+atalho11,normalizada,gauss,todas,constante,1.000,1.000,0.000
+atalho11,normalizada,gauss,todas,gamma_lognormal,1.000,1.000,0.000
+atalho11,normalizada,gauss,todas,poisson,1.000,1.000,0.000
+atalho11,normalizada,rf,todas,constante,1.000,1.000,0.000
+atalho11,normalizada,rf,todas,gamma_lognormal,1.000,1.000,0.000
+atalho11,normalizada,rf,todas,poisson,1.000,1.000,0.000
+atalho11,normalizada,if,F5 CICFlowMeter,constante,0.000,0.000,0.000
+atalho11,normalizada,if,F5 CICFlowMeter,gamma_lognormal,0.002,0.002,0.000
+atalho11,normalizada,if,F5 CICFlowMeter,poisson,0.000,0.000,0.000
+atalho11,normalizada,lof,F5 CICFlowMeter,constante,0.000,0.000,0.000
+atalho11,normalizada,lof,F5 CICFlowMeter,gamma_lognormal,0.000,0.000,0.000
+atalho11,normalizada,lof,F5 CICFlowMeter,poisson,0.000,0.000,0.000
+atalho11,normalizada,ocsvm,F5 CICFlowMeter,constante,0.000,0.000,0.000
+atalho11,normalizada,ocsvm,F5 CICFlowMeter,gamma_lognormal,0.000,0.000,0.000
+atalho11,normalizada,ocsvm,F5 CICFlowMeter,poisson,0.000,0.000,0.000
+atalho11,normalizada,gauss,F5 CICFlowMeter,constante,0.000,0.000,0.000
+atalho11,normalizada,gauss,F5 CICFlowMeter,gamma_lognormal,0.000,0.000,0.000
+atalho11,normalizada,gauss,F5 CICFlowMeter,poisson,0.000,0.000,0.000
+atalho11,normalizada,rf,F5 CICFlowMeter,constante,1.000,1.000,0.000
+atalho11,normalizada,rf,F5 CICFlowMeter,gamma_lognormal,1.000,1.000,0.000
+atalho11,normalizada,rf,F5 CICFlowMeter,poisson,1.000,1.000,0.000
+x2,bruta,if,todas,constante,0.543,0.545,-0.002
+x2,bruta,if,todas,gamma_lognormal,0.678,0.675,0.003
+x2,bruta,if,todas,poisson,0.503,0.500,0.003
+x2,bruta,lof,todas,constante,1.000,1.000,0.000
+x2,bruta,lof,todas,gamma_lognormal,1.000,1.000,0.000
+x2,bruta,lof,todas,poisson,1.000,1.000,0.000
+x2,bruta,ocsvm,todas,constante,1.000,1.000,0.000
+x2,bruta,ocsvm,todas,gamma_lognormal,1.000,1.000,0.000
+x2,bruta,ocsvm,todas,poisson,1.000,1.000,0.000
+x2,bruta,gauss,todas,constante,1.000,1.000,0.000
+x2,bruta,gauss,todas,gamma_lognormal,1.000,1.000,0.000
+x2,bruta,gauss,todas,poisson,1.000,1.000,0.000
+x2,bruta,rf,todas,constante,1.000,1.000,0.000
+x2,bruta,rf,todas,gamma_lognormal,1.000,1.000,0.000
+x2,bruta,rf,todas,poisson,1.000,1.000,0.000
+x2,bruta,if,F1 página,constante,0.362,0.360,0.002
+x2,bruta,if,F1 página,gamma_lognormal,0.733,0.740,-0.007
+x2,bruta,if,F1 página,poisson,0.422,0.423,-0.002
+x2,bruta,lof,F1 página,constante,0.463,0.467,-0.003
+x2,bruta,lof,F1 página,gamma_lognormal,0.815,0.815,0.000
+x2,bruta,lof,F1 página,poisson,0.373,0.375,-0.002
+x2,bruta,ocsvm,F1 página,constante,0.600,0.607,-0.007
+x2,bruta,ocsvm,F1 página,gamma_lognormal,0.853,0.853,0.000
+x2,bruta,ocsvm,F1 página,poisson,0.400,0.402,-0.002
+x2,bruta,gauss,F1 página,constante,0.205,0.210,-0.005
+x2,bruta,gauss,F1 página,gamma_lognormal,0.775,0.775,0.000
+x2,bruta,gauss,F1 página,poisson,0.337,0.330,0.007
+x2,bruta,rf,F1 página,constante,0.068,0.073,-0.005
+x2,bruta,rf,F1 página,gamma_lognormal,0.670,0.668,0.002
+x2,bruta,rf,F1 página,poisson,0.518,0.518,0.000
+x2,normalizada,if,todas,constante,0.043,0.043,0.000
+x2,normalizada,if,todas,gamma_lognormal,0.142,0.145,-0.003
+x2,normalizada,if,todas,poisson,0.068,0.063,0.005
+x2,normalizada,lof,todas,constante,1.000,1.000,0.000
+x2,normalizada,lof,todas,gamma_lognormal,1.000,1.000,0.000
+x2,normalizada,lof,todas,poisson,1.000,1.000,0.000
+x2,normalizada,ocsvm,todas,constante,1.000,1.000,0.000
+x2,normalizada,ocsvm,todas,gamma_lognormal,1.000,1.000,0.000
+x2,normalizada,ocsvm,todas,poisson,1.000,1.000,0.000
+x2,normalizada,gauss,todas,constante,1.000,1.000,0.000
+x2,normalizada,gauss,todas,gamma_lognormal,1.000,1.000,0.000
+x2,normalizada,gauss,todas,poisson,1.000,1.000,0.000
+x2,normalizada,rf,todas,constante,1.000,1.000,0.000
+x2,normalizada,rf,todas,gamma_lognormal,1.000,1.000,0.000
+x2,normalizada,rf,todas,poisson,1.000,1.000,0.000
+x2,normalizada,if,F1 página,constante,0.362,0.360,0.002
+x2,normalizada,if,F1 página,gamma_lognormal,0.733,0.740,-0.007
+x2,normalizada,if,F1 página,poisson,0.422,0.423,-0.002
+x2,normalizada,lof,F1 página,constante,0.463,0.467,-0.003
+x2,normalizada,lof,F1 página,gamma_lognormal,0.815,0.815,0.000
+x2,normalizada,lof,F1 página,poisson,0.373,0.375,-0.002
+x2,normalizada,ocsvm,F1 página,constante,0.600,0.607,-0.007
+x2,normalizada,ocsvm,F1 página,gamma_lognormal,0.853,0.853,0.000
+x2,normalizada,ocsvm,F1 página,poisson,0.400,0.402,-0.002
+x2,normalizada,gauss,F1 página,constante,0.205,0.210,-0.005
+x2,normalizada,gauss,F1 página,gamma_lognormal,0.775,0.775,0.000
+x2,normalizada,gauss,F1 página,poisson,0.337,0.330,0.007
+x2,normalizada,rf,F1 página,constante,0.068,0.073,-0.005
+x2,normalizada,rf,F1 página,gamma_lognormal,0.670,0.668,0.002
+x2,normalizada,rf,F1 página,poisson,0.518,0.518,0.000
+x5,bruta,if,todas,constante,0.545,0.545,0.000
+x5,bruta,if,todas,gamma_lognormal,0.675,0.675,0.000
+x5,bruta,if,todas,poisson,0.500,0.500,0.000
+x5,bruta,lof,todas,constante,1.000,1.000,0.000
+x5,bruta,lof,todas,gamma_lognormal,1.000,1.000,0.000
+x5,bruta,lof,todas,poisson,1.000,1.000,0.000
+x5,bruta,ocsvm,todas,constante,1.000,1.000,0.000
+x5,bruta,ocsvm,todas,gamma_lognormal,1.000,1.000,0.000
+x5,bruta,ocsvm,todas,poisson,1.000,1.000,0.000
+x5,bruta,gauss,todas,constante,1.000,1.000,0.000
+x5,bruta,gauss,todas,gamma_lognormal,1.000,1.000,0.000
+x5,bruta,gauss,todas,poisson,1.000,1.000,0.000
+x5,bruta,rf,todas,constante,1.000,1.000,0.000
+x5,bruta,rf,todas,gamma_lognormal,1.000,1.000,0.000
+x5,bruta,rf,todas,poisson,1.000,1.000,0.000
+x5,bruta,if,F1 página,constante,0.360,0.360,0.000
+x5,bruta,if,F1 página,gamma_lognormal,0.740,0.740,0.000
+x5,bruta,if,F1 página,poisson,0.423,0.423,0.000
+x5,bruta,lof,F1 página,constante,0.467,0.467,0.000
+x5,bruta,lof,F1 página,gamma_lognormal,0.815,0.815,0.000
+x5,bruta,lof,F1 página,poisson,0.375,0.375,0.000
+x5,bruta,ocsvm,F1 página,constante,0.607,0.607,0.000
+x5,bruta,ocsvm,F1 página,gamma_lognormal,0.853,0.853,0.000
+x5,bruta,ocsvm,F1 página,poisson,0.402,0.402,0.000
+x5,bruta,gauss,F1 página,constante,0.210,0.210,0.000
+x5,bruta,gauss,F1 página,gamma_lognormal,0.775,0.775,0.000
+x5,bruta,gauss,F1 página,poisson,0.330,0.330,0.000
+x5,bruta,rf,F1 página,constante,0.073,0.073,0.000
+x5,bruta,rf,F1 página,gamma_lognormal,0.668,0.668,0.000
+x5,bruta,rf,F1 página,poisson,0.518,0.518,0.000
+x5,normalizada,if,todas,constante,0.043,0.043,0.000
+x5,normalizada,if,todas,gamma_lognormal,0.145,0.145,0.000
+x5,normalizada,if,todas,poisson,0.063,0.063,0.000
+x5,normalizada,lof,todas,constante,1.000,1.000,0.000
+x5,normalizada,lof,todas,gamma_lognormal,1.000,1.000,0.000
+x5,normalizada,lof,todas,poisson,1.000,1.000,0.000
+x5,normalizada,ocsvm,todas,constante,1.000,1.000,0.000
+x5,normalizada,ocsvm,todas,gamma_lognormal,1.000,1.000,0.000
+x5,normalizada,ocsvm,todas,poisson,1.000,1.000,0.000
+x5,normalizada,gauss,todas,constante,1.000,1.000,0.000
+x5,normalizada,gauss,todas,gamma_lognormal,1.000,1.000,0.000
+x5,normalizada,gauss,todas,poisson,1.000,1.000,0.000
+x5,normalizada,rf,todas,constante,1.000,1.000,0.000
+x5,normalizada,rf,todas,gamma_lognormal,1.000,1.000,0.000
+x5,normalizada,rf,todas,poisson,1.000,1.000,0.000
+x5,normalizada,if,F1 página,constante,0.360,0.360,0.000
+x5,normalizada,if,F1 página,gamma_lognormal,0.740,0.740,0.000
+x5,normalizada,if,F1 página,poisson,0.423,0.423,0.000
+x5,normalizada,lof,F1 página,constante,0.467,0.467,0.000
+x5,normalizada,lof,F1 página,gamma_lognormal,0.815,0.815,0.000
+x5,normalizada,lof,F1 página,poisson,0.375,0.375,0.000
+x5,normalizada,ocsvm,F1 página,constante,0.607,0.607,0.000
+x5,normalizada,ocsvm,F1 página,gamma_lognormal,0.853,0.853,0.000
+x5,normalizada,ocsvm,F1 página,poisson,0.402,0.402,0.000
+x5,normalizada,gauss,F1 página,constante,0.210,0.210,0.000
+x5,normalizada,gauss,F1 página,gamma_lognormal,0.775,0.775,0.000
+x5,normalizada,gauss,F1 página,poisson,0.330,0.330,0.000
+x5,normalizada,rf,F1 página,constante,0.073,0.073,0.000
+x5,normalizada,rf,F1 página,gamma_lognormal,0.668,0.668,0.000
+x5,normalizada,rf,F1 página,poisson,0.518,0.518,0.000
+tau0.5,bruta,if,todas,constante,0.258,0.498,-0.240
+tau0.5,bruta,if,todas,gamma_lognormal,0.323,0.680,-0.357
+tau0.5,bruta,if,todas,poisson,0.215,0.420,-0.205
+tau0.5,bruta,lof,todas,constante,0.210,1.000,-0.790
+tau0.5,bruta,lof,todas,gamma_lognormal,0.200,1.000,-0.800
+tau0.5,bruta,lof,todas,poisson,0.200,1.000,-0.800
+tau0.5,bruta,ocsvm,todas,constante,0.205,1.000,-0.795
+tau0.5,bruta,ocsvm,todas,gamma_lognormal,0.200,1.000,-0.800
+tau0.5,bruta,ocsvm,todas,poisson,0.200,1.000,-0.800
+tau0.5,bruta,gauss,todas,constante,0.200,1.000,-0.800
+tau0.5,bruta,gauss,todas,gamma_lognormal,0.200,1.000,-0.800
+tau0.5,bruta,gauss,todas,poisson,0.200,1.000,-0.800
+tau0.5,bruta,rf,todas,constante,1.000,1.000,0.000
+tau0.5,bruta,rf,todas,gamma_lognormal,1.000,1.000,0.000
+tau0.5,bruta,rf,todas,poisson,1.000,1.000,0.000
+tau0.5,bruta,if,F1 página,constante,0.052,0.270,-0.218
+tau0.5,bruta,if,F1 página,gamma_lognormal,0.117,0.578,-0.462
+tau0.5,bruta,if,F1 página,poisson,0.068,0.267,-0.198
+tau0.5,bruta,lof,F1 página,constante,0.288,0.438,-0.150
+tau0.5,bruta,lof,F1 página,gamma_lognormal,0.212,0.577,-0.365
+tau0.5,bruta,lof,F1 página,poisson,0.230,0.293,-0.063
+tau0.5,bruta,ocsvm,F1 página,constante,0.315,0.465,-0.150
+tau0.5,bruta,ocsvm,F1 página,gamma_lognormal,0.220,0.565,-0.345
+tau0.5,bruta,ocsvm,F1 página,poisson,0.220,0.265,-0.045
+tau0.5,bruta,gauss,F1 página,constante,0.160,0.143,0.017
+tau0.5,bruta,gauss,F1 página,gamma_lognormal,0.112,0.292,-0.180
+tau0.5,bruta,gauss,F1 página,poisson,0.047,0.065,-0.018
+tau0.5,bruta,rf,F1 página,constante,0.040,0.042,-0.002
+tau0.5,bruta,rf,F1 página,gamma_lognormal,0.293,0.377,-0.083
+tau0.5,bruta,rf,F1 página,poisson,0.275,0.315,-0.040
+tau0.5,bruta,if,F3 estrutura,constante,0.007,0.027,-0.020
+tau0.5,bruta,if,F3 estrutura,gamma_lognormal,0.020,0.173,-0.153
+tau0.5,bruta,if,F3 estrutura,poisson,0.000,0.043,-0.043
+tau0.5,bruta,lof,F3 estrutura,constante,0.200,1.000,-0.800
+tau0.5,bruta,lof,F3 estrutura,gamma_lognormal,0.200,1.000,-0.800
+tau0.5,bruta,lof,F3 estrutura,poisson,0.200,1.000,-0.800
+tau0.5,bruta,ocsvm,F3 estrutura,constante,0.200,1.000,-0.800
+tau0.5,bruta,ocsvm,F3 estrutura,gamma_lognormal,0.200,1.000,-0.800
+tau0.5,bruta,ocsvm,F3 estrutura,poisson,0.200,1.000,-0.800
+tau0.5,bruta,gauss,F3 estrutura,constante,0.200,1.000,-0.800
+tau0.5,bruta,gauss,F3 estrutura,gamma_lognormal,0.202,1.000,-0.798
+tau0.5,bruta,gauss,F3 estrutura,poisson,0.200,1.000,-0.800
+tau0.5,bruta,rf,F3 estrutura,constante,1.000,1.000,0.000
+tau0.5,bruta,rf,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau0.5,bruta,rf,F3 estrutura,poisson,1.000,1.000,0.000
+tau0.5,normalizada,if,todas,constante,0.027,0.025,0.002
+tau0.5,normalizada,if,todas,gamma_lognormal,0.038,0.107,-0.068
+tau0.5,normalizada,if,todas,poisson,0.015,0.033,-0.018
+tau0.5,normalizada,lof,todas,constante,0.003,0.700,-0.697
+tau0.5,normalizada,lof,todas,gamma_lognormal,0.000,0.702,-0.702
+tau0.5,normalizada,lof,todas,poisson,0.000,0.700,-0.700
+tau0.5,normalizada,ocsvm,todas,constante,0.000,0.700,-0.700
+tau0.5,normalizada,ocsvm,todas,gamma_lognormal,0.000,0.700,-0.700
+tau0.5,normalizada,ocsvm,todas,poisson,0.000,0.700,-0.700
+tau0.5,normalizada,gauss,todas,constante,0.023,0.700,-0.677
+tau0.5,normalizada,gauss,todas,gamma_lognormal,0.002,0.702,-0.700
+tau0.5,normalizada,gauss,todas,poisson,0.002,0.700,-0.698
+tau0.5,normalizada,rf,todas,constante,1.000,1.000,0.000
+tau0.5,normalizada,rf,todas,gamma_lognormal,1.000,1.000,0.000
+tau0.5,normalizada,rf,todas,poisson,1.000,1.000,0.000
+tau0.5,normalizada,if,F1 página,constante,0.052,0.270,-0.218
+tau0.5,normalizada,if,F1 página,gamma_lognormal,0.117,0.578,-0.462
+tau0.5,normalizada,if,F1 página,poisson,0.068,0.267,-0.198
+tau0.5,normalizada,lof,F1 página,constante,0.288,0.438,-0.150
+tau0.5,normalizada,lof,F1 página,gamma_lognormal,0.212,0.577,-0.365
+tau0.5,normalizada,lof,F1 página,poisson,0.230,0.293,-0.063
+tau0.5,normalizada,ocsvm,F1 página,constante,0.315,0.465,-0.150
+tau0.5,normalizada,ocsvm,F1 página,gamma_lognormal,0.220,0.565,-0.345
+tau0.5,normalizada,ocsvm,F1 página,poisson,0.220,0.265,-0.045
+tau0.5,normalizada,gauss,F1 página,constante,0.160,0.143,0.017
+tau0.5,normalizada,gauss,F1 página,gamma_lognormal,0.112,0.292,-0.180
+tau0.5,normalizada,gauss,F1 página,poisson,0.047,0.065,-0.018
+tau0.5,normalizada,rf,F1 página,constante,0.040,0.042,-0.002
+tau0.5,normalizada,rf,F1 página,gamma_lognormal,0.293,0.377,-0.083
+tau0.5,normalizada,rf,F1 página,poisson,0.275,0.315,-0.040
+tau0.5,normalizada,if,F3 estrutura,constante,0.013,0.002,0.012
+tau0.5,normalizada,if,F3 estrutura,gamma_lognormal,0.028,0.182,-0.153
+tau0.5,normalizada,if,F3 estrutura,poisson,0.000,0.017,-0.017
+tau0.5,normalizada,lof,F3 estrutura,constante,0.275,1.000,-0.725
+tau0.5,normalizada,lof,F3 estrutura,gamma_lognormal,0.278,1.000,-0.722
+tau0.5,normalizada,lof,F3 estrutura,poisson,0.275,1.000,-0.725
+tau0.5,normalizada,ocsvm,F3 estrutura,constante,0.200,1.000,-0.800
+tau0.5,normalizada,ocsvm,F3 estrutura,gamma_lognormal,0.200,1.000,-0.800
+tau0.5,normalizada,ocsvm,F3 estrutura,poisson,0.200,1.000,-0.800
+tau0.5,normalizada,gauss,F3 estrutura,constante,0.203,1.000,-0.797
+tau0.5,normalizada,gauss,F3 estrutura,gamma_lognormal,0.215,1.000,-0.785
+tau0.5,normalizada,gauss,F3 estrutura,poisson,0.200,1.000,-0.800
+tau0.5,normalizada,rf,F3 estrutura,constante,1.000,1.000,0.000
+tau0.5,normalizada,rf,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau0.5,normalizada,rf,F3 estrutura,poisson,1.000,1.000,0.000
+tau2,bruta,if,todas,constante,0.612,0.498,0.113
+tau2,bruta,if,todas,gamma_lognormal,0.752,0.680,0.072
+tau2,bruta,if,todas,poisson,0.587,0.420,0.167
+tau2,bruta,lof,todas,constante,1.000,1.000,0.000
+tau2,bruta,lof,todas,gamma_lognormal,1.000,1.000,0.000
+tau2,bruta,lof,todas,poisson,1.000,1.000,0.000
+tau2,bruta,ocsvm,todas,constante,1.000,1.000,0.000
+tau2,bruta,ocsvm,todas,gamma_lognormal,1.000,1.000,0.000
+tau2,bruta,ocsvm,todas,poisson,1.000,1.000,0.000
+tau2,bruta,gauss,todas,constante,1.000,1.000,0.000
+tau2,bruta,gauss,todas,gamma_lognormal,1.000,1.000,0.000
+tau2,bruta,gauss,todas,poisson,1.000,1.000,0.000
+tau2,bruta,rf,todas,constante,1.000,1.000,0.000
+tau2,bruta,rf,todas,gamma_lognormal,1.000,1.000,0.000
+tau2,bruta,rf,todas,poisson,1.000,1.000,0.000
+tau2,bruta,if,F1 página,constante,0.350,0.270,0.080
+tau2,bruta,if,F1 página,gamma_lognormal,0.420,0.578,-0.158
+tau2,bruta,if,F1 página,poisson,0.318,0.267,0.052
+tau2,bruta,lof,F1 página,constante,0.515,0.438,0.077
+tau2,bruta,lof,F1 página,gamma_lognormal,0.373,0.577,-0.203
+tau2,bruta,lof,F1 página,poisson,0.317,0.293,0.023
+tau2,bruta,ocsvm,F1 página,constante,0.585,0.465,0.120
+tau2,bruta,ocsvm,F1 página,gamma_lognormal,0.410,0.565,-0.155
+tau2,bruta,ocsvm,F1 página,poisson,0.298,0.265,0.033
+tau2,bruta,gauss,F1 página,constante,0.133,0.143,-0.010
+tau2,bruta,gauss,F1 página,gamma_lognormal,0.162,0.292,-0.130
+tau2,bruta,gauss,F1 página,poisson,0.032,0.065,-0.033
+tau2,bruta,rf,F1 página,constante,0.118,0.042,0.077
+tau2,bruta,rf,F1 página,gamma_lognormal,0.417,0.377,0.040
+tau2,bruta,rf,F1 página,poisson,0.342,0.315,0.027
+tau2,bruta,if,F3 estrutura,constante,0.042,0.027,0.015
+tau2,bruta,if,F3 estrutura,gamma_lognormal,0.520,0.173,0.347
+tau2,bruta,if,F3 estrutura,poisson,0.238,0.043,0.195
+tau2,bruta,lof,F3 estrutura,constante,1.000,1.000,0.000
+tau2,bruta,lof,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau2,bruta,lof,F3 estrutura,poisson,1.000,1.000,0.000
+tau2,bruta,ocsvm,F3 estrutura,constante,1.000,1.000,0.000
+tau2,bruta,ocsvm,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau2,bruta,ocsvm,F3 estrutura,poisson,1.000,1.000,0.000
+tau2,bruta,gauss,F3 estrutura,constante,1.000,1.000,0.000
+tau2,bruta,gauss,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau2,bruta,gauss,F3 estrutura,poisson,1.000,1.000,0.000
+tau2,bruta,rf,F3 estrutura,constante,1.000,1.000,0.000
+tau2,bruta,rf,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau2,bruta,rf,F3 estrutura,poisson,1.000,1.000,0.000
+tau2,normalizada,if,todas,constante,0.023,0.025,-0.002
+tau2,normalizada,if,todas,gamma_lognormal,0.240,0.107,0.133
+tau2,normalizada,if,todas,poisson,0.128,0.033,0.095
+tau2,normalizada,lof,todas,constante,0.960,0.700,0.260
+tau2,normalizada,lof,todas,gamma_lognormal,0.960,0.702,0.258
+tau2,normalizada,lof,todas,poisson,0.960,0.700,0.260
+tau2,normalizada,ocsvm,todas,constante,0.950,0.700,0.250
+tau2,normalizada,ocsvm,todas,gamma_lognormal,0.950,0.700,0.250
+tau2,normalizada,ocsvm,todas,poisson,0.950,0.700,0.250
+tau2,normalizada,gauss,todas,constante,0.953,0.700,0.253
+tau2,normalizada,gauss,todas,gamma_lognormal,0.952,0.702,0.250
+tau2,normalizada,gauss,todas,poisson,0.955,0.700,0.255
+tau2,normalizada,rf,todas,constante,1.000,1.000,0.000
+tau2,normalizada,rf,todas,gamma_lognormal,1.000,1.000,0.000
+tau2,normalizada,rf,todas,poisson,1.000,1.000,0.000
+tau2,normalizada,if,F1 página,constante,0.350,0.270,0.080
+tau2,normalizada,if,F1 página,gamma_lognormal,0.420,0.578,-0.158
+tau2,normalizada,if,F1 página,poisson,0.318,0.267,0.052
+tau2,normalizada,lof,F1 página,constante,0.515,0.438,0.077
+tau2,normalizada,lof,F1 página,gamma_lognormal,0.373,0.577,-0.203
+tau2,normalizada,lof,F1 página,poisson,0.317,0.293,0.023
+tau2,normalizada,ocsvm,F1 página,constante,0.585,0.465,0.120
+tau2,normalizada,ocsvm,F1 página,gamma_lognormal,0.410,0.565,-0.155
+tau2,normalizada,ocsvm,F1 página,poisson,0.298,0.265,0.033
+tau2,normalizada,gauss,F1 página,constante,0.133,0.143,-0.010
+tau2,normalizada,gauss,F1 página,gamma_lognormal,0.162,0.292,-0.130
+tau2,normalizada,gauss,F1 página,poisson,0.032,0.065,-0.033
+tau2,normalizada,rf,F1 página,constante,0.118,0.042,0.077
+tau2,normalizada,rf,F1 página,gamma_lognormal,0.417,0.377,0.040
+tau2,normalizada,rf,F1 página,poisson,0.342,0.315,0.027
+tau2,normalizada,if,F3 estrutura,constante,0.008,0.002,0.007
+tau2,normalizada,if,F3 estrutura,gamma_lognormal,0.297,0.182,0.115
+tau2,normalizada,if,F3 estrutura,poisson,0.107,0.017,0.090
+tau2,normalizada,lof,F3 estrutura,constante,1.000,1.000,0.000
+tau2,normalizada,lof,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau2,normalizada,lof,F3 estrutura,poisson,1.000,1.000,0.000
+tau2,normalizada,ocsvm,F3 estrutura,constante,1.000,1.000,0.000
+tau2,normalizada,ocsvm,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau2,normalizada,ocsvm,F3 estrutura,poisson,1.000,1.000,0.000
+tau2,normalizada,gauss,F3 estrutura,constante,1.000,1.000,0.000
+tau2,normalizada,gauss,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau2,normalizada,gauss,F3 estrutura,poisson,1.000,1.000,0.000
+tau2,normalizada,rf,F3 estrutura,constante,1.000,1.000,0.000
+tau2,normalizada,rf,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau2,normalizada,rf,F3 estrutura,poisson,1.000,1.000,0.000
+tau3,bruta,if,todas,constante,0.570,0.498,0.072
+tau3,bruta,if,todas,gamma_lognormal,0.770,0.680,0.090
+tau3,bruta,if,todas,poisson,0.628,0.420,0.208
+tau3,bruta,lof,todas,constante,1.000,1.000,0.000
+tau3,bruta,lof,todas,gamma_lognormal,1.000,1.000,0.000
+tau3,bruta,lof,todas,poisson,1.000,1.000,0.000
+tau3,bruta,ocsvm,todas,constante,1.000,1.000,0.000
+tau3,bruta,ocsvm,todas,gamma_lognormal,1.000,1.000,0.000
+tau3,bruta,ocsvm,todas,poisson,1.000,1.000,0.000
+tau3,bruta,gauss,todas,constante,1.000,1.000,0.000
+tau3,bruta,gauss,todas,gamma_lognormal,1.000,1.000,0.000
+tau3,bruta,gauss,todas,poisson,1.000,1.000,0.000
+tau3,bruta,rf,todas,constante,1.000,1.000,0.000
+tau3,bruta,rf,todas,gamma_lognormal,1.000,1.000,0.000
+tau3,bruta,rf,todas,poisson,1.000,1.000,0.000
+tau3,bruta,if,F1 página,constante,0.430,0.270,0.160
+tau3,bruta,if,F1 página,gamma_lognormal,0.450,0.578,-0.128
+tau3,bruta,if,F1 página,poisson,0.337,0.267,0.070
+tau3,bruta,lof,F1 página,constante,0.587,0.438,0.148
+tau3,bruta,lof,F1 página,gamma_lognormal,0.425,0.577,-0.152
+tau3,bruta,lof,F1 página,poisson,0.317,0.293,0.023
+tau3,bruta,ocsvm,F1 página,constante,0.640,0.465,0.175
+tau3,bruta,ocsvm,F1 página,gamma_lognormal,0.455,0.565,-0.110
+tau3,bruta,ocsvm,F1 página,poisson,0.297,0.265,0.032
+tau3,bruta,gauss,F1 página,constante,0.175,0.143,0.032
+tau3,bruta,gauss,F1 página,gamma_lognormal,0.237,0.292,-0.055
+tau3,bruta,gauss,F1 página,poisson,0.085,0.065,0.020
+tau3,bruta,rf,F1 página,constante,0.095,0.042,0.053
+tau3,bruta,rf,F1 página,gamma_lognormal,0.378,0.377,0.002
+tau3,bruta,rf,F1 página,poisson,0.378,0.315,0.063
+tau3,bruta,if,F3 estrutura,constante,0.095,0.027,0.068
+tau3,bruta,if,F3 estrutura,gamma_lognormal,0.685,0.173,0.512
+tau3,bruta,if,F3 estrutura,poisson,0.443,0.043,0.400
+tau3,bruta,lof,F3 estrutura,constante,1.000,1.000,0.000
+tau3,bruta,lof,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau3,bruta,lof,F3 estrutura,poisson,1.000,1.000,0.000
+tau3,bruta,ocsvm,F3 estrutura,constante,1.000,1.000,0.000
+tau3,bruta,ocsvm,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau3,bruta,ocsvm,F3 estrutura,poisson,1.000,1.000,0.000
+tau3,bruta,gauss,F3 estrutura,constante,1.000,1.000,0.000
+tau3,bruta,gauss,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau3,bruta,gauss,F3 estrutura,poisson,1.000,1.000,0.000
+tau3,bruta,rf,F3 estrutura,constante,1.000,1.000,0.000
+tau3,bruta,rf,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau3,bruta,rf,F3 estrutura,poisson,1.000,1.000,0.000
+tau3,normalizada,if,todas,constante,0.037,0.025,0.012
+tau3,normalizada,if,todas,gamma_lognormal,0.297,0.107,0.190
+tau3,normalizada,if,todas,poisson,0.220,0.033,0.187
+tau3,normalizada,lof,todas,constante,1.000,0.700,0.300
+tau3,normalizada,lof,todas,gamma_lognormal,1.000,0.702,0.298
+tau3,normalizada,lof,todas,poisson,1.000,0.700,0.300
+tau3,normalizada,ocsvm,todas,constante,1.000,0.700,0.300
+tau3,normalizada,ocsvm,todas,gamma_lognormal,1.000,0.700,0.300
+tau3,normalizada,ocsvm,todas,poisson,1.000,0.700,0.300
+tau3,normalizada,gauss,todas,constante,1.000,0.700,0.300
+tau3,normalizada,gauss,todas,gamma_lognormal,1.000,0.702,0.298
+tau3,normalizada,gauss,todas,poisson,1.000,0.700,0.300
+tau3,normalizada,rf,todas,constante,1.000,1.000,0.000
+tau3,normalizada,rf,todas,gamma_lognormal,1.000,1.000,0.000
+tau3,normalizada,rf,todas,poisson,1.000,1.000,0.000
+tau3,normalizada,if,F1 página,constante,0.430,0.270,0.160
+tau3,normalizada,if,F1 página,gamma_lognormal,0.450,0.578,-0.128
+tau3,normalizada,if,F1 página,poisson,0.337,0.267,0.070
+tau3,normalizada,lof,F1 página,constante,0.587,0.438,0.148
+tau3,normalizada,lof,F1 página,gamma_lognormal,0.425,0.577,-0.152
+tau3,normalizada,lof,F1 página,poisson,0.317,0.293,0.023
+tau3,normalizada,ocsvm,F1 página,constante,0.640,0.465,0.175
+tau3,normalizada,ocsvm,F1 página,gamma_lognormal,0.455,0.565,-0.110
+tau3,normalizada,ocsvm,F1 página,poisson,0.297,0.265,0.032
+tau3,normalizada,gauss,F1 página,constante,0.175,0.143,0.032
+tau3,normalizada,gauss,F1 página,gamma_lognormal,0.237,0.292,-0.055
+tau3,normalizada,gauss,F1 página,poisson,0.085,0.065,0.020
+tau3,normalizada,rf,F1 página,constante,0.095,0.042,0.053
+tau3,normalizada,rf,F1 página,gamma_lognormal,0.378,0.377,0.002
+tau3,normalizada,rf,F1 página,poisson,0.378,0.315,0.063
+tau3,normalizada,if,F3 estrutura,constante,0.027,0.002,0.025
+tau3,normalizada,if,F3 estrutura,gamma_lognormal,0.443,0.182,0.262
+tau3,normalizada,if,F3 estrutura,poisson,0.287,0.017,0.270
+tau3,normalizada,lof,F3 estrutura,constante,1.000,1.000,0.000
+tau3,normalizada,lof,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau3,normalizada,lof,F3 estrutura,poisson,1.000,1.000,0.000
+tau3,normalizada,ocsvm,F3 estrutura,constante,1.000,1.000,0.000
+tau3,normalizada,ocsvm,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau3,normalizada,ocsvm,F3 estrutura,poisson,1.000,1.000,0.000
+tau3,normalizada,gauss,F3 estrutura,constante,1.000,1.000,0.000
+tau3,normalizada,gauss,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau3,normalizada,gauss,F3 estrutura,poisson,1.000,1.000,0.000
+tau3,normalizada,rf,F3 estrutura,constante,1.000,1.000,0.000
+tau3,normalizada,rf,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau3,normalizada,rf,F3 estrutura,poisson,1.000,1.000,0.000
+tau5,bruta,if,todas,constante,0.615,0.498,0.117
+tau5,bruta,if,todas,gamma_lognormal,0.805,0.680,0.125
+tau5,bruta,if,todas,poisson,0.647,0.420,0.227
+tau5,bruta,lof,todas,constante,1.000,1.000,0.000
+tau5,bruta,lof,todas,gamma_lognormal,1.000,1.000,0.000
+tau5,bruta,lof,todas,poisson,1.000,1.000,0.000
+tau5,bruta,ocsvm,todas,constante,1.000,1.000,0.000
+tau5,bruta,ocsvm,todas,gamma_lognormal,1.000,1.000,0.000
+tau5,bruta,ocsvm,todas,poisson,1.000,1.000,0.000
+tau5,bruta,gauss,todas,constante,1.000,1.000,0.000
+tau5,bruta,gauss,todas,gamma_lognormal,1.000,1.000,0.000
+tau5,bruta,gauss,todas,poisson,1.000,1.000,0.000
+tau5,bruta,rf,todas,constante,1.000,1.000,0.000
+tau5,bruta,rf,todas,gamma_lognormal,1.000,1.000,0.000
+tau5,bruta,rf,todas,poisson,1.000,1.000,0.000
+tau5,bruta,if,F1 página,constante,0.435,0.270,0.165
+tau5,bruta,if,F1 página,gamma_lognormal,0.373,0.578,-0.205
+tau5,bruta,if,F1 página,poisson,0.293,0.267,0.027
+tau5,bruta,lof,F1 página,constante,0.590,0.438,0.152
+tau5,bruta,lof,F1 página,gamma_lognormal,0.375,0.577,-0.202
+tau5,bruta,lof,F1 página,poisson,0.267,0.293,-0.027
+tau5,bruta,ocsvm,F1 página,constante,0.667,0.465,0.202
+tau5,bruta,ocsvm,F1 página,gamma_lognormal,0.415,0.565,-0.150
+tau5,bruta,ocsvm,F1 página,poisson,0.252,0.265,-0.013
+tau5,bruta,gauss,F1 página,constante,0.163,0.143,0.020
+tau5,bruta,gauss,F1 página,gamma_lognormal,0.205,0.292,-0.087
+tau5,bruta,gauss,F1 página,poisson,0.040,0.065,-0.025
+tau5,bruta,rf,F1 página,constante,0.167,0.042,0.125
+tau5,bruta,rf,F1 página,gamma_lognormal,0.355,0.377,-0.022
+tau5,bruta,rf,F1 página,poisson,0.412,0.315,0.097
+tau5,bruta,if,F3 estrutura,constante,0.105,0.027,0.078
+tau5,bruta,if,F3 estrutura,gamma_lognormal,0.823,0.173,0.650
+tau5,bruta,if,F3 estrutura,poisson,0.535,0.043,0.492
+tau5,bruta,lof,F3 estrutura,constante,1.000,1.000,0.000
+tau5,bruta,lof,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau5,bruta,lof,F3 estrutura,poisson,1.000,1.000,0.000
+tau5,bruta,ocsvm,F3 estrutura,constante,1.000,1.000,0.000
+tau5,bruta,ocsvm,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau5,bruta,ocsvm,F3 estrutura,poisson,1.000,1.000,0.000
+tau5,bruta,gauss,F3 estrutura,constante,1.000,1.000,0.000
+tau5,bruta,gauss,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau5,bruta,gauss,F3 estrutura,poisson,1.000,1.000,0.000
+tau5,bruta,rf,F3 estrutura,constante,1.000,1.000,0.000
+tau5,bruta,rf,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau5,bruta,rf,F3 estrutura,poisson,1.000,1.000,0.000
+tau5,normalizada,if,todas,constante,0.025,0.025,0.000
+tau5,normalizada,if,todas,gamma_lognormal,0.445,0.107,0.338
+tau5,normalizada,if,todas,poisson,0.262,0.033,0.228
+tau5,normalizada,lof,todas,constante,1.000,0.700,0.300
+tau5,normalizada,lof,todas,gamma_lognormal,1.000,0.702,0.298
+tau5,normalizada,lof,todas,poisson,1.000,0.700,0.300
+tau5,normalizada,ocsvm,todas,constante,1.000,0.700,0.300
+tau5,normalizada,ocsvm,todas,gamma_lognormal,1.000,0.700,0.300
+tau5,normalizada,ocsvm,todas,poisson,1.000,0.700,0.300
+tau5,normalizada,gauss,todas,constante,1.000,0.700,0.300
+tau5,normalizada,gauss,todas,gamma_lognormal,1.000,0.702,0.298
+tau5,normalizada,gauss,todas,poisson,1.000,0.700,0.300
+tau5,normalizada,rf,todas,constante,1.000,1.000,0.000
+tau5,normalizada,rf,todas,gamma_lognormal,1.000,1.000,0.000
+tau5,normalizada,rf,todas,poisson,1.000,1.000,0.000
+tau5,normalizada,if,F1 página,constante,0.435,0.270,0.165
+tau5,normalizada,if,F1 página,gamma_lognormal,0.373,0.578,-0.205
+tau5,normalizada,if,F1 página,poisson,0.293,0.267,0.027
+tau5,normalizada,lof,F1 página,constante,0.590,0.438,0.152
+tau5,normalizada,lof,F1 página,gamma_lognormal,0.375,0.577,-0.202
+tau5,normalizada,lof,F1 página,poisson,0.267,0.293,-0.027
+tau5,normalizada,ocsvm,F1 página,constante,0.667,0.465,0.202
+tau5,normalizada,ocsvm,F1 página,gamma_lognormal,0.415,0.565,-0.150
+tau5,normalizada,ocsvm,F1 página,poisson,0.252,0.265,-0.013
+tau5,normalizada,gauss,F1 página,constante,0.163,0.143,0.020
+tau5,normalizada,gauss,F1 página,gamma_lognormal,0.205,0.292,-0.087
+tau5,normalizada,gauss,F1 página,poisson,0.040,0.065,-0.025
+tau5,normalizada,rf,F1 página,constante,0.167,0.042,0.125
+tau5,normalizada,rf,F1 página,gamma_lognormal,0.355,0.377,-0.022
+tau5,normalizada,rf,F1 página,poisson,0.412,0.315,0.097
+tau5,normalizada,if,F3 estrutura,constante,0.022,0.002,0.020
+tau5,normalizada,if,F3 estrutura,gamma_lognormal,0.512,0.182,0.330
+tau5,normalizada,if,F3 estrutura,poisson,0.298,0.017,0.282
+tau5,normalizada,lof,F3 estrutura,constante,1.000,1.000,0.000
+tau5,normalizada,lof,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau5,normalizada,lof,F3 estrutura,poisson,1.000,1.000,0.000
+tau5,normalizada,ocsvm,F3 estrutura,constante,1.000,1.000,0.000
+tau5,normalizada,ocsvm,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau5,normalizada,ocsvm,F3 estrutura,poisson,1.000,1.000,0.000
+tau5,normalizada,gauss,F3 estrutura,constante,1.000,1.000,0.000
+tau5,normalizada,gauss,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau5,normalizada,gauss,F3 estrutura,poisson,1.000,1.000,0.000
+tau5,normalizada,rf,F3 estrutura,constante,1.000,1.000,0.000
+tau5,normalizada,rf,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau5,normalizada,rf,F3 estrutura,poisson,1.000,1.000,0.000
+tau10,bruta,if,todas,constante,0.722,0.498,0.223
+tau10,bruta,if,todas,gamma_lognormal,0.855,0.680,0.175
+tau10,bruta,if,todas,poisson,0.747,0.420,0.327
+tau10,bruta,lof,todas,constante,1.000,1.000,0.000
+tau10,bruta,lof,todas,gamma_lognormal,1.000,1.000,0.000
+tau10,bruta,lof,todas,poisson,1.000,1.000,0.000
+tau10,bruta,ocsvm,todas,constante,1.000,1.000,0.000
+tau10,bruta,ocsvm,todas,gamma_lognormal,1.000,1.000,0.000
+tau10,bruta,ocsvm,todas,poisson,1.000,1.000,0.000
+tau10,bruta,gauss,todas,constante,1.000,1.000,0.000
+tau10,bruta,gauss,todas,gamma_lognormal,1.000,1.000,0.000
+tau10,bruta,gauss,todas,poisson,1.000,1.000,0.000
+tau10,bruta,rf,todas,constante,1.000,1.000,0.000
+tau10,bruta,rf,todas,gamma_lognormal,1.000,1.000,0.000
+tau10,bruta,rf,todas,poisson,1.000,1.000,0.000
+tau10,bruta,if,F1 página,constante,0.443,0.270,0.173
+tau10,bruta,if,F1 página,gamma_lognormal,0.232,0.578,-0.347
+tau10,bruta,if,F1 página,poisson,0.285,0.267,0.018
+tau10,bruta,lof,F1 página,constante,0.535,0.438,0.097
+tau10,bruta,lof,F1 página,gamma_lognormal,0.280,0.577,-0.297
+tau10,bruta,lof,F1 página,poisson,0.192,0.293,-0.102
+tau10,bruta,ocsvm,F1 página,constante,0.608,0.465,0.143
+tau10,bruta,ocsvm,F1 página,gamma_lognormal,0.280,0.565,-0.285
+tau10,bruta,ocsvm,F1 página,poisson,0.227,0.265,-0.038
+tau10,bruta,gauss,F1 página,constante,0.307,0.143,0.163
+tau10,bruta,gauss,F1 página,gamma_lognormal,0.252,0.292,-0.040
+tau10,bruta,gauss,F1 página,poisson,0.110,0.065,0.045
+tau10,bruta,rf,F1 página,constante,0.245,0.042,0.203
+tau10,bruta,rf,F1 página,gamma_lognormal,0.272,0.377,-0.105
+tau10,bruta,rf,F1 página,poisson,0.383,0.315,0.068
+tau10,bruta,if,F3 estrutura,constante,0.202,0.027,0.175
+tau10,bruta,if,F3 estrutura,gamma_lognormal,0.907,0.173,0.733
+tau10,bruta,if,F3 estrutura,poisson,0.605,0.043,0.562
+tau10,bruta,lof,F3 estrutura,constante,1.000,1.000,0.000
+tau10,bruta,lof,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau10,bruta,lof,F3 estrutura,poisson,1.000,1.000,0.000
+tau10,bruta,ocsvm,F3 estrutura,constante,1.000,1.000,0.000
+tau10,bruta,ocsvm,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau10,bruta,ocsvm,F3 estrutura,poisson,1.000,1.000,0.000
+tau10,bruta,gauss,F3 estrutura,constante,1.000,1.000,0.000
+tau10,bruta,gauss,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau10,bruta,gauss,F3 estrutura,poisson,1.000,1.000,0.000
+tau10,bruta,rf,F3 estrutura,constante,1.000,1.000,0.000
+tau10,bruta,rf,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau10,bruta,rf,F3 estrutura,poisson,1.000,1.000,0.000
+tau10,normalizada,if,todas,constante,0.142,0.025,0.117
+tau10,normalizada,if,todas,gamma_lognormal,0.303,0.107,0.197
+tau10,normalizada,if,todas,poisson,0.260,0.033,0.227
+tau10,normalizada,lof,todas,constante,1.000,0.700,0.300
+tau10,normalizada,lof,todas,gamma_lognormal,1.000,0.702,0.298
+tau10,normalizada,lof,todas,poisson,1.000,0.700,0.300
+tau10,normalizada,ocsvm,todas,constante,1.000,0.700,0.300
+tau10,normalizada,ocsvm,todas,gamma_lognormal,1.000,0.700,0.300
+tau10,normalizada,ocsvm,todas,poisson,1.000,0.700,0.300
+tau10,normalizada,gauss,todas,constante,1.000,0.700,0.300
+tau10,normalizada,gauss,todas,gamma_lognormal,1.000,0.702,0.298
+tau10,normalizada,gauss,todas,poisson,1.000,0.700,0.300
+tau10,normalizada,rf,todas,constante,1.000,1.000,0.000
+tau10,normalizada,rf,todas,gamma_lognormal,1.000,1.000,0.000
+tau10,normalizada,rf,todas,poisson,1.000,1.000,0.000
+tau10,normalizada,if,F1 página,constante,0.443,0.270,0.173
+tau10,normalizada,if,F1 página,gamma_lognormal,0.232,0.578,-0.347
+tau10,normalizada,if,F1 página,poisson,0.285,0.267,0.018
+tau10,normalizada,lof,F1 página,constante,0.535,0.438,0.097
+tau10,normalizada,lof,F1 página,gamma_lognormal,0.280,0.577,-0.297
+tau10,normalizada,lof,F1 página,poisson,0.192,0.293,-0.102
+tau10,normalizada,ocsvm,F1 página,constante,0.608,0.465,0.143
+tau10,normalizada,ocsvm,F1 página,gamma_lognormal,0.280,0.565,-0.285
+tau10,normalizada,ocsvm,F1 página,poisson,0.227,0.265,-0.038
+tau10,normalizada,gauss,F1 página,constante,0.307,0.143,0.163
+tau10,normalizada,gauss,F1 página,gamma_lognormal,0.252,0.292,-0.040
+tau10,normalizada,gauss,F1 página,poisson,0.110,0.065,0.045
+tau10,normalizada,rf,F1 página,constante,0.245,0.042,0.203
+tau10,normalizada,rf,F1 página,gamma_lognormal,0.272,0.377,-0.105
+tau10,normalizada,rf,F1 página,poisson,0.383,0.315,0.068
+tau10,normalizada,if,F3 estrutura,constante,0.165,0.002,0.163
+tau10,normalizada,if,F3 estrutura,gamma_lognormal,0.668,0.182,0.487
+tau10,normalizada,if,F3 estrutura,poisson,0.423,0.017,0.407
+tau10,normalizada,lof,F3 estrutura,constante,1.000,1.000,0.000
+tau10,normalizada,lof,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau10,normalizada,lof,F3 estrutura,poisson,1.000,1.000,0.000
+tau10,normalizada,ocsvm,F3 estrutura,constante,1.000,1.000,0.000
+tau10,normalizada,ocsvm,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau10,normalizada,ocsvm,F3 estrutura,poisson,1.000,1.000,0.000
+tau10,normalizada,gauss,F3 estrutura,constante,1.000,1.000,0.000
+tau10,normalizada,gauss,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau10,normalizada,gauss,F3 estrutura,poisson,1.000,1.000,0.000
+tau10,normalizada,rf,F3 estrutura,constante,1.000,1.000,0.000
+tau10,normalizada,rf,F3 estrutura,gamma_lognormal,1.000,1.000,0.000
+tau10,normalizada,rf,F3 estrutura,poisson,1.000,1.000,0.000
