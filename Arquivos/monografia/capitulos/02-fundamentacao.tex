@@ -1,6 +1,4 @@
 % 02-fundamentacao.tex: desenvolvimento teórico e trabalhos correlatos
-% (fatos: docs/dossies/02-revisao-bibliografica.md e docs/bibliografia.md; tabela
-% comparativa conferida nos PDFs de Bibliografia/ no DC55)
 
 \chapter{Fundamentação teórica e trabalhos correlatos}
 \label{cap:fundamentacao}
@@ -89,7 +87,7 @@ O Quadro~\ref{qua:correlatos} resume os trabalhos mais próximos. Os seis primei
 \citeonline{chua2024} & registros web de comércio eletrônico & 2.591.287 registros de treino & teste rotulado por especialistas & contra especialistas & IF, 93\% de acurácia \\ \hline
 \citeonline{schummer2024} & tráfego de rede emulado & 1000 registros & anomalias geradas na emulação & validação cruzada & RF, 94,3\% de acurácia \\ \hline
 \end{tabularx}
-\fonte{Elaborado pelo autor a partir dos artigos citados.}
+\fonte{Elaboração própria, a partir dos artigos citados.}
 \end{quadro}
 
 A comparação se organiza em seis eixos.
@@ -100,7 +98,7 @@ A comparação se organiza em seis eixos.
 
 \textbf{Validação.} Nos trabalhos de provas a validação não agrupa os registros por pessoa. No caso de \citeonline{garg2025} a unidade é o par de estudantes, e as partições são sorteadas sobre pares, de modo que o mesmo estudante pode estar no treino e no teste. Pelos resultados de \citeonline{saeb2017}, esse arranjo tende a dar números otimistas. Este estudo agrupa por participante e mede o efeito do agrupamento no próprio dado (Seção~\ref{sec:validacao}).
 
-\textbf{Rótulo.} Poucos trabalhos têm a verdade conhecida. Em \citeonline{erdem2025} o rótulo é derivado de limiares de tempo de resposta, de modo que o modelo aprende, em parte, a reproduzir a regra que criou o rótulo; em \citeonline{vacariu2026} vem de regras fixas; em \citeonline{balderas2021} não existe. \citeonline{shatnawi2025} injetam casos sintéticos, o paralelo mais próximo das sessões híbridas deste trabalho, mas em registros da plataforma e não em pacotes. Aqui o rótulo é conhecido por construção, porque cada bot foi rodado pelo próprio autor, com a limitação de que os bots são simulados.
+\textbf{Rótulo.} Poucos trabalhos têm a verdade conhecida. Em \citeonline{erdem2025} o rótulo é derivado de limiares de tempo de resposta, de modo que o modelo aprende, em parte, a reproduzir a regra que criou o rótulo; em \citeonline{vacariu2026} vem de regras fixas; em \citeonline{balderas2021} não existe. \citeonline{shatnawi2025} injetam casos sintéticos, o paralelo mais próximo das sessões híbridas deste trabalho, mas em registros da plataforma e não em pacotes. Aqui o rótulo é conhecido por construção, porque os bots foram escritos e executados no próprio estudo, com a limitação de que os bots são simulados.
 
 \textbf{Adversário fora do treino.} Nos trabalhos listados a avaliação é feita contra o mesmo tipo de fraude visto no treino ou injetado pelos próprios autores; nenhum relata teste contra um tipo de fraude deixado de fora de propósito. Neste estudo, toda escolha feita olhando bots é feita com duas variantes e medida na terceira (Seção~\ref{sec:validacao}), e o bot de navegador simulado nunca entra em treino algum.
 

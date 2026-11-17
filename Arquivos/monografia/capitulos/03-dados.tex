@@ -1,5 +1,4 @@
-% 03-dados.tex: coleta e preparação do dado (fatos: docs/dossies/03-metodologia.md,
-% docs/protocolo-experimental.md §1, §4.2, §4.3, §4.5, §4.6; docs/gate-qualidade.md)
+% 03-dados.tex: coleta e preparação do dado
 
 \chapter{Coleta e preparação do dado}
 \label{cap:dados}
@@ -60,7 +59,7 @@ Antes de definir as medidas, o dado humano foi explorado com sete perguntas fixa
 
 \textbf{Séries curtas e autossimilaridade (P3 e P5).} Na série de intervalos entre pacotes, o índice de Hurst passa de 0,5 em 46 das 60 sessões, mas a própria sessão com os intervalos embaralhados dá quase o mesmo valor (mediana de 0,54 contra 0,57 pelo método DFA). O índice mede sobretudo a forma da distribuição, uma mistura de intervalos minúsculos com intervalos enormes, e não a ordem. A divergência com \citeonline{leland1994} e \citeonline{crovella1997} era esperada, porque eles tratam do tráfego agregado de muitos usuários. Um achado mais forte: a concordância do índice entre duas metades da mesma sessão é de 0,04, então ele quase não descreve a pessoa. O índice ficou como candidato, calculado só em séries com pelo menos 96 pontos.
 
-\textbf{Rajada e silêncio (P4).} Dos 26.607 intervalos humanos, 74\% ficam abaixo de 10~ms e 8,8\% acima de 1~s, e esses silêncios guardam 99\% do tempo da sessão. A série é do tipo ligado e desligado descrito por \citeonline{crovella1997}. A fração de intervalos acima de 3~s e o coeficiente de variação dos intervalos, usados no segundo relatório, misturam ritmo com o número de pacotes de cada página.
+\textbf{Rajada e silêncio (P4).} Dos 26.607 intervalos humanos, 74\% ficam abaixo de 10~ms e 8,8\% acima de 1~s, e esses silêncios guardam 99\% do tempo da sessão. A série é do tipo ligado e desligado descrito por \citeonline{crovella1997}. A fração de intervalos acima de 3~s e o coeficiente de variação dos intervalos, usados no desenho inicial (Seção~\ref{sec:trajetoria}), misturam ritmo com o número de pacotes de cada página.
 
 \textbf{Captura unidirecional (P7).} Fora de quatro colunas de \textit{bulk} do CICFlowMeter, nenhuma medida difere entre os 12 humanos bidirecionais e os 48 unidirecionais depois da correção de Benjamini-Hochberg. As quatro colunas de \textit{bulk} viraram um atalho (atalho 11): a ferramenta interrompe a contagem do \textit{bulk} quando vê pacote do outro sentido, que não existe nas sessões unidirecionais.
 
@@ -89,7 +88,7 @@ F5 & média e desvio das colunas do servidor para o cliente do CICFlowMeter & 27
  & Total & 87 & 79 \\
 \bottomrule
 \end{tabular}
-\fonte{Protocolo experimental do projeto, §4.2 e §4.6.}
+\fonte{Elaboração própria.}
 \end{table}
 
 As medidas existem em duas versões. A \textit{bruta} usa todos os pacotes. A \textit{normalizada} descarta os pacotes sem conteúdo (abertura, confirmação e encerramento de conexão) e não tem as contagens de conexões. A comparação entre as duas mede quanto um detector depende do \texttt{Connection: close} dos bots (atalho 6), que não pode ser apagado do dado sem coleta nova.
