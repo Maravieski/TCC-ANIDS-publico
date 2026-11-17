@@ -15,7 +15,7 @@ O conjunto CIC-IDS2017 é uma referência de método para este trabalho. Ele foi
 \section{Detectores de anomalia}
 \label{sec:detectores}
 
-Os detectores comparados são treinados só com sessões humanas. Num cenário real não há como reunir exemplos de cola para treinar um classificador: os casos não são catalogados, quem usa um bot não se identifica e as ferramentas mudam com o tempo. O tráfego de provas comuns, em que a grande maioria dos alunos não usa bot, está disponível. Cada detector aprende esse tráfego e dá a cada sessão nova uma nota de anomalia; o alerta acontece quando a nota passa de um limiar. Os quatro detectores abaixo são os de uma classe usados no estudo, todos com os valores padrão da biblioteca scikit-learn \cite{pedregosa2011}.
+Os detectores comparados são treinados só com sessões humanas. Num cenário real não há como reunir exemplos de cola para treinar um classificador: os casos não são catalogados, quem usa um bot não se identifica e as ferramentas mudam com o tempo. O tráfego de provas comuns, em que a grande maioria dos alunos não usa bot, está disponível. Cada detector aprende esse tráfego e dá a cada sessão nova uma nota de anomalia; o alerta acontece quando a nota passa de um limiar. Os quatro detectores abaixo são os de uma classe usados no estudo, todos com os valores padrão da biblioteca scikit-learn \cite{pedregosa2011}. Os hiperparâmetros não foram ajustados porque, com 60 humanos, ajustá-los seria ajustar a própria comparação (Seção~\ref{sec:detectores-desenho}).
 
 \textbf{Isolation Forest (IF).} Constrói árvores que isolam cada ponto por cortes aleatórios: escolhe uma coluna e um valor de corte ao acaso, repetidamente. Um ponto anômalo tende a ficar isolado com poucos cortes. A nota de anomalia é
 \begin{equation}
