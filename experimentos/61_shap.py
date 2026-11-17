@@ -54,7 +54,8 @@ Rodar: python experimentos/61_shap.py [--escolha] [--conferir] [--ids 11,18] [--
   --seeds N   só para testar o caminho: N seeds, saída em 61_shap_teste/
 
 Custo: a id 276 (A2 por página, LOF, máximo) explica contra ~650 unidades de humanos de
-treino e leva cerca de 1h40 de processador por seed; rodá-la à parte (--ids 276).
+treino e leva cerca de 1h40 de processador por seed. Fica sem leitura (autor, DC53,
+protocolo §8): pega 6% com AUC 0,51 onde foi escolhida. Para rodá-la mesmo assim: --ids 276.
 """
 
 import multiprocessing
