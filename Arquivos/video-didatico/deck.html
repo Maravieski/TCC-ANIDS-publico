@@ -130,6 +130,15 @@ svg text{font-family:var(--sans)}
 .callout.r{border-color:var(--robot);color:var(--ink)}
 .hl{fill:var(--warn-soft);stroke:var(--warn);stroke-width:3}
 
+/* ---------- o teste ---------- */
+.crowd{display:grid;grid-template-columns:auto auto;gap:100px;justify-content:start}
+.units{display:grid;gap:6px;margin-top:10px}
+#units-h{grid-template-columns:repeat(12,46px)}
+#units-r{grid-template-columns:repeat(15,46px)}
+.u{width:46px;height:46px;border-radius:10px;padding:4px;transition:background .4s ease, box-shadow .4s ease}
+.u svg{display:block;width:100%;height:100%}
+.u.hit{background:var(--warn-soft);box-shadow:inset 0 0 0 3px var(--warn)}
+
 /* ---------- 10. na prática ---------- */
 .practice{display:block;max-width:1460px}
 .scores{position:relative;margin-top:20px}
@@ -430,7 +439,19 @@ body.static .waves path{animation:none !important;opacity:1}
   </div>
 </section>
 
-<!-- 10. Fim -->
+<!-- 10. O teste -->
+<section class="slide" id="s-test">
+  <h2 style="margin-bottom:24px">O teste: uma prova de verdade</h2>
+  <p class="lead" style="font-size:38px;color:var(--muted);margin-bottom:30px">60 provas feitas por pessoas e 90 feitas por robôs de três tipos.</p>
+  <div class="crowd">
+    <div><div class="rowlab h"><svg class="ico" viewBox="0 0 100 100"><use href="#i-person"/></svg>Pessoas</div><div class="units" id="units-h"></div></div>
+    <div><div class="rowlab r"><svg class="ico" viewBox="0 0 100 100"><use href="#i-robot"/></svg>Robôs</div><div class="units" id="units-r"></div></div>
+  </div>
+  <div class="callout r" data-at="1" style="margin-top:40px">Todos os <b>90 robôs</b> passaram do limite. Entre as 60 pessoas, <b>só umas 3</b>.</div>
+  <div class="callout" data-at="2" style="margin-top:20px">Um robô que usa um <b>navegador de verdade</b> ainda passa quase sempre. É o próximo desafio.</div>
+</section>
+
+<!-- 11. Fim -->
 <section class="slide" id="s-end">
   <div class="kicker">Projeto de Formatura · Engenharia de Telecomunicações · Poli-USP</div>
   <h1>Obrigado!</h1>
@@ -527,7 +548,24 @@ body.static .waves path{animation:none !important;opacity:1}
   const maxStep = s => Math.max(0, ...[...s.querySelectorAll('[data-at]')].map(e => +e.dataset.at));
   let cur = 0, step = 0;
 
+  // ---------- o teste: uma figura por prova ----------
+  const HIT_H = [8, 29, 47];
+  const unit = (parent, icon, color, hit) => {
+    const d = document.createElement('div'); d.className = 'u' + (hit ? ' will-hit' : '');
+    d.innerHTML = `<svg viewBox="0 0 100 100" style="color:${color}"><use href="#${icon}"/></svg>`;
+    parent.appendChild(d);
+  };
+  const uh = document.getElementById('units-h'), ur = document.getElementById('units-r');
+  for (let i = 0; i < 60; i++) unit(uh, 'i-person', 'var(--human)', HIT_H.includes(i));
+  for (let i = 0; i < 90; i++) unit(ur, 'i-robot', 'var(--robot)', true);
+
   const hooks = {
+    's-test': (s, k) => {
+      s.querySelectorAll('.will-hit').forEach((u, i) => {
+        u.style.transitionDelay = k >= 1 ? (i * 0.012).toFixed(3) + 's' : '0s';
+        u.classList.toggle('hit', k >= 1);
+      });
+    },
     's-hook': (s, k) => {
       const h = document.getElementById('hook-h'), r = document.getElementById('hook-r');
       h.style.opacity = k >= 1 ? 0 : 1; h.style.transform = k >= 1 ? 'scale(.85)' : 'none';
