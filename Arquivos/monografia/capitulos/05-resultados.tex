@@ -3,12 +3,12 @@
 \chapter{Resultados}
 \label{cap:resultados}
 
-Salvo indicação em contrário, os números deste capítulo são do cenário realista (constante 0,25, Poisson 0,75), do núcleo da grade, na média das 20 sementes e 5 partições, com o alarme falso travado em 5\% dos 60 humanos. Detecções aparecem em porcentagem.
+Salvo indicação em contrário, os números deste capítulo são do cenário realista (constante 0,25, Poisson 0,75), do núcleo da grade, na média das 20 \textit{seeds} e 5 partições, com o alarme falso travado em 5\% dos 60 humanos. Detecções aparecem em porcentagem.
 
 \section{A configuração final}
 \label{sec:res-final}
 
-Das 200 candidatas à configuração final (os quatro detectores de uma classe nas 50 configurações do núcleo de cada um), 60 pegam 100\% dos bots reais no cenário realista, e 84 empatam com a primeira colocada pelo teste corrigido (Tabela~\ref{tab:candidatas}). O IF nunca chega a 100\%: sua melhor configuração pega 59\%. Entre as empatadas, 23 têm detecção 1,0 e AUC 1,0 em todas as sementes e partições, oito do LOF, sete do OCSVM e oito do Gaussiano.
+Das 200 candidatas à configuração final (os quatro detectores de uma classe nas 50 configurações do núcleo de cada um), 60 pegam 100\% dos bots reais no cenário realista, e 84 empatam com a primeira colocada pelo teste corrigido (Tabela~\ref{tab:candidatas}). O IF nunca chega a 100\%: sua melhor configuração pega 59\%. Entre as empatadas, 23 têm detecção 1,0 e AUC 1,0 em todas as \textit{seeds} e partições, oito do LOF, sete do OCSVM e oito do Gaussiano.
 
 \begin{table}[htb]
 \centering
@@ -40,7 +40,7 @@ mais simples & Gaussiano & F4 bruta & 5 & 95 & 94 & 97 & 95 & 0,979 \\
 
 As finais não mudam quando o GL volta ao cenário realista com peso 0,1. A ordem das configurações quase não muda entre os cenários (correlação de Spearman de 0,984 a 0,997 entre pares de cenários) e a melhor configuração é a mesma nos três, de modo que a conclusão não depende da prevalência suposta de cada bot.
 
-O teste corrigido é exigente com 60 humanos e seis bots de cada tipo por partição: ele não separa a melhor configuração do IF (59\%) da primeira colocada (100\%). Pela regra do estudo, as duas estão empatadas. A distância em pontos percentuais é grande, mas a variação entre partições também é, e a correção de Nadeau e Bengio a leva em conta.
+O teste corrigido é exigente com 60 humanos e seis bots de cada tipo por partição: ele não separa a melhor configuração do IF (59\%) da primeira colocada (100\%). Pela regra do estudo, as duas estão empatadas. A distância em pontos percentuais é grande, mas a variação entre partições também é, e a correção de \citeonline{nadeau2003} a leva em conta.
 
 \section{Fora da disputa: Random Forest e atributo único}
 
