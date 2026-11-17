@@ -261,8 +261,7 @@ body.static .waves path{animation:none !important;opacity:1}
     <div class="who-box">
       <svg class="ico" id="hook-h" viewBox="0 0 100 100" style="color:var(--human)"><use href="#i-person"/></svg>
       <svg class="ico" id="hook-r" viewBox="0 0 100 100" style="color:var(--robot);opacity:0;transform:scale(.85)"><use href="#i-robot"/></svg>
-      <div class="cap h" id="hook-cap-h">Do outro lado, um aluno.</div>
-      <div class="cap r fade" data-at="1">Ou não?</div>
+      <span data-at="1" hidden></span><!-- só marca o clique que troca o aluno pelo robô -->
     </div>
   </div>
 </section>
@@ -593,10 +592,9 @@ body.static .waves path{animation:none !important;opacity:1}
 
   const hooks = {
     's-hook': (s, k) => {
-      const h = document.getElementById('hook-h'), r = document.getElementById('hook-r'), c = document.getElementById('hook-cap-h');
+      const h = document.getElementById('hook-h'), r = document.getElementById('hook-r');
       h.style.opacity = k >= 1 ? 0 : 1; h.style.transform = k >= 1 ? 'scale(.85)' : 'none';
       r.style.opacity = k >= 1 ? 1 : 0; r.style.transform = k >= 1 ? 'none' : 'scale(.85)';
-      c.style.opacity = k >= 1 ? 0 : 1;
     },
     's-practice': (s, k) => {
       s.querySelectorAll('.fill').forEach(f => {
