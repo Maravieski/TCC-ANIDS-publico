@@ -151,6 +151,7 @@ def main():
     print(f"tabelas da dose 1 em {DIR_SAIDA.relative_to(comum.RAIZ)}/")
     dose2(c, det, real)
     dose2_hb(c, det, auc, real)
+    dose3(c, real)
 
 
 # ---------------------------------------------------------------------------
@@ -284,6 +285,45 @@ def dose2_hb(c, det, auc, real):
                     "Bots reais (realista)": pct(real[i])})
     tabela_tex(pd.DataFrame(lin), "dose2_hb", "lrllrrrrr")
     print(f"tabela do HB em {DIR_SAIDA.relative_to(comum.RAIZ)}/dose2_hb.*")
+
+
+# ---------------------------------------------------------------------------
+# Dose 3: os atalhos (§7). Cada versão de robustez contra a mesma configuração no
+# núcleo, um eixo por vez, no realista, com o teste corrigido do 60_figuras (tabela
+# "atalhos" da diferencas.csv). Os atalhos 6 e 7 não têm versão aqui: o 6 é bruta
+# contra normalizada (dose2_versoes) e o 7 são os híbridos (dose2_quem_pega, dose2_hb).
+# ---------------------------------------------------------------------------
+
+NOMES_ATALHO = {"atalho2": "2: janela inteira (pré-roll)", "atalho3": "3: sem corte do resumo",
+                "atalho5": "5: segmentação com pacotes vazios", "atalho9": "9: pausa do último pacote",
+                "fundo": "9: com o tráfego de fundo", "atalho10": "10: 1º pacote em dobro (CICFlowMeter)",
+                "atalho11": "11: colunas de bulk", "x2": "X = 2 s", "x5": "X = 5 s",
+                "tau0.5": "τ = 0,5 s", "tau2": "τ = 2 s", "tau3": "τ = 3 s", "tau5": "τ = 5 s", "tau10": "τ = 10 s"}
+
+
+def dose3(c, real):
+    dif = pd.read_csv(DIR_60 / "diferencas.csv")
+    d = dif[(dif["tabela"] == "atalhos") & (dif["cenario"] == "realista")].copy()
+    d["sobe"] = real.reindex(d["b"]).to_numpy() - real.reindex(d["a"]).to_numpy()  # versão menos núcleo
+    lin, det = [], []
+    for v, g in d.groupby("versao", sort=False):
+        k = g["sobe"].idxmax()
+        a, b = int(g.at[k, "a"]), int(g.at[k, "b"])
+        sobe = g.at[k, "sobe"] > 0.005
+        sep = g[g["difere"]]
+        lin.append({"Versão": NOMES_ATALHO.get(v, v), "Pares": len(g), "Sobe": int((g["sobe"] > 0.005).sum()),
+                    "Desce": int((g["sobe"] < -0.005).sum()),
+                    "Teste separa (sobe/desce)": f"{int((sep['sobe'] > 0).sum())}/{int((sep['sobe'] < 0).sum())}",
+                    "Maior subida": pct(g.at[k, "sobe"]) if sobe else "0",
+                    "Onde": f"{NOMES_DET[c.at[b, 'detector']]}, {c.at[b, 'rotulo']}, {pct(real[a])} → {pct(real[b])}"
+                    if sobe else ""})
+        det += [{"versao": v, "id_nucleo": int(x.a), "id_versao": int(x.b), "detector": c.at[int(x.b), "detector"],
+                 "features": c.at[int(x.b), "rotulo"], "tratamento": c.at[int(x.b), "tratamento"],
+                 "realista_nucleo": real[int(x.a)], "realista_versao": real[int(x.b)], "sobe": x.sobe,
+                 "p": x.p, "difere": x.difere} for x in g.itertuples()]
+    tabela_tex(pd.DataFrame(lin), "dose3_atalhos", "lrrrrrl")
+    pd.DataFrame(det).to_csv(DIR_SAIDA / "dose3_atalhos_pares.csv", index=False, float_format="%.4f")
+    print(f"tabelas da dose 3 em {DIR_SAIDA.relative_to(comum.RAIZ)}/")
 
 
 if __name__ == "__main__":
