@@ -17,7 +17,7 @@ mkdir -p "$HOME/Videos/video-tcc"
 
 # o deck abre antes do OBS, para a janela dele já aparecer no diálogo de compartilhamento
 thorium-browser --user-data-dir="$HOME/.cache/deck-video-tcc" --no-first-run \
-  --kiosk "file://$DIR/deck.html#s=1&k=0" >/dev/null 2>&1 &
+  --kiosk --start-fullscreen "file://$DIR/deck.html#s=1&k=0" >/dev/null 2>&1 &
 deck_pid=$!
 
 sleep 3
