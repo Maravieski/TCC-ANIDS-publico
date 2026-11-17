@@ -309,19 +309,26 @@ def dose3(c, real):
     for v, g in d.groupby("versao", sort=False):
         k = g["sobe"].idxmax()
         a, b = int(g.at[k, "a"]), int(g.at[k, "b"])
-        sobe = g.at[k, "sobe"] > 0.005
         sep = g[g["difere"]]
-        lin.append({"Versão": NOMES_ATALHO.get(v, v), "Pares": len(g), "Sobe": int((g["sobe"] > 0.005).sum()),
-                    "Desce": int((g["sobe"] < -0.005).sum()),
+        # colunas fixas (DC53, pedido do autor): a mesma configuração em todas as linhas,
+        # IF com todas as famílias, para as linhas serem comparáveis; a base muda só com
+        # a segmentação do núcleo (oráculo ou silêncio, τ = 1 s), dita na coluna "Base"
+        fixa = {}
+        for trat in ("bruta", "normalizada"):
+            x = g[(c.loc[g["b"], "detector"].to_numpy() == "if") & (c.loc[g["b"], "rotulo"].to_numpy() == "todas")
+                  & (c.loc[g["b"], "tratamento"].to_numpy() == trat)]
+            fixa[f"IF, todas, {trat}"] = (f"{pct(real[int(x['a'].iloc[0])])} → {pct(real[int(x['b'].iloc[0])])}"
+                                          if len(x) else "")
+        base = "silêncio" if str(c.at[a, "segmentacao"]).startswith("gap") else "metadado"
+        lin.append({"Versão": NOMES_ATALHO.get(v, v), "Base": base, "Pares": len(g),
+                    "Sobe": int((g["sobe"] > 0.005).sum()), "Desce": int((g["sobe"] < -0.005).sum()),
                     "Teste separa (sobe/desce)": f"{int((sep['sobe'] > 0).sum())}/{int((sep['sobe'] < 0).sum())}",
-                    "Maior subida": pct(g.at[k, "sobe"]) if sobe else "0",
-                    "Onde": f"{NOMES_DET[c.at[b, 'detector']]}, {c.at[b, 'rotulo']}, {pct(real[a])} → {pct(real[b])}"
-                    if sobe else ""})
+                    **fixa})
         det += [{"versao": v, "id_nucleo": int(x.a), "id_versao": int(x.b), "detector": c.at[int(x.b), "detector"],
                  "features": c.at[int(x.b), "rotulo"], "tratamento": c.at[int(x.b), "tratamento"],
                  "realista_nucleo": real[int(x.a)], "realista_versao": real[int(x.b)], "sobe": x.sobe,
                  "p": x.p, "difere": x.difere} for x in g.itertuples()]
-    tabela_tex(pd.DataFrame(lin), "dose3_atalhos", "lrrrrrl")
+    tabela_tex(pd.DataFrame(lin), "dose3_atalhos", "llrrrrcc")
     pd.DataFrame(det).to_csv(DIR_SAIDA / "dose3_atalhos_pares.csv", index=False, float_format="%.4f")
     print(f"tabelas da dose 3 em {DIR_SAIDA.relative_to(comum.RAIZ)}/")
 
