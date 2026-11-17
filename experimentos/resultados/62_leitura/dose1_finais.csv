@@ -1,3 +1,3 @@
 Final,id,Detector,Features,Colunas,constante,Poisson,GL,Realista,AUC realista,Muda com GL?
-maior AUC,11,LOF,F3,29,100,100,100,100,"1,000",não
+AUC (empate),11,LOF,F3,29,100,100,100,100,"1,000",não
 mais simples,18,Gaussiano,F4,5,95,94,97,95,"0,979",não

@@ -101,7 +101,7 @@ def main():
 
     # 3. as duas finais, com o realista de antes (GL a 0,1)
     lin = []
-    for papel, col in (("maior AUC", "final_auc"), ("mais simples", "final_simples")):
+    for papel, col in (("AUC (empate)", "final_auc"), ("mais simples", "final_simples")):
         i = int(final.loc[final[col], "id"].iloc[0])
         j = int(sens.loc[sens[col], "id"].iloc[0])
         lin.append({"Final": papel, "id": i, "Detector": NOMES_DET[c.at[i, "detector"]],
@@ -113,7 +113,7 @@ def main():
 
     # 4. bot adversarial e híbridos: finais, a melhor de cada detector e as referências
     adv = pd.read_csv(DIR_60 / "adversarial.csv")
-    papeis = {"final_auc": "final (maior AUC)", "final_simples": "final (mais simples)",
+    papeis = {"final_auc": "final AUC (1ª de 23)", "final_simples": "final (mais simples)",
               "melhor_if": "melhor IF", "melhor_rf": "melhor RF"}
     lin = []
     vs = ["gamma_lognormal", "HB-constante", "HB-poisson", "HB-gamma_lognormal", "BH", "embaralhado"]
