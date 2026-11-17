@@ -133,13 +133,13 @@ svg text{font-family:var(--sans)}
 /* ---------- 10. na prática ---------- */
 .practice{display:block;max-width:1460px}
 .scores{position:relative;margin-top:20px}
-.srow{display:grid;grid-template-columns:200px 1fr;align-items:center;height:74px}
+.srow{display:grid;grid-template-columns:200px 1fr;align-items:center;height:64px}
 .srow .n{font-size:38px;color:var(--muted)}
 .track{position:relative;height:40px;background:var(--paper-2);border-radius:999px}
 .fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--human);width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1), background .6s ease}
 .thr{position:absolute;border-left:5px dashed var(--ink)}
 .thr span{position:absolute;bottom:-56px;left:-46px;font-size:36px;font-weight:700;white-space:nowrap}
-.alert{display:inline-flex;align-items:center;gap:14px;background:var(--warn-soft);border:3px solid var(--warn);border-radius:20px;padding:16px 28px;font-size:38px;font-weight:700;white-space:nowrap;margin:84px 0 0 200px}
+.alert{display:inline-flex;align-items:center;gap:14px;background:var(--warn-soft);border:3px solid var(--warn);border-radius:20px;padding:16px 28px;font-size:38px;font-weight:700;white-space:nowrap;margin:76px 0 0 200px}
 
 
 /* ---------- 12. fim ---------- */
@@ -420,7 +420,8 @@ body.static .waves path{animation:none !important;opacity:1}
 
 <!-- 9. O resultado -->
 <section class="slide" id="s-practice">
-  <h2>O resultado: uma nota de suspeita por prova</h2>
+  <h2 style="margin-bottom:24px">O resultado: uma nota de suspeita por prova</h2>
+  <p class="lead" style="font-size:38px;color:var(--muted);margin-bottom:24px">O sistema aprende com provas de alunos de verdade como é o tráfego normal. Quanto mais uma prova foge disso, maior a nota.</p>
   <div class="practice">
   <div>
     <div class="scores" id="scores" data-at="1"></div>
@@ -517,7 +518,7 @@ body.static .waves path{animation:none !important;opacity:1}
   });
   const thr = document.createElement('div');
   thr.className = 'thr'; thr.dataset.at = '2'; thr.classList.add('fade');
-  thr.style.left = `calc(200px + (100% - 200px) * ${THR})`; thr.style.top = '-14px'; thr.style.height = (scores.length * 74 + 28) + 'px';
+  thr.style.left = `calc(200px + (100% - 200px) * ${THR})`; thr.style.top = '-14px'; thr.style.height = (scores.length * 64 + 28) + 'px';
   thr.innerHTML = '<span>limite</span>';
   sc.appendChild(thr);
 
