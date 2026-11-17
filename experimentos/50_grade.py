@@ -21,7 +21,8 @@ Regras:
 Saídas em experimentos/resultados/50_grade/: metricas.csv.gz (uma linha por
 configuração, seed e variante), por_prova.csv.gz (fração acima do limiar por
 classe real e prova, nos one-class e baselines: mostra se o detector acusa a
-prova, decisão "prova"), configuracoes.csv e resumo.csv (média das seeds e os
+prova, decisão "prova"), por_fold.csv.gz (detecção com o limiar da seed e AUC,
+por fold: entrada do teste corrigido da decisão "diferença", §2), configuracoes.csv e resumo.csv (média das seeds e os
 três cenários em três resultados: sem, com e só híbridos). --sintetico escreve
 em 50_grade_sintetico/.
 
@@ -141,13 +142,16 @@ def por_prova(c, seed, oof):
 def rodar_config(c):
     r, h, cols = tabelas(c)
     assert set(cols) <= set(r.columns), c
-    linhas, provas = [], []
+    linhas, provas, por_fold = [], [], []
     for seed in D["seeds"]:
         def guardar(m, so=None, **extra):
             for v in m["deteccao"]:
                 if so is None or v in so:
                     linhas.append(dict(id=c["id"], seed=seed, variante=v, deteccao=m["deteccao"][v], auc=m["auc"][v],
                                        fpr=m["fpr_realizado"], limiar=m["limiar"], **extra))
+                    # por fold, para o teste corrigido (decisão "diferença", §2)
+                    por_fold.extend(dict(id=c["id"], seed=seed, fold=k, variante=v, deteccao=d,
+                                         auc=m["auc_fold"][v].get(k)) for k, d in m["deteccao_fold"][v].items())
         if c["detector"] == "baseline_melhor":
             mets = {col: comum.metricas(uma_rodada(c, seed, r, h, [col], comum.pontuar_baseline, ()))
                     for col in cols}
@@ -178,7 +182,7 @@ def rodar_config(c):
             oof = uma_rodada(c, seed, r, h, cols, comum.pontuador(c["detector"], seed), ())
             guardar(comum.metricas(oof))
             provas += por_prova(c, seed, oof)
-    return linhas, provas
+    return linhas, provas, por_fold
 
 
 def resumir(met, cfg):
@@ -262,16 +266,18 @@ def main():
         saida = comum.DIR_RESULTADOS / "50_grade"
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     with multiprocessing.Pool(os.cpu_count() or 2) as pool:
-        partes, provas = [], []
-        for i, (ls, ps) in enumerate(pool.imap_unordered(rodar_config, cfg), 1):
+        partes, provas, folds_l = [], [], []
+        for i, (ls, ps, fs) in enumerate(pool.imap_unordered(rodar_config, cfg), 1):
             partes += ls
             provas += ps
+            folds_l += fs
             if i % 20 == 0 or i == len(cfg):
                 print(f"{i} de {len(cfg)} configurações", flush=True)
     met = pd.DataFrame(partes)
     saida.mkdir(parents=True, exist_ok=True)
     met.to_csv(saida / "metricas.csv.gz", index=False, float_format="%.6f")
     pd.DataFrame(provas).to_csv(saida / "por_prova.csv.gz", index=False, float_format="%.4f")
+    pd.DataFrame(folds_l).to_csv(saida / "por_fold.csv.gz", index=False, float_format="%.6f")
     pd.DataFrame(cfg).to_csv(saida / "configuracoes.csv", index=False)
     resumir(met, cfg).to_csv(saida / "resumo.csv", index=False, float_format="%.6f")
     print(f"{len(met)} linhas em {saida.relative_to(comum.RAIZ)}/")
