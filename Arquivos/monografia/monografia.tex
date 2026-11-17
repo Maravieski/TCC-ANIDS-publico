@@ -1,0 +1,254 @@
+% monografia.tex: monografia final da PTC3528 (versão preliminar)
+%
+% Modelo: TCC-PCS-EPUSP 2023 (Cíntia Borges Margi, CC BY 4.0), sobre o abnTeX2
+% (LPPL 1.3), adaptado para o Departamento de Engenharia de Telecomunicações e
+% Controle (PTC). Fonte dos fatos: docs/dossies/ e experimentos/resultados/.
+%
+% Compilar a partir desta pasta:
+%   pdflatex monografia && bibtex monografia && pdflatex monografia && pdflatex monografia
+% Depois apagar os auxiliares (só ficam .tex, .bib e .pdf).
+%
+% Trechos marcados com \pendente{...} aparecem em destaque no PDF e precisam do
+% autor (ou de algo que ainda não chegou) antes da entrega.
+
+\documentclass[
+	12pt,
+	openright,
+	oneside,
+	a4paper,
+	english,
+	brazil
+	]{abntex2}
+
+% ---
+% Pacotes básicos
+% ---
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{indentfirst}
+\usepackage{color}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{tabularx}
+
+% caracteres das tabelas geradas pelo 62_leitura.py
+\DeclareUnicodeCharacter{03C4}{\ensuremath{\tau}}
+\DeclareUnicodeCharacter{03C1}{\ensuremath{\rho}}
+
+% ---
+% Citações
+% ---
+\usepackage[brazilian,hyperpageref]{backref}
+\usepackage[alf]{abntex2cite}
+
+\renewcommand{\backrefpagesname}{Citado na(s) página(s):~}
+\renewcommand{\backref}{}
+\renewcommand*{\backrefalt}[4]{
+	\ifcase #1 %
+		Nenhuma citação no texto.%
+	\or
+		Citado na página #2.%
+	\else
+		Citado #1 vezes nas páginas #2.%
+	\fi}%
+
+% ---
+% Figuras e tabelas geradas pelos scripts do estudo (fonte única dos números)
+% ---
+\graphicspath{{../../experimentos/resultados/}}
+\newcommand{\tabgerada}[1]{\input{../../experimentos/resultados/62_leitura/#1.tex}}
+
+% ---
+% Marca de pendência (some quando o texto for preenchido)
+% ---
+\newcommand{\pendente}[1]{%
+  \par\noindent\fcolorbox{red}{yellow!20}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+  \small\textbf{Pendente:} #1}}\par}
+
+% ---
+% Capa e folha de rosto
+% ---
+\titulo{Anomaly-Based Network Intrusion Detection System (A-NIDS) aplicado à integridade acadêmica em ambientes de ensino a distância (EAD)}
+\autor{Eduardo Maravieski Morale}
+\local{São Paulo, SP}
+\data{2026}
+\orientador{Profa. Dra. Tereza Cristina Melo de Brito Carvalho}
+\instituicao{%
+  Universidade de São Paulo (USP)
+  \par
+  Escola Politécnica
+  \par
+  Departamento de Engenharia de Telecomunicações e Controle (PTC)}
+\tipotrabalho{Monografia de Conclusão de Curso (Graduação)}
+\preambulo{Trabalho de conclusão de curso apresentado ao Departamento de Engenharia de Telecomunicações e Controle da Escola Politécnica da Universidade de São Paulo para obtenção do Título de Engenheiro.}
+
+% ---
+% Aparência do PDF
+% ---
+\definecolor{blue}{RGB}{41,5,195}
+\makeatletter
+\hypersetup{
+		pdftitle={\@title},
+		pdfauthor={\@author},
+		pdfsubject={\imprimirpreambulo},
+		pdfcreator={LaTeX with abnTeX2},
+		pdfkeywords={detecção de intrusão}{detecção de anomalia}{ensino a distância}{integridade acadêmica}{tráfego de rede},
+		colorlinks=true,
+		linkcolor=blue,
+		citecolor=blue,
+		filecolor=magenta,
+		urlcolor=blue,
+		bookmarksdepth=4
+}
+\makeatother
+
+\makeatletter
+\setlength{\@fptop}{5pt}
+\makeatother
+
+% ---
+% Quadros (modelo PCS)
+% ---
+\newcommand{\quadroname}{Quadro}
+\newcommand{\listofquadrosname}{Lista de quadros}
+\newfloat[chapter]{quadro}{loq}{\quadroname}
+\newlistof{listofquadros}{loq}{\listofquadrosname}
+\newlistentry{quadro}{loq}{0}
+\setfloatadjustment{quadro}{\centering}
+\counterwithout{quadro}{chapter}
+\renewcommand{\cftquadroname}{\quadroname\space}
+\renewcommand*{\cftquadroaftersnum}{\hfill--\hfill}
+\setfloatlocations{quadro}{hbtp}
+
+% ---
+% Espaçamentos
+% ---
+\setlength{\parindent}{1.3cm}
+\setlength{\parskip}{0.2cm}
+
+\makeindex
+
+\begin{document}
+
+\selectlanguage{brazil}
+\frenchspacing
+
+% ----------------------------------------------------------
+% ELEMENTOS PRÉ-TEXTUAIS
+% ----------------------------------------------------------
+
+\imprimircapa
+
+% Sem o asterisco: a ficha catalográfica só existe depois da defesa.
+\imprimirfolhaderosto
+
+% Ficha catalográfica: gerada pela biblioteca da Poli depois da aprovação
+% (https://www.poli.usp.br/bibliotecas/servicos/catalogacao-na-publicacao).
+% Quando houver o PDF, trocar \imprimirfolhaderosto por \imprimirfolhaderosto*
+% e descomentar:
+% \begin{fichacatalografica}
+%     \includepdf{ficha.pdf}
+% \end{fichacatalografica}
+
+% Folha de aprovação: entra a página assinada pela banca depois da defesa.
+% \begin{folhadeaprovacao}
+%   \includepdf{folhadeaprovacao_final.pdf}
+% \end{folhadeaprovacao}
+
+\begin{agradecimentos}
+\pendente{texto do autor (elemento opcional pela NBR 14724; pode ser removido).}
+\end{agradecimentos}
+
+% ---
+% Resumos
+% ---
+\setlength{\absparsep}{18pt}
+\input{capitulos/00-resumo}
+
+% ---
+% Listas
+% ---
+\pdfbookmark[0]{\listfigurename}{lof}
+\listoffigures*
+\cleardoublepage
+
+\pdfbookmark[0]{\listofquadrosname}{loq}
+\listofquadros*
+\cleardoublepage
+
+\pdfbookmark[0]{\listtablename}{lot}
+\listoftables*
+\cleardoublepage
+
+\begin{siglas}
+  \item[A-NIDS] \textit{Anomaly-based Network Intrusion Detection System}
+  \item[A1] Eixo em que o detector dá uma nota por sessão
+  \item[A2] Eixo em que o detector dá uma nota por conexão ou por página, agregada na sessão
+  \item[AUC] Área sob a curva ROC
+  \item[BH] Híbrido com estrutura de bot e espera humana
+  \item[CV] Coeficiente de variação
+  \item[DFA] \textit{Detrended Fluctuation Analysis}
+  \item[EAD] Ensino a distância
+  \item[EDA] Análise exploratória de dados
+  \item[FPR] Taxa de falso positivo (\textit{false positive rate})
+  \item[GL] Variante de bot gama-lognormal
+  \item[HB] Híbrido com estrutura humana e espera de bot
+  \item[HTTP] \textit{Hypertext Transfer Protocol}
+  \item[IAT] Intervalo entre chegadas de pacotes (\textit{inter-arrival time})
+  \item[IDS] \textit{Intrusion Detection System}
+  \item[IF] \textit{Isolation Forest}
+  \item[IQR] Intervalo interquartil
+  \item[LMS] \textit{Learning Management System}
+  \item[LOF] \textit{Local Outlier Factor}
+  \item[NIDS] \textit{Network Intrusion Detection System}
+  \item[OCSVM] \textit{One-Class Support Vector Machine}
+  \item[RF] \textit{Random Forest}
+  \item[ROC] \textit{Receiver Operating Characteristic}
+  \item[SHAP] \textit{SHapley Additive exPlanations}
+  \item[TCP] \textit{Transmission Control Protocol}
+  \item[TLS] \textit{Transport Layer Security}
+  \item[UEBA] \textit{User and Entity Behavior Analytics}
+  \item[VPS] \textit{Virtual Private Server}
+\end{siglas}
+
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+
+% ----------------------------------------------------------
+% ELEMENTOS TEXTUAIS
+% ----------------------------------------------------------
+\textual
+
+\include{capitulos/01-introducao}
+\include{capitulos/02-fundamentacao}
+\include{capitulos/03-dados}
+\include{capitulos/04-desenho}
+\include{capitulos/05-resultados}
+\include{capitulos/06-discussao}
+\include{capitulos/07-uso-de-ia}
+
+\phantompart
+
+\include{capitulos/08-conclusao}
+
+% ----------------------------------------------------------
+% ELEMENTOS PÓS-TEXTUAIS
+% ----------------------------------------------------------
+\postextual
+
+\bibliography{referencias}
+
+\begin{apendicesenv}
+\partapendices
+\include{capitulos/A-video}
+\include{capitulos/B-atalhos}
+\end{apendicesenv}
+
+\end{document}

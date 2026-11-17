@@ -1,0 +1,47 @@
+% 06-discussao.tex: discussão e limitações (fatos: dossiês 03 e 05; protocolo §3, §4, §5, §7)
+
+\chapter{Discussão e limitações}
+\label{cap:discussao}
+
+\section{O que faz o detector funcionar}
+
+A primeira metade da pergunta de pesquisa tem uma resposta clara neste dado: o que separa humanos de bots é a estrutura de cada página, a família F3. Ela sozinha basta para três dos quatro detectores de uma classe pegarem todos os bots reais, retirá-la é a única mudança que derruba a detecção, e a leitura por atributo mostra os detectores apoiados numa coluna de bytes por página. A estrutura também não depende do \texttt{Connection: close}, porque se mantém igual na versão normalizada. A família de volume (F4) chega perto, mas por outro caminho: a contagem de conexões, que é o atalho 6, e a queda na versão normalizada mostra isso.
+
+O ritmo, que era a hipótese de partida do projeto, ficou em segundo plano. A F1 sozinha pega menos da metade dos bots reais, e o coeficiente de variação acima de 1, que a ideia original esperava nos humanos, só aparece no nível de pacote, onde ele mede em boa parte o navegador buscando recursos. Na pausa entre páginas, a maioria dos humanos é mais regular que um processo de Poisson. A literatura de rajadas no comportamento humano \cite{barabasi2005,goh2008} não descreve bem o tempo de resolver uma questão de prova; a descrição lognormal do tempo de resposta a itens \cite{vanderlinden2006} se ajusta melhor.
+
+Os eixos técnicos pesaram menos do que o esperado. A segmentação por silêncio empata com o oráculo em todos os pares, o que é uma boa notícia para um sistema real: não é preciso ler o conteúdo das páginas. Decidir pela sessão inteira é melhor ou empata com decidir por conexão em todos os detectores de uma classe; a forma como um NIDS clássico opera, alertando por conexão e acusando a sessão pelo máximo, pegou de 0\% a 36\% dos bots reais nos detectores de uma classe.
+
+\section{O que sobrevive ao adversário fora do treino}
+
+A segunda metade da pergunta tem uma resposta menos confortável. A estrutura que pega 100\% dos bots reais é a estrutura de um cliente HTTP sem navegador: o bot não busca os recursos da página e pede cada página de novo depois do redirecionamento, o que dobra os bytes por página. O HB, que tem a estrutura de um navegador e a espera de um bot, passa pelo grupo das 23 quase sem ser visto (4\% a 8\%, no nível do alarme falso). O 100\% e os 4\% a 8\% são o mesmo resultado lido contra dois adversários diferentes, e nenhum dos dois números deve ser citado sem o outro.
+
+Isso não torna o resultado inútil. Pelo insumo da ferramenta real, o bot que existe fora do laboratório é justamente um cliente HTTP sem navegador. Contra essa ameaça, a estrutura da página é um sinal legítimo, e um sistema baseado nela pegaria a ferramenta real. O que o estudo mostra é o limite desse sinal: quem trocar o cliente HTTP por um navegador automatizado, mantendo a espera de bot, passa pelo detector. O ritmo é o único sinal que resiste a essa troca, e é fraco e difuso. A análise exploratória em camadas indica que combinar um detector de estrutura com um de ritmo, em vez de juntar as duas famílias num detector só, recupera parte dos HB (14\% a 35\%) sem perder os bots reais, mas esse número é otimista por construção e precisa de um bot de navegador real para ser confirmado.
+
+O HB herda o microcomportamento humano dentro de cada página (o tempo de carga do navegador, a ordem dos recursos), que um navegador automatizado real talvez não tivesse. Por isso a detecção no HB é uma estimativa conservadora: um bot de navegador real pode ser mais fácil de pegar.
+
+\section{Comparação com os trabalhos correlatos}
+
+Os trabalhos de fraude em provas relatam acurácias de 90\% a quase 99\% \cite{erdem2025,alsabhan2023,garg2025}. Este estudo também chegou a 100\%, e o exercício de entender esse número é a contribuição principal. Três diferenças de método pesam na comparação. O rótulo desses trabalhos vem de regras, de casos inseridos ou de um ambiente que induz a fraude, e não de fraudes de verdade; o modelo pode aprender a regra que criou o rótulo. A validação não agrupa por pessoa, e pelo teste feito aqui o agrupamento importa nos detectores por distância. E nenhum deles avalia contra um tipo de fraude deixado fora do treino. Um número alto, sem essas três verificações, diz pouco sobre o que acontece quando a fraude muda de forma. Este estudo não afirma que os resultados desses trabalhos estejam errados, só que eles respondem a uma pergunta diferente.
+
+\section{O Isolation Forest}
+
+O IF foi o detector escolhido nas fases anteriores do projeto, e neste estudo ele não chega a 100\% em nenhuma configuração e não consegue usar a F3, que é a família que funciona nos outros três: com a F3 sozinha, em que todas as colunas são de estrutura, ele pega 8\%. O estudo não testou o porquê. A leitura por atributo mostra o IF apoiado em colunas de tempo do CICFlowMeter, com pouco peso em cada uma, e não na coluna de bytes por página que os outros usam; e todos os detectores rodaram com os hiperparâmetros padrão, sem ajuste, de modo que o resultado vale para o IF nessas condições. No teste de agrupamento, o IF foi também o único em que a validação comum não deu alarme falso menor que a agrupada, o que diverge de \citeonline{saeb2017}; uma leitura possível é que um detector que separa mal também reconhece mal a pessoa. Pela regra do estudo, a melhor configuração do IF (59\%) fica empatada com a primeira colocada, porque o teste corrigido não as separa com 60 humanos.
+
+\section{Uso num sistema real}
+
+A nota de anomalia indica onde olhar e não substitui um julgamento. Dois cuidados aparecem nos testes só com humanos. O limiar de 5\% foi calculado com humanos fora da amostra; quando ele é tirado de humanos conhecidos e aplicado a gente nova, os detectores por distância passam um pouco de 5\% (o LOF chegou a 9,3\%). E 3 de 60 humanos honestos acima do limiar continuam sendo três pessoas. Com isso, o uso coerente com o estudo é o de um alerta para revisão humana, e não o de uma acusação automática.
+
+\section{Limitações}
+
+\begin{itemize}
+	\item \textbf{Tamanho.} Com 60 humanos, o alarme falso tem resolução de uma sessão em 60, e 1\% não é estimável. Sessões da mesma pessoa não são independentes. O teste corrigido é exigente e não separa diferenças grandes, como 59\% contra 100\%.
+	\item \textbf{Bots.} As 90 sessões de bot são clientes HTTP de uma única rede (atalho 8). O bot de navegador existe só como híbrido simulado. O \texttt{Connection: close} (atalho 6) e a estrutura de cliente HTTP (atalho 7) não podem ser fechados sem coleta nova.
+	\item \textbf{Protocolo.} A coleta usou HTTP sem TLS. A segmentação por silêncio aproxima o que um NIDS veria sob HTTPS, sem reproduzir o efeito de TLS e de HTTP/2 sobre as conexões.
+	\item \textbf{Híbridos.} Os doadores e receptores são os 49 humanos sem revisita, levemente mais regulares que a população. O deslocamento das páginas estica conexões ociosas (sete por HB em mediana), e o tráfego de fundo usa o fim da carga como substituto do momento em que o aluno mexe na resposta.
+	\item \textbf{Provas.} Os humanos estão desbalanceados entre as provas (32, 14 e 14), e a prova explica boa parte de algumas medidas ($\eta^2$ até 0,76 em bytes por página).
+	\item \textbf{Hiperparâmetros.} Todos os detectores usam os valores padrão da biblioteca. A comparação é entre detectores nessas condições, e não entre o melhor ajuste de cada um; por exemplo, o OCSVM com $\nu = 0{,}5$.
+	\item \textbf{Perguntas abertas.} As perguntas P2 (questão contra pessoa na pausa) e P6 (o que determina a estrutura da página) da exploração inicial não foram respondidas. A grade dá o essencial da P6: a F3 pega o BH e não o HB, então mede o cliente, e não a pessoa.
+	\item \textbf{Agregação no A2.} O uso do máximo e da média para juntar notas de conexão numa nota de sessão segue a construção do próprio problema; não há referência lida sobre como a literatura faz essa agregação.
+	\item \textbf{Leitura por atributo.} O SHAP supõe atributos independentes, e as medidas são correlacionadas, por isso a leitura é feita também por família. Uma configuração escolhida pela regra de leitura ficou sem leitura, por custo.
+	\item \textbf{Decisões depois dos resultados.} Três decisões foram tomadas depois de ver a grade: o grupo das 23 como final, a leitura de todas as empatadas no SHAP e a análise em camadas (Quadro~\ref{qua:depois}). Nenhuma delas muda um número da grade, mas todas mudam o que é relatado.
+\end{itemize}

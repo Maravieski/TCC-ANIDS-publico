@@ -1,0 +1,59 @@
+% 01-introducao.tex: introdução (fatos: docs/dossies/01-introducao.md)
+
+\chapter{Introdução}
+\label{cap:introducao}
+
+\section{Contexto e problema}
+
+A prova aplicada em ambiente virtual de aprendizagem tornou-se parte comum do ensino superior, e com ela a preocupação com a integridade da avaliação. A literatura sobre o tema registra que a avaliação a distância torna a cola mais difícil de detectar e traz desafios que a prova presencial não tinha \cite{sevnarayan2024}. Uma revisão sistemática de uma década de supervisão automatizada de provas mostra que a maior parte das soluções depende de câmera, microfone, software instalado na máquina do aluno ou registros da própria plataforma \cite{malhotra2026}.
+
+Este trabalho trata de uma forma específica de fraude: o uso de um programa que responde a prova no lugar do aluno, ou que conduz a navegação por ele. Esse programa entra com a credencial do próprio aluno. Para o sistema de autenticação, a sessão é legítima, e a fraude acontece inteira dentro dela. Esse enquadramento coloca o fraudador na categoria de ameaça interna, em que o agente tem acesso autorizado e abusa dele \cite{myers2009}, e aproxima o problema da análise de comportamento de usuários e entidades (UEBA), que constrói um perfil do uso normal de cada entidade e pontua os desvios \cite{shashanka2016}.
+
+A ameaça não é hipotética. Na experiência profissional do autor, a análise estática de um aplicativo Android usado para automatizar atividades escolares mostrou uma ferramenta que conversa diretamente com a interface de programação da plataforma, imita os cabeçalhos de um navegador sem usar um navegador de verdade e espera entre as ações um tempo configurável, com aleatoriedade simples. Esse insumo orienta o modelo de ameaça deste estudo (Capítulo~\ref{cap:desenho}) e é citado apenas nessa forma genérica.
+
+\section{Por que observar o tráfego de rede}
+
+Os trabalhos de detecção de fraude em provas online leem registros do ambiente de aprendizagem, sequências de cliques, sensores ou questionários (Seção~\ref{sec:correlatos}). Nenhum dos trabalhos de ensino a distância analisados usa o tráfego de rede do servidor como dado. Esse tráfego tem duas propriedades que interessam ao problema. A primeira é que ele existe sem nenhuma instrumentação do lado do aluno: não exige câmera, microfone nem programa instalado. A segunda é que o aluno não o controla pela interface da plataforma, porque o que chega ao servidor depende de como o cliente (navegador ou programa) busca cada página.
+
+A detecção de intrusão em rede tem uma tradição longa de trabalhar só com metadados de fluxo, como tempos, tamanhos e contagens de pacotes \cite{hofstede2014}. Esses metadados continuam visíveis quando o conteúdo está cifrado: o tempo entre pacotes e o ritmo das trocas servem de sinal mesmo sob TLS \cite{anderson2016}. Um detector de intrusão por anomalia em rede (A-NIDS) que aprende o tráfego de alunos honestos e marca o que foge dele é, portanto, uma forma de supervisão que não invade o ambiente do aluno.
+
+\section{Da ideia original ao estudo comparativo}
+\label{sec:trajetoria}
+
+O projeto começou com uma aposta de modelagem. A ideia original era descrever o tráfego de um aluno fazendo a prova como um processo de Poisson modulado por Markov (MMPP), com estados latentes de leitura, deliberação e interação, na linha dos modelos de taxa de cliques de navegação \cite{scott2003} e, mais atrás, dos modelos de conversa telefônica por estados de Brady \cite{brady1969}. Um MMPP de dois estados seria ajustado aos humanos, e uma sessão com verossimilhança baixa seria anômala. Uma prova de conceito com 31 sessões, feita antes da criação do repositório do projeto e não preservada, indicou que estimar diretamente os parâmetros do modelo era frágil, e o MMPP passou a servir só como justificativa teórica para um conjunto de quatro medidas de ritmo calculadas por sessão, alimentando um \textit{Isolation Forest}. Esse foi o desenho apresentado nos relatórios parciais.
+
+Depois do segundo relatório o trabalho mudou de pergunta. Em vez de entregar um detector escolhido de antemão, o estudo passou a comparar abordagens diferentes sobre o mesmo dado, sob regras fixadas antes de ver qualquer resultado. O \textit{Isolation Forest}, as quatro medidas de ritmo e os limiares usados até então viraram candidatos entre outros. A regra adotada para sustentar cada decisão foi pôr o teste no próprio dado antes da bibliografia: quando os dois convergem, a convergência é registrada; quando divergem, segue o teste, e a divergência é discutida no texto.
+
+O próprio dado acabou respondendo à premissa da ideia original. No nível de pacote, o coeficiente de variação dos intervalos passa de 1 em todas as 60 sessões humanas, como o MMPP previa. Mas na pausa entre páginas, que é o tempo de pensar sobre uma questão, 46 das 60 sessões humanas são mais regulares que um processo de Poisson (Seção~\ref{sec:passo0}). O regime de rajada e pausa que aparece no nível de pacote vem em boa parte do navegador buscando os recursos de cada página, ou seja, da estrutura da página e não do comportamento da pessoa. O MMPP não entrou na comparação, por decisão do autor; esses dois fatos indicam que ele teria dificuldade, sem provar isso.
+
+\section{Pergunta de pesquisa e objetivo}
+
+A pergunta que orienta o estudo é:
+
+\begin{citacao}
+O que faz um A-NIDS baseado em tráfego de rede separar sessões humanas de sessões automatizadas numa prova online, e o quanto esse resultado sobrevive a um adversário que não estava no treino?
+\end{citacao}
+
+O objetivo é estudar como e o que faz um A-NIDS funcionar nesse cenário. Para isso, o estudo compara, sobre um conjunto único de sessões humanas e de bots coletadas num Moodle próprio, cinco famílias de medidas (ritmo entre páginas, ritmo entre pacotes, estrutura de cada página, volume da sessão e estatísticas de fluxo), dois níveis de decisão (a sessão inteira ou cada conexão), duas formas de achar as páginas (lendo o conteúdo ou só pelo silêncio entre pacotes) e quatro detectores treinados só com humanos, com um classificador supervisionado como referência. A resposta à segunda metade da pergunta vem de sessões híbridas construídas no nível de pacote, que separam o ritmo da estrutura e simulam um bot que usa navegador.
+
+\section{Contribuições}
+
+As contribuições do trabalho são:
+
+\begin{itemize}
+	\item um conjunto de dados de tráfego de prova online com 60 sessões humanas de 33 participantes e 90 sessões de bot de três variantes de espera, todas capturadas no mesmo servidor;
+	\item uma comparação de 750 configurações de detecção com o protocolo de avaliação fixado antes dos resultados e registrado no histórico do repositório (pré-registro por \textit{commit});
+	\item a medida da detecção com o alarme falso travado em 5\% dos humanos, porque o alarme falso, neste problema, é acusar um aluno honesto;
+	\item um catálogo de onze diferenças entre humano e bot que vêm da coleta, da ferramenta ou da implementação do bot, e não do comportamento, cada uma com evidência e com a versão do dado que a contém guardada para mostrar seu efeito;
+	\item sessões híbridas geradas no nível de pacote, que permitem dizer se um detector se apoia no ritmo ou na estrutura do tráfego.
+\end{itemize}
+
+O resultado central pode ser antecipado numa frase, que o texto não separa em duas: as configurações que melhor separam humanos de bots pegam 100\% dos bots que são clientes HTTP puros e de 4\% a 8\% de um bot de navegador simulado, porque se apoiam no jeito como o cliente baixa cada página, e não no ritmo da pessoa.
+
+\section{Escopo e limites}
+
+O estudo usa um Moodle próprio numa máquina virtual na nuvem, com HTTP sem TLS e três provas de doze questões. As 90 sessões de bot são clientes HTTP sem navegador, todas saídas de uma única rede. Ficam fora do escopo a biometria de mouse e teclado, a supervisão por câmera e o caso de um modelo de linguagem respondendo enquanto um humano digita, que já não é um bot de rede. Não houve coleta nova depois do segundo relatório: a mudança de pergunta foi da análise, não do dado.
+
+\section{Organização do texto}
+
+O Capítulo~\ref{cap:fundamentacao} apresenta os fundamentos de detecção de intrusão e de anomalia, o que a literatura diz sobre tráfego e comportamento humano e a comparação com os trabalhos correlatos. O Capítulo~\ref{cap:dados} descreve a coleta e o caminho do pacote capturado até as tabelas de medidas. O Capítulo~\ref{cap:desenho} descreve o desenho do estudo: métrica, validação, eixos da comparação, sessões híbridas e regras de escolha. O Capítulo~\ref{cap:resultados} traz os resultados, e o Capítulo~\ref{cap:discussao}, a discussão e as limitações. O Capítulo~\ref{cap:ia} descreve o uso de inteligência artificial no projeto, e o Capítulo~\ref{cap:conclusao} conclui. O Apêndice~\ref{ap:video} trata do vídeo didático, e o Apêndice~\ref{ap:atalhos} traz o catálogo completo de atalhos.

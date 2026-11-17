@@ -1,0 +1,99 @@
+% 03-dados.tex: coleta e preparação do dado (fatos: docs/dossies/03-metodologia.md,
+% docs/protocolo-experimental.md §1, §4.2, §4.3, §4.5, §4.6; docs/gate-qualidade.md)
+
+\chapter{Coleta e preparação do dado}
+\label{cap:dados}
+
+\section{Ambiente de coleta}
+
+A coleta foi feita num ambiente próprio, montado para reproduzir uma plataforma de ensino a distância e capturar o tráfego sem interferir no participante. Uma máquina virtual na nuvem (Oracle Cloud, Ubuntu 24.04, endereço IP fixo) rodou o Moodle 4.5.11 sobre MariaDB. Um serviço do sistema capturou com \texttt{tcpdump}, de forma contínua e com rotação diária dos arquivos, o tráfego HTTP em que o servidor era uma das pontas. Servidor e banco operaram em UTC, o que permite recortar cada sessão pelo horário registrado na plataforma.
+
+Foram montadas três provas de doze questões, pensadas para induzir perfis de leitura diferentes: raciocínio lógico (prova A, cerca de 761 palavras), interpretação de texto em português (prova B, cerca de 1166 palavras) e interpretação de texto em inglês (prova C, cerca de 1226 palavras). Foram criadas 200 contas de participante com nomes genéricos, sem vínculo com a identidade de quem as usou.
+
+Entre 10 e 12 de junho de 2026, um erro de precedência no filtro de captura fez o serviço gravar só o sentido servidor para cliente. O defeito foi corrigido, mas as sessões coletadas nesse período ficaram sem o sentido cliente para servidor: 48 das 60 sessões humanas são unidirecionais e 12 são bidirecionais. Como toda requisição do cliente provoca uma resposta do servidor, o ritmo da sessão continua visível no sentido servidor para cliente, e por isso todas as medidas do estudo usam só esse sentido. Qualquer medida do sentido contrário separaria humanos de bots pela forma da captura, e não pelo comportamento (atalho 1 do catálogo, Apêndice~\ref{ap:atalhos}).
+
+\section{Sessões humanas}
+
+Os participantes foram voluntários, que fizeram uma ou mais provas com contas genéricas. Antes do recorte, cada tentativa passou por um filtro de qualidade com quatro critérios: (1) a tentativa terminada ou com as doze questões respondidas; (2) duração acima do piso físico de leitura da prova, calculado como o número de palavras dividido por 300 palavras por minuto, a velocidade de um leitor rápido segundo a meta-análise de \citeonline{brysbaert2019}; (3) nenhuma sobreposição de tempo com outra sessão no mesmo endereço IP; e (4) sessões em que o endereço do cliente mudou no meio da prova mantidas, com os dois endereços. Das 65 tentativas terminadas, de 33 participantes, o segundo critério cortou três; depois do recorte, uma verificação achou e corrigiu uma sessão contaminada por tráfego de outra sessão no mesmo endereço. O conjunto final tem 60 sessões humanas de 33 participantes: 32 na prova A, 14 na B e 14 na C.
+
+Só o tráfego de rede foi capturado, associado a logins genéricos. O conteúdo das respostas trafega nos pacotes, porque o Moodle da coleta usa HTTP, mas fica ligado a contas sem identificação. A Lei Geral de Proteção de Dados \cite{lgpd2018} e as normas de ética em pesquisa com seres humanos se aplicam a esse tipo de coleta.
+
+\pendente{confirmar com a orientadora como declarar a dispensa (ou não) de submissão ao comitê de ética e o termo de consentimento usado com os voluntários.}
+
+\section{Sessões de bot}
+\label{sec:bots}
+
+Os bots foram escritos em Python com a biblioteca \texttt{requests}. Cada um entra com uma conta própria, abre a prova, responde as doze questões e a encerra, esperando um tempo entre uma página e a seguinte. Há três variantes de espera:
+
+\begin{itemize}
+	\item \textbf{constante}: a mesma espera em todas as páginas;
+	\item \textbf{Poisson}: esperas sorteadas de uma exponencial, o que dá coeficiente de variação 1;
+	\item \textbf{gama-lognormal (GL)}: em cada página, a espera é sorteada de uma gama (forma 0,5) ou de uma lognormal, com 50\% de chance cada, o que dá coeficiente de variação maior que 1.
+\end{itemize}
+
+Cada variante tem dez contas, e cada conta tem uma ``personalidade'': uma espera média própria, de 5~s a 180~s por página. Cada conta fez as três provas, o que dá 90 sessões (3 variantes $\times$ 10 personalidades $\times$ 3 provas). A variante GL foi desenhada para imitar a dispersão do tempo humano e é a mais sofisticada das três.
+
+Os bots têm três características de implementação que importam para a leitura dos resultados. São clientes HTTP sem navegador: não buscam folhas de estilo, scripts nem imagens, e não executam JavaScript. Usam \texttt{Connection: close}, uma conexão TCP por requisição, enquanto o navegador reaproveita conexões. E saíram todos de uma única rede, enquanto os humanos usaram as próprias. Essas diferenças estão no catálogo de atalhos (Apêndice~\ref{ap:atalhos}) e são tratadas na Seção~\ref{sec:atalhos-desenho}. O tipo de bot coincide com o da ferramenta real que motivou o estudo, que também não usa navegador.
+
+\section{Do pacote capturado à página}
+
+As capturas passam por uma sequência de recortes antes de virar medida. Cada recorte foi decidido olhando só os humanos ou com uma verificação de medida nos bots (em que a verdade é conhecida), nunca comparando o desempenho de detecção.
+
+\textbf{Só a tentativa.} O recorte da coleta abria a janela até 300~s antes do início da prova, para pegar o login. Nos humanos isso trouxe muito tráfego de fora da prova: em mediana 53\% dos pacotes do servidor ficavam fora da tentativa, e 34 das 60 sessões continham parte de outra tentativa do mesmo participante. Nos bots, que entram e começam na hora, ficavam de fora 0,7~s antes do início. A diferença acompanha a classe e viraria atalho. A análise usa só o tráfego entre o redirecionamento que abre a tentativa e o que a fecha.
+
+\textbf{Sem a página de resumo.} O humano termina a prova passando pela página de resumo e confirmando; o bot envia o pedido de encerramento da última questão e vai direto para a revisão. Nenhum bot tem página de resumo, e 58 humanos têm. A análise termina a tentativa na saída da última questão.
+
+\textbf{Sem o tráfego de fundo.} Durante a leitura, o Moodle no navegador envia salvamentos automáticos e chamadas de manutenção da sessão. Isso aparece em 19 das 746 páginas humanas (17 sessões) e em nenhuma página de bot, porque o bot não executa JavaScript. Esse tráfego sai das capturas recortadas antes de qualquer medida, para todas as famílias verem o mesmo dado.
+
+\textbf{CICFlowMeter determinístico.} O CICFlowMeter 0.5.0 foi rodado de novo sobre as capturas recortadas, com duas correções. A primeira desliga uma rotina interna que usava o relógio do computador em vez do horário do pacote e fazia o mesmo arquivo gerar saídas diferentes a cada execução. A segunda corrige a contagem do primeiro pacote de cada fluxo, que a ferramenta somava duas vezes; o efeito caía sempre do lado de quem enviou o primeiro pacote, o que nos 48 humanos unidirecionais é sempre o servidor (atalho 10).
+
+\textbf{Segmentação em páginas.} Duas formas de achar as fronteiras de página foram usadas. O \textit{oráculo} lê o conteúdo: cada resposta de redirecionamento do servidor para uma página da prova marca uma troca. Ele só existe porque a coleta é em HTTP. A segmentação por \textit{silêncio} usa só metadados: um intervalo maior que $\tau$ entre pacotes do servidor com conteúdo marca uma fronteira. O valor principal, $\tau = 1$~s, foi escolhido só com humanos contra o oráculo: acha 100\% das fronteiras humanas no dado sem tráfego de fundo, com mediana de zero fronteira falsa por sessão. Os pacotes sem conteúdo ficam fora da segmentação porque o navegador deixa, depois de cada carga, uma cauda de pacotes vazios de encerramento de conexão, espaçados por esperas crescentes de 1 a 16~s; contando esses pacotes, aparecem 26 fronteiras falsas por sessão humana contra uma por sessão de bot (atalho 5). A segunda forma aproxima o que um NIDS veria sob HTTPS, sem reproduzi-lo, porque sob TLS e HTTP/2 a forma das conexões também muda.
+
+\textbf{Pausa.} A medida de ritmo entre páginas é a pausa: o tempo do fim da carga da página até o pedido da página seguinte. O fim da carga é o primeiro silêncio maior que $X = 3$~s. Nos bots, essa pausa recupera a espera programada com excesso mediano de 0,059~s, que é o tempo da requisição até o redirecionamento. Contar a pausa a partir do último pacote da página, em vez do fim da carga, deixaria o salvamento automático cortar a pausa humana em até 750~s (atalho 9).
+
+\section{Exploração do dado bruto, só com humanos}
+\label{sec:passo0}
+
+Antes de definir as medidas, o dado humano foi explorado com sete perguntas fixadas de antemão, cada uma com a referência da literatura a confrontar. Essa exploração usou só humanos, porque olhar a relação com o rótulo para escolher medidas, com todo o dado usado depois na avaliação, infla o resultado \cite{kapoor2023}. A regra foi que a exploração só acrescenta candidatas ou ajusta como calculá-las, nunca tira da lista uma candidata vinda do domínio ou da literatura.
+
+\textbf{Forma da pausa (P1).} As 745 pausas das páginas completas são muito assimétricas em escala linear (mediana de 38~s, percentil 90 de 106~s, máximo de 1088~s) e quase simétricas em escala log. A lognormal é o melhor ajuste, o que converge com o modelo de tempo de resposta a itens de \citeonline{vanderlinden2006}. Por sessão, o coeficiente de variação mediano da pausa é 0,76, e só 14 das 60 sessões têm CV maior que 1. Isso diverge da previsão de rajadas de \citeonline{barabasi2005} e \citeonline{goh2008}: na pausa entre páginas, 46 das 60 sessões humanas são mais regulares que um processo de Poisson. Uma explicação possível, não testada, é que a pausa aqui é o tempo de resolver uma questão, e não o intervalo entre ações espontâneas. A exploração acrescentou à família de ritmo entre páginas a média e o desvio do logaritmo da pausa.
+
+\textbf{Séries curtas e autossimilaridade (P3 e P5).} Na série de intervalos entre pacotes, o índice de Hurst passa de 0,5 em 46 das 60 sessões, mas a própria sessão com os intervalos embaralhados dá quase o mesmo valor (mediana de 0,54 contra 0,57 pelo método DFA). O índice mede sobretudo a forma da distribuição, uma mistura de intervalos minúsculos com intervalos enormes, e não a ordem. A divergência com \citeonline{leland1994} e \citeonline{crovella1997} era esperada, porque eles tratam do tráfego agregado de muitos usuários. Um achado mais forte: a concordância do índice entre duas metades da mesma sessão é de 0,04, então ele quase não descreve a pessoa. O índice ficou como candidato, calculado só em séries com pelo menos 96 pontos.
+
+\textbf{Rajada e silêncio (P4).} Dos 26.607 intervalos humanos, 74\% ficam abaixo de 10~ms e 8,8\% acima de 1~s, e esses silêncios guardam 99\% do tempo da sessão. A série é do tipo ligado e desligado descrito por \citeonline{crovella1997}. A fração de intervalos acima de 3~s e o coeficiente de variação dos intervalos, usados no segundo relatório, misturam ritmo com o número de pacotes de cada página.
+
+\textbf{Captura unidirecional (P7).} Fora de quatro colunas de \textit{bulk} do CICFlowMeter, nenhuma medida difere entre os 12 humanos bidirecionais e os 48 unidirecionais depois da correção de Benjamini-Hochberg. As quatro colunas de \textit{bulk} viraram um atalho (atalho 11): a ferramenta interrompe a contagem do \textit{bulk} quando vê pacote do outro sentido, que não existe nas sessões unidirecionais.
+
+As perguntas P2 (quanto da pausa vem da questão e quanto da pessoa) e P6 (o que determina pacotes e bytes por página) ficaram sem resposta e são declaradas como limitação.
+
+\section{Famílias de medidas}
+\label{sec:familias}
+
+As medidas por sessão foram organizadas em cinco famílias, cada uma ligada a uma hipótese sobre o que distingue humano de bot (Tabela~\ref{tab:familias}).
+
+\begin{table}[htb]
+\centering
+\caption{Famílias de medidas por sessão.}
+\label{tab:familias}
+\small
+\begin{tabular}{lp{8.4cm}cc}
+\toprule
+Família & O que mede & Bruta & Normalizada \\
+\midrule
+F1 & ritmo entre páginas: posição, dispersão, rajada $B$, memória $M$, entropia amostral e escala log da pausa & 14 & 14 \\
+F2 & ritmo entre pacotes: posição, dispersão, Hurst (DFA e R/S) e frações de intervalos acima de 1, 3 e 5~s & 12 & 12 \\
+F3 & estrutura de cada página: pacotes, bytes, duração da carga e conexões por página, número de páginas & 29 & 22 \\
+F4 & volume e duração da sessão: totais e taxas & 5 & 4 \\
+F5 & média e desvio das colunas do servidor para o cliente do CICFlowMeter & 27 & 27 \\
+\midrule
+ & Total & 87 & 79 \\
+\bottomrule
+\end{tabular}
+\fonte{Protocolo experimental do projeto, §4.2 e §4.6.}
+\end{table}
+
+As medidas existem em duas versões. A \textit{bruta} usa todos os pacotes. A \textit{normalizada} descarta os pacotes sem conteúdo (abertura, confirmação e encerramento de conexão) e não tem as contagens de conexões. A comparação entre as duas mede quanto um detector depende do \texttt{Connection: close} dos bots (atalho 6), que não pode ser apagado do dado sem coleta nova.
+
+Depois da extração, uma exploração sem rótulo, só com humanos, cortou 20 colunas: 9 que já decorriam de decisões anteriores (as de \textit{bulk}, duas constantes e uma entropia amostral indefinida em mais da metade das sessões) e 11 redundantes, com correlação de Spearman de 0,98 ou mais em módulo com outra coluna nas quatro combinações de versão e segmentação. A versão bruta passou de 101 para 87 colunas e a normalizada de 93 para 79. Coluna repetida conta em dobro nos detectores que medem distância e não acrescenta informação. A mesma exploração mostrou que a prova explica boa parte de algumas medidas (até $\eta^2 = 0{,}76$ em bytes por página), com os humanos desbalanceados entre as provas (32, 14 e 14) e os bots balanceados (30, 30 e 30); as medidas ficaram como estão, e o desempenho é relatado também por prova.
+
+Além das medidas por sessão, o estudo usa uma segunda unidade, para o eixo em que o detector decide por pedaço da sessão (Seção~\ref{sec:eixos}). Na versão bruta a unidade é a conexão TCP, com as 14 colunas do CICFlowMeter que sobram depois da mesma regra de redundância. Na normalizada a unidade é a página: os pacotes do servidor com conteúdo de todas as conexões de uma página viram uma unidade, com as mesmas colunas, calculadas diretamente da captura.

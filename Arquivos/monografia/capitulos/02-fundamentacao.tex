@@ -1,0 +1,109 @@
+% 02-fundamentacao.tex: desenvolvimento teórico e trabalhos correlatos
+% (fatos: docs/dossies/02-revisao-bibliografica.md e docs/bibliografia.md; tabela
+% comparativa conferida nos PDFs de Bibliografia/ no DC55)
+
+\chapter{Fundamentação teórica e trabalhos correlatos}
+\label{cap:fundamentacao}
+
+\section{Detecção de intrusão em rede}
+
+Um sistema de detecção de intrusão (IDS) observa a atividade de um sistema ou de uma rede e emite alertas quando ela indica ataque ou uso indevido. As abordagens se dividem em detecção por assinatura, que procura padrões conhecidos de ataque, e detecção por anomalia, que aprende o comportamento normal e marca o que se afasta dele \cite{liu2019survey}. A segunda tem a vantagem de não exigir exemplos do ataque, o que importa quando o ataque é raro, muda com frequência ou nunca foi observado, e a desvantagem conhecida de gerar alarmes falsos sempre que o normal varia mais do que o modelo aprendeu.
+
+Quando o objeto observado é o tráfego de rede, o detector é um NIDS. A prática mais comum é não ler o conteúdo dos pacotes e trabalhar com fluxos: cada conexão é resumida por contagens, tamanhos, durações e tempos entre pacotes em cada sentido. A medição por fluxo é a forma escalável e consolidada de monitorar redes, porque dispensa guardar e inspecionar o conteúdo de cada pacote \cite{hofstede2014}. Os metadados de fluxo também sobrevivem à cifragem: o tamanho e o tempo de cada pacote continuam visíveis sob TLS e bastam para distinguir tipos de tráfego \cite{anderson2016}.
+
+O conjunto CIC-IDS2017 é uma referência de método para este trabalho. Ele foi gerado com captura contínua de tráfego numa rede montada para o experimento, com rótulos atribuídos depois, de forma determinística, pela janela de tempo e pelo endereço de cada ataque, e acompanhado da ferramenta CICFlowMeter, que transforma capturas em tabelas de fluxos com mais de 80 colunas \cite{sharafaldin2018}. A coleta deste trabalho segue a mesma lógica (Capítulo~\ref{cap:dados}), e o CICFlowMeter é usado para gerar uma das famílias de medidas.
+
+\section{Detectores de anomalia}
+\label{sec:detectores}
+
+Os detectores comparados são treinados só com sessões humanas e dão a cada sessão nova uma nota de anomalia. O alerta acontece quando a nota passa de um limiar. Os quatro detectores abaixo são os de uma classe usados no estudo, todos com os valores padrão da biblioteca scikit-learn \cite{pedregosa2011}.
+
+\textbf{Isolation Forest (IF).} Constrói árvores que isolam cada ponto por cortes aleatórios: escolhe uma coluna e um valor de corte ao acaso, repetidamente. Um ponto anômalo tende a ficar isolado com poucos cortes. A nota de anomalia é
+\begin{equation}
+	s(x, n) = 2^{-\frac{E[h(x)]}{c(n)}},
+\end{equation}
+em que $E[h(x)]$ é a profundidade média do ponto nas árvores e $c(n)$ é a profundidade média esperada numa amostra de tamanho $n$ \cite{liu2008isolation}. O IF foi o detector escolhido nas fases anteriores do projeto e já foi aplicado a tráfego web \cite{chua2024}.
+
+\textbf{Local Outlier Factor (LOF).} Compara a densidade local de cada ponto, medida pela distância aos seus $k$ vizinhos mais próximos, com a densidade local desses vizinhos. Um ponto numa região muito menos densa que a dos vizinhos recebe nota alta \cite{breunig2000}.
+
+\textbf{One-Class SVM (OCSVM).} Procura, num espaço de atributos definido por um núcleo, a fronteira que contém a maior parte dos dados de treino com a maior margem possível em relação à origem. O parâmetro $\nu$ limita a fração de pontos de treino fora da fronteira; o valor padrão da biblioteca é $\nu = 0{,}5$ \cite{scholkopf2001}.
+
+\textbf{Gaussiano.} Supõe que os humanos formam uma nuvem elíptica e usa como nota a distância de Mahalanobis ao centro,
+\begin{equation}
+	d^2(x) = (x - \hat\mu)^\top \hat\Sigma^{-1} (x - \hat\mu).
+\end{equation}
+Com cerca de 48 humanos por treino e até 87 colunas, a covariância amostral é singular ou instável. O estimador de Ledoit-Wolf encolhe a covariância amostral $S$ na direção de uma matriz identidade escalada, $\hat\Sigma = (1-\delta) S + \delta \bar\sigma^2 I$, com $\delta$ escolhido a partir do próprio dado \cite{ledoit2004}; essa é a forma principal no estudo, e três outras formas entram como sensibilidade (Seção~\ref{sec:detectores-desenho}).
+
+Como referência, o estudo usa também um classificador supervisionado, o Random Forest (RF), um conjunto de árvores de decisão treinadas em amostras do dado com subconjuntos aleatórios de colunas \cite{breiman2001}. O RF treina com exemplos de humanos e de bots e, por isso, não concorre à configuração final: ele mede quanto custa não ter exemplos de fraude.
+
+\section{Ameaça interna e análise de comportamento}
+
+A ameaça interna é a que vem de quem tem acesso legítimo ao sistema. Myers, Grimaila e Mills propõem detectá-la a partir de registros do servidor web, justamente porque o agente interno não precisa violar a autenticação para agir \cite{myers2009}. A análise de comportamento de usuários e entidades (UEBA) formaliza a ideia: cada entidade (usuário, endereço, dispositivo) tem uma linha de base de comportamento, desvios são detectados por aprendizado não supervisionado e recebem uma nota de risco que um analista examina \cite{shashanka2016}. O aluno que usa um bot com a própria senha se encaixa nesse quadro, e a nota de anomalia por sessão deste trabalho tem o papel da nota de risco: ela indica onde olhar, sem decidir sozinha uma acusação.
+
+\section{Tráfego e comportamento humano}
+\label{sec:trafego-humano}
+
+A hipótese que deu origem ao projeto vem da literatura de tráfego de rede. Leland e colaboradores mostraram que o tráfego de uma rede local é estatisticamente autossimilar: há rajadas em todas as escalas de tempo, e o índice de Hurst, que mede essa dependência de longo alcance, fica acima de 0,5 \cite{leland1994}. Paxson e Floyd mostraram que as chegadas em redes de longa distância não seguem um processo de Poisson e têm dispersão maior que a dele \cite{paxson1995}. Crovella e Bestavros levaram o resultado ao tráfego web e o atribuíram em parte ao tempo de pensar do usuário: o tráfego alterna períodos de transferência (ON) e períodos de silêncio em que a pessoa lê (OFF) \cite{crovella1997}.
+
+No nível do indivíduo, Barabási argumentou que o tempo entre ações de uma pessoa tem cauda pesada e chega em rajadas, por um mecanismo de fila em que as tarefas são executadas por prioridade, e não em intervalos aleatórios \cite{barabasi2005}. Goh e Barabási definiram, a partir da série de intervalos, a medida de rajada $B = (\sigma - \mu)/(\sigma + \mu)$, que vale $-1$ para intervalos constantes, 0 para um processo de Poisson e é positiva para séries em rajada, e uma medida de memória $M$, a correlação entre intervalos consecutivos \cite{goh2008}. Para séries curtas, a entropia amostral (SampEn) mede quão previsível é a série \cite{richman2000}. A literatura de tempo de resposta a itens de prova descreve esse tempo como lognormal, condicionado à velocidade da pessoa e à intensidade de tempo do item \cite{vanderlinden2006}.
+
+Duas ressalvas guiaram o uso dessas referências. A primeira é de escala: os resultados de autossimilaridade tratam do tráfego agregado de muitos usuários, e este trabalho olha a sessão de uma pessoa. A segunda é de nível: o intervalo entre pacotes mistura o tempo de pensar com o tempo que o navegador leva para buscar os recursos de uma página. Por isso o estudo calcula as medidas de ritmo em dois níveis (entre páginas e entre pacotes) e confronta cada expectativa da literatura com o próprio dado antes de usá-la (Seção~\ref{sec:passo0}).
+
+\section{Validação, vazamento e atalhos}
+\label{sec:validacao-teoria}
+
+\textbf{Validação por pessoa.} Quando o mesmo sujeito aparece no treino e no teste, o modelo pode aprender a reconhecer o sujeito, e o erro medido sai otimista. Saeb e colaboradores mostram o efeito num conjunto de reconhecimento de atividade e numa revisão de 62 artigos com sensores vestíveis, em que 45\% validaram por registro, com erro mediano de 5,6\%, contra 13,0\% dos que validaram por sujeito \cite{saeb2017}. O comentário de Little e colaboradores traz o contraponto: separar por sujeito pode deixar treino e teste com distribuições diferentes, e a sugestão pragmática é rodar as duas validações e ler a diferença \cite{little2017}. Roberts e colaboradores recomendam a validação em blocos sempre que o dado tem estrutura, com o aviso de que ela pode dar erro pessimista \cite{roberts2017}. Kapoor e Narayanan catalogam oito tipos de vazamento em 294 artigos de 17 áreas, entre eles a dependência entre treino e teste e a seleção de atributos feita com o dado de teste \cite{kapoor2023}.
+
+\textbf{Média por partição.} Forman e Scholz mostram que a mesma métrica de validação cruzada pode ser calculada de formas incompatíveis. Juntar as notas de todas as partições numa curva ROC só supõe que os modelos das partições dão notas na mesma escala e rebaixa quem ordena bem mas muda de escala; calcular a AUC por partição e tirar a média não tem esse problema \cite{forman2010}.
+
+\textbf{Comparação entre configurações.} Na validação cruzada repetida as repetições reusam os mesmos dados, e um teste $t$ comum sobre elas subestima a variância. Nadeau e Bengio propõem corrigir a variância pelo fator $(1/J + n_2/n_1)$, com $J$ repetições e $n_1$ e $n_2$ exemplos de treino e de teste \cite{nadeau2003}. Bouckaert e Frank estendem a correção para $k$ partições repetidas $r$ vezes,
+\begin{equation}
+	t = \frac{\bar d}{\sqrt{\left(\frac{1}{k r} + \frac{n_2}{n_1}\right)\hat\sigma^2}},
+\end{equation}
+com $k r - 1$ graus de liberdade, e mostram que essa forma é a mais replicável entre os testes avaliados \cite{bouckaert2004}. Quando muitas comparações são feitas de uma vez, a correção de Benjamini-Hochberg controla a fração esperada de falsas descobertas entre as diferenças declaradas \cite{benjamini1995}. Para medir o tamanho de uma diferença sem supor distribuição, a medida $A$ de Vargha e Delaney dá a probabilidade de um valor sorteado de um grupo superar um sorteado do outro (o mesmo número que a AUC), com limites convencionais de 0,56, 0,64 e 0,71 para efeitos pequeno, médio e grande \cite{vargha2000}.
+
+\textbf{Atalhos.} Um modelo pode ir bem no conjunto de avaliação apoiando-se numa regra que funciona ali e falha fora dele, porque a regra usa uma diferença acidental entre as classes. Geirhos e colaboradores chamam isso de aprendizado por atalho \cite{geirhos2020}. Em detecção de intrusão, Vitorino e colaboradores propõem escolher atributos pela robustez a evasão, e não só pelo desempenho \cite{vitorino2024}. Pierazzi e colaboradores distinguem o ataque no espaço de atributos (um vetor alterado, que pode não corresponder a objeto real nenhum) do ataque no espaço do problema (um objeto real modificado) e listam as restrições que o segundo precisa respeitar \cite{pierazzi2020}. Apruzzese e colaboradores argumentam que o ataque realista a um NIDS manipula o tráfego real, com conhecimento parcial dos atributos, e citam como exemplo acrescentar atrasos na comunicação \cite{apruzzese2022}. As sessões híbridas deste trabalho (Seção~\ref{sec:hibridos}) seguem essas duas referências: são capturas reais com o tempo das páginas trocado.
+
+\textbf{Leitura por atributo.} O SHAP explica a nota de um modelo como soma de contribuições de cada atributo em torno de um valor base, que é a nota esperada sem conhecer nenhum atributo, e a forma genérica de cálculo supõe atributos independentes \cite{lundberg2017}. Schummer e colaboradores usam o SHAP num estudo de detecção de anomalia em rede \cite{schummer2024}.
+
+\section{Trabalhos correlatos}
+\label{sec:correlatos}
+
+O Quadro~\ref{qua:correlatos} resume os trabalhos mais próximos. Os seis primeiros tratam de fraude em provas ou avaliações online; os quatro últimos, de detecção de bots e de anomalia em tráfego web ou de rede.
+
+\begin{quadro}[htb]
+\caption{Trabalhos correlatos.}
+\label{qua:correlatos}
+\scriptsize
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.1cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{2.2cm}|}
+\hline
+\textbf{Trabalho} & \textbf{Sinal} & \textbf{Amostra} & \textbf{Rótulo} & \textbf{Validação} & \textbf{Resultado relatado} \\ \hline
+\citeonline{erdem2025} & dados de provas online de uma instituição & 129 registros, 40 atributos & derivado de limiares de tempo de resposta por questão, fixados com especialistas & 10 partições & XGBoost, 97,7\% de acurácia em três classes \\ \hline
+\citeonline{alsabhan2023} & notas em partes da avaliação (7WiseUp) & 110 estudantes & casos de cola inseridos de forma sintética & divisão treino e teste & LSTM, 90\% de acurácia \\ \hline
+\citeonline{garg2025} & sequência de cliques de ferramenta de quiz & 221 estudantes, 3312 pares & conluio entre pares num ambiente que o induz & 5 partições estratificadas sobre pares & RF, 98,8\% de acurácia e F1 de 82,9\% \\ \hline
+\citeonline{balderas2021} & registros do ambiente virtual & 103 estudantes & sem rótulo verdadeiro & não se aplica (sem aprendizado) & ao menos 21 estudantes com indício \\ \hline
+\citeonline{vacariu2026} & registros do Moodle em janelas de tempo & 12 conjuntos & regras fixas & 5 partições estratificadas, 3 repetições & RF e AdaBoost melhores, com troca entre revocação e precisão \\ \hline
+\citeonline{shatnawi2025} & registros de quiz do Moodle & 438.290 registros, 1232 estudantes & casos sintéticos injetados (8 estudantes) & casos injetados & identifica a maior parte dos casos injetados \\ \hline
+\citeonline{suchacka2021} & registros HTTP de loja online & 13.395 sessões & bot ou humano & 10 partições & F1 de 0,96 a mais de 0,98 \\ \hline
+\citeonline{suchacka2020} & registros HTTP & 4922 sessões & bot ou humano & treino e teste separados & acurácia de 0,91 a 0,93 \\ \hline
+\citeonline{chua2024} & registros web de comércio eletrônico & 2.591.287 registros de treino & teste rotulado por especialistas & contra especialistas & IF, 93\% de acurácia \\ \hline
+\citeonline{schummer2024} & tráfego de rede emulado & 1000 registros & anomalias geradas na emulação & validação cruzada & RF, 94,3\% de acurácia \\ \hline
+\end{tabularx}
+\fonte{Elaborado pelo autor a partir dos artigos citados.}
+\end{quadro}
+
+A comparação se organiza em seis eixos.
+
+\textbf{Sinal.} Nenhum dos seis trabalhos de fraude em provas usa o tráfego de rede. Três deles usam o endereço IP registrado pela plataforma como um dado entre outros \cite{balderas2021,vacariu2026,shatnawi2025}, mas nenhum observa pacotes. A revisão de \citeonline{malhotra2026} cita um único sistema que examina tráfego de rede, e ele o faz do lado do aluno, com um dispositivo ligado ao computador de quem faz a prova. O sinal deste trabalho é o tráfego visto no servidor, sem nada instalado do lado do aluno. Essa é a lacuna que o estudo ocupa.
+
+\textbf{Métrica.} Quase todos os trabalhos relatam acurácia, que depende da proporção entre as classes no conjunto avaliado. Aqui essa proporção foi definida na coleta (60 humanos para 90 bots) e não diz nada sobre a realidade. O estudo mede a detecção com o alarme falso travado em 5\% dos humanos, porque o custo que importa é o de acusar um aluno honesto (Seção~\ref{sec:metrica}).
+
+\textbf{Validação.} Nos trabalhos de provas a validação não agrupa os registros por pessoa. No caso de \citeonline{garg2025} a unidade é o par de estudantes, e as partições são sorteadas sobre pares, de modo que o mesmo estudante pode estar no treino e no teste. Pelos resultados de \citeonline{saeb2017}, esse arranjo tende a dar números otimistas. Este estudo agrupa por participante e mede o efeito do agrupamento no próprio dado (Seção~\ref{sec:validacao}).
+
+\textbf{Rótulo.} Poucos trabalhos têm a verdade conhecida. Em \citeonline{erdem2025} o rótulo é derivado de limiares de tempo de resposta, de modo que o modelo aprende, em parte, a reproduzir a regra que criou o rótulo; em \citeonline{vacariu2026} vem de regras fixas; em \citeonline{balderas2021} não existe. \citeonline{shatnawi2025} injetam casos sintéticos, o paralelo mais próximo das sessões híbridas deste trabalho, mas em registros da plataforma e não em pacotes. Aqui o rótulo é conhecido por construção, porque cada bot foi rodado pelo próprio autor, com a limitação de que os bots são simulados.
+
+\textbf{Adversário fora do treino.} Nos trabalhos listados a avaliação é feita contra o mesmo tipo de fraude visto no treino ou injetado pelos próprios autores; nenhum relata teste contra um tipo de fraude deixado de fora de propósito. Neste estudo, toda escolha feita olhando bots é feita com duas variantes e medida na terceira (Seção~\ref{sec:validacao}), e o bot de navegador simulado nunca entra em treino algum.
+
+\textbf{Tamanho.} Com 60 sessões humanas, este estudo é menor que a maior parte dos listados. A limitação é assumida e compensada de duas formas: a validação é repetida com 20 sementes, e a resolução do alarme falso (uma sessão em 60, cerca de 1,7 ponto percentual) é declarada junto de cada número.
+
+Os trabalhos de detecção de bots em tráfego web \cite{suchacka2021,suchacka2020} são os mais próximos do problema técnico. Eles separam humanos de bots por perfis de requisições HTTP em lojas e sites públicos, com classificadores supervisionados e bots de terceiros. Este trabalho difere em três pontos: trata de uma sessão autenticada dentro de uma prova, treina só com humanos e controla os bots, o que permite separar as diferenças de comportamento das diferenças de implementação.

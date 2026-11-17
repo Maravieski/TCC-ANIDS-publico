@@ -1,0 +1,28 @@
+% B-atalhos.tex: catálogo de atalhos (fonte: docs/protocolo-experimental.md §7)
+
+\chapter{Catálogo de atalhos}
+\label{ap:atalhos}
+
+O Quadro~\ref{qua:atalhos} lista as onze diferenças entre humano e bot que vêm da coleta, da ferramenta ou da implementação do bot, e não do comportamento. Para cada uma, o quadro dá a origem, a evidência no dado e como ela foi tratada. O efeito das versões com atalho na detecção está na Seção~\ref{sec:res-atalhos}.
+
+\begin{quadro}[htbp]
+\caption{Catálogo de atalhos.}
+\label{qua:atalhos}
+\scriptsize
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{3.2cm}|}
+\hline
+\textbf{\#} & \textbf{Atalho} & \textbf{Origem} & \textbf{Evidência} & \textbf{Tratamento} \\ \hline
+1 & Sentido cliente para servidor & captura: filtro com defeito no início da coleta & conteúdo do cliente para o servidor em 12 de 60 sessões humanas e em 90 de 90 de bot & medidas só do servidor para o cliente \\ \hline
+2 & Tráfego de antes da prova & recorte da coleta: janela aberta até 300~s antes do início & humanos com 53\% dos pacotes fora da tentativa em mediana e 34 de 60 com outra tentativa; bots com 0,7~s antes do início & recorte na tentativa; versão com atalho na grade \\ \hline
+3 & Página de resumo & bot: encerra direto da última questão & 58 humanos passam pelo resumo, nenhum bot & corte na saída da última questão; versão com atalho na grade \\ \hline
+4 & Linhas duplicadas do CICFlowMeter & ferramenta: rotina de coleta pelo relógio do computador & 19 de 6070 linhas, em 4 sessões humanas, nenhuma de bot & execução determinística; contagem descritiva \\ \hline
+5 & Pacotes vazios na segmentação & TCP: cauda de encerramento do navegador; o bot fecha na hora & 26 fronteiras falsas por sessão humana contra 1 por sessão de bot, com $\tau = 1$~s & segmentação só com pacotes com conteúdo; versão com atalho na grade \\ \hline
+6 & \texttt{Connection: close} & bot: uma conexão por requisição & 35 a 37 conexões por sessão de bot contra 7 a 32 nas humanas & não fechado; medido pela versão normalizada \\ \hline
+7 & Cliente HTTP sem navegador & bot: não busca recursos e pede cada página de novo & 23 pedidos da página da prova para 12 páginas, em toda sessão de bot & não fechado; medido pelos híbridos \\ \hline
+8 & Rede única dos bots & coleta: os 90 bots saíram de uma rede; os humanos, de 33 & tempo de ida e volta e variação entram nos intervalos dentro da carga & não fechado; declarado como limitação \\ \hline
+9 & Tráfego de fundo & bot: não executa JavaScript & 19 de 746 páginas humanas com salvamento automático ou chamada de manutenção no meio da leitura; nenhuma de bot & pausa contada do fim da carga e fundo retirado; versões com atalho na grade \\ \hline
+10 & Primeiro pacote contado duas vezes & ferramenta: CICFlowMeter 0.5.0 & menor intervalo do servidor igual a zero em 100\% dos fluxos dos humanos unidirecionais, 13,5\% dos bidirecionais e 2,8\% dos bots & correção na execução; versão com atalho na grade \\ \hline
+11 & Colunas de \textit{bulk} & ferramenta: o \textit{bulk} é interrompido por pacote do outro sentido, que falta nos humanos unidirecionais & únicas colunas que diferem entre humanos unidirecionais e bidirecionais (AUC 0,97) & colunas fora do núcleo; versão com atalho na grade \\ \hline
+\end{tabularx}
+\fonte{Protocolo experimental do projeto, §7.}
+\end{quadro}

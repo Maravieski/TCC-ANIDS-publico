@@ -1,0 +1,172 @@
+% 04-desenho.tex: desenho do estudo comparativo (fatos: docs/dossies/03-metodologia.md,
+% docs/protocolo-experimental.md §2 a §9)
+
+\chapter{Desenho do estudo}
+\label{cap:desenho}
+
+O estudo compara configurações de detecção sobre o mesmo dado. Uma configuração é uma combinação de eixo de decisão, famílias de medidas, segmentação, versão (bruta ou normalizada) e detector. Todas as regras de avaliação foram escritas em código e registradas no histórico do repositório antes da primeira execução sobre dado real (Seção~\ref{sec:preregistro}). Este capítulo descreve essas regras.
+
+\section{Métrica}
+\label{sec:metrica}
+
+A métrica principal é a taxa de detecção de cada variante de bot com o alarme falso travado em 5\% dos humanos. Falso positivo, aqui, é acusar um aluno honesto, por isso ele é fixado e a detecção é medida sob essa restrição. Acurácia e F1 ficam de fora porque dependem da proporção entre humanos e bots, e a proporção do dado (60 para 90) foi definida na coleta.
+
+O limiar é calculado sobre as notas dos 60 humanos fora da amostra: cada humano recebe a nota do modelo da partição em que ficou no teste, as 60 notas são juntadas, e o limiar é o maior valor que deixa no máximo $\lfloor 0{,}05 \cdot 60 \rfloor = 3$ humanos acima. Empate no limiar não é marcado, de modo que o alarme falso realizado nunca passa de 5\%. Com 60 humanos, a resolução do alarme falso é de uma sessão em 60 (cerca de 1,7 ponto percentual), e um alarme falso de 1\% não é estimável. Junto da detecção, o estudo relata a área sob a curva ROC (AUC), calculada em cada partição e depois promediada, que não depende do limiar \cite{forman2010}.
+
+Um número único por configuração é necessário para ordenar as configurações. Como não existe prevalência conhecida de cada tipo de bot numa prova real, o resumo é calculado em três cenários declarados antes dos resultados (Tabela~\ref{tab:cenarios}).
+
+\begin{table}[htb]
+\centering
+\caption{Cenários de prevalência usados para resumir a detecção das três variantes reais.}
+\label{tab:cenarios}
+\small
+\begin{tabular}{lccc}
+\toprule
+Cenário & constante & Poisson & GL \\
+\midrule
+Pior caso & \multicolumn{3}{c}{mínimo entre as três} \\
+Igualmente comuns & 1/3 & 1/3 & 1/3 \\
+Realista & 0,25 & 0,75 & 0 \\
+\bottomrule
+\end{tabular}
+\fonte{Protocolo experimental do projeto, §2.}
+\end{table}
+
+O cenário realista se apoia no insumo da ferramenta real (Capítulo~\ref{cap:introducao}): ela é um cliente HTTP com espera configurável e aleatoriedade simples. Se a espera for um sorteio uniforme de pontos dentro de um tempo total fixo, os intervalos têm a distribuição de um processo de Poisson condicionado ao total; se for uniforme por passo, o coeficiente de variação fica entre o do constante e o do Poisson. Nos dois casos, as variantes constante e Poisson cercam o caso real. A variante GL fica fora do realista e é lida à parte, como bot adversarial: um bot mais sofisticado que o observado fora do laboratório. A sensibilidade a essa escolha é medida com os pesos anteriores (0,2, 0,7 e 0,1).
+
+\section{Validação}
+\label{sec:validacao}
+
+As 60 sessões humanas vêm de 33 pessoas, e cada conta de bot fez as três provas. Numa validação cruzada comum, sessões da mesma pessoa cairiam no treino e no teste, o modelo reconheceria a pessoa e o alarme falso sairia otimista \cite{saeb2017}. Por isso a validação agrupa os humanos por participante e os bots por conta, com cinco partições ($K = 5$), repetidas com 20 sementes (0 a 19). As contas de bot são distribuídas de forma estratificada por variante, de modo que cada partição de teste tem duas contas de cada variante (seis sessões por variante) e cerca de 12 humanos. O modelo treinado fora da partição $k$ dá nota aos humanos e aos bots da partição $k$, o que coloca humanos e bots sob a mesma régua.
+
+O agrupamento foi testado no próprio dado, só com humanos, antes de qualquer resultado com bots, como sugerem \citeonline{little2017}: o mesmo detector foi rodado com partições agrupadas e comuns, e o alarme falso em humanos novos foi comparado. Nos três detectores que medem distância, o agrupado deu alarme falso maior (por exemplo, LOF 0,232 contra 0,143 na versão bruta), com $p < 0{,}01$ no teste de Wilcoxon em todos os seis casos, o que converge com \citeonline{saeb2017}. No IF a diferença não aparece (0,075 contra 0,071, $p = 0{,}67$), uma divergência discutida no Capítulo~\ref{cap:discussao}.
+
+Juntar as notas de modelos de partições diferentes para tirar um limiar supõe que eles dão notas na mesma escala. O mesmo teste mediu isso: a distância entre as medianas das partições vai de 0,76 a 0,98 intervalo interquartil, e a mesma distância com os participantes sorteados de novo entre as partições, mantidas as notas, vai de 0,66 a 0,84. A maior parte vem da composição das partições, e não da escala dos modelos. O limiar juntado foi mantido sem correção, e o fato de ele costumar ser definido por um ou dois modelos de cada semente fica declarado.
+
+\textbf{Variante de fora.} Toda escolha feita olhando bots é feita com duas variantes e avaliada na terceira, nas três combinações. Nos detectores de uma classe isso vale para as escolhas, não para o treino, que só usa humanos. O Random Forest e o detector de melhor atributo único (Seção~\ref{sec:detectores-desenho}) seguem essa regra.
+
+\section{Eixos da comparação}
+\label{sec:eixos}
+
+\textbf{Onde o detector decide.} No eixo A1, as medidas resumem a sessão e o detector dá uma nota por sessão. No eixo A2, o detector julga cada conexão (ou cada página, na versão normalizada), e a nota da sessão é a média ou o máximo das notas dos pedaços; as duas agregações rodam como configurações separadas. O A2 é como um NIDS clássico opera: os conjuntos de dados por fluxo da área avaliam por conexão e não definem nota por sessão \cite{sharafaldin2018}. Um detector por conexão que acusa a sessão quando qualquer conexão passa do limiar está, na prática, usando o máximo.
+
+\textbf{Famílias.} Cada família sozinha, todas juntas e todas menos uma, o que dá onze combinações.
+
+\textbf{Segmentação.} Oráculo e silêncio com $\tau = 1$~s.
+
+\textbf{Versão.} Bruta e normalizada.
+
+\subsection{Detectores e preparação}
+\label{sec:detectores-desenho}
+
+Os detectores de uma classe são IF, LOF, OCSVM e Gaussiano (Seção~\ref{sec:detectores}), todos com os hiperparâmetros padrão da biblioteca. Com 60 humanos, ajustar hiperparâmetros seria ajustar a própria comparação; a comparação é, portanto, entre detectores com valores padrão, e não entre o melhor ajuste de cada um. O Random Forest entra como referência supervisionada.
+
+Antes do detector, as medidas de escala positiva (tempos, bytes, contagens, taxas) passam por logaritmo natural; razões e índices ficam como estão. Valores indefinidos recebem a mediana dos humanos de treino, e todas as colunas são padronizadas com os humanos de treino. Essa preparação foi validada só com humanos: o logaritmo reduz a assimetria na maioria das colunas de todas as famílias, e o alarme falso em humanos novos fica entre 4,3\% e 9,3\%, sem que nenhuma alternativa testada se aproximasse mais de 5\% pela regra fixada antes.
+
+O Gaussiano tem quatro formas de covariância: Ledoit-Wolf, só a diagonal, componentes principais com 95\% da variância e pseudoinversa. A principal foi escolhida por uma regra só com humanos (a mediana do alarme falso em humanos novos mais perto de 5\%, com preferência para Ledoit-Wolf se a diferença fosse menor que um ponto percentual). Ficou Ledoit-Wolf; as outras três rodam como sensibilidade.
+
+\textbf{Atributo único.} Dois detectores de um atributo só servem de linha de base, com nota $|x - \text{mediana}|/\text{IQR}$ calculada com os humanos de treino. O primeiro é uma lista curta fixada antes: as quatro medidas do segundo relatório e uma por família nova (28 configurações). O segundo escolhe, entre todas as colunas, a de maior detecção em duas variantes e mede na terceira (12 configurações). Se uma linha de base empatar com um detector de muitas colunas, isso é achado.
+
+\section{Sessões híbridas}
+\label{sec:hibridos}
+
+Nos dados reais, ritmo e estrutura andam juntos: todo bot tem espera de bot e estrutura de cliente HTTP, e todo humano tem as duas coisas humanas. Não dá para saber qual das duas um detector usa. As sessões híbridas separam as duas coisas (Tabela~\ref{tab:hibridos}).
+
+\begin{table}[htb]
+\centering
+\caption{Desenho dois por dois das sessões híbridas.}
+\label{tab:hibridos}
+\small
+\begin{tabular}{p{3cm}p{5cm}p{5cm}}
+\toprule
+ & Estrutura de navegador (humano) & Estrutura de cliente HTTP (bot) \\
+\midrule
+Espera humana & humanos reais & BH: sessão de bot com as esperas de um humano \\
+Espera de bot & HB: sessão humana com as esperas de um bot (constante, Poisson ou GL) & bots reais \\
+\bottomrule
+\end{tabular}
+\fonte{Protocolo experimental do projeto, §5.}
+\end{table}
+
+Um detector que pega o HB e não o BH usa o ritmo; o contrário, a estrutura. O HB é o substituto do bot que usa navegador automatizado com esperas de bot, que a coleta não tem. Há ainda o \textit{embaralhado}, uma sessão humana com as esperas de outro humano: se ele for marcado, o detector usa algo além da distribuição dos tempos, como a ordem das pausas.
+
+\textbf{Construção.} Os híbridos são gerados no nível de pacote, como novas capturas, e não editando medidas, seguindo a distinção de \citeonline{pierazzi2020} entre ataque no espaço do problema e no espaço de atributos. As fronteiras de página vêm do oráculo; os pacotes de cada página são deslocados no tempo pela diferença acumulada entre as esperas novas e as originais, e o conteúdo de cada página fica idêntico. A captura híbrida passa pelo mesmo caminho das reais (recorte, CICFlowMeter, famílias). O HB usa as esperas observadas na captura de um bot real, o seu ``gêmeo''. Só os 49 humanos que têm exatamente as doze páginas, sem revisita, doam ou recebem estrutura, porque somar as visitas de quem revisita regularizaria o tempo dessas pessoas e as aproximaria de um bot. Esses doadores são levemente mais regulares que a população. Os pares são formados dentro da mesma prova e só entre sessões da partição de teste, para o modelo nunca avaliar um híbrido feito de alguém que viu no treino. São 3812 pares (1470 BH, 490 de cada tipo de HB e 872 embaralhados). Os híbridos nunca entram no treino de nenhum detector, nem do supervisionado.
+
+\textbf{Validação do gerador.} Antes da comparação, e sem olhar resultado de detecção, o gerador passou por quatro checagens: identidade (reconstruir uma sessão com as próprias esperas devolve o arquivo igual byte a byte, nos 139 receptores possíveis); fidelidade (a espera medida no híbrido é a do doador, com erro de 0~µs, e a carga de cada página é a do receptor); emenda (quantas conexões o deslocamento estica); e ordem (nenhum pacote passa o seguinte da própria conexão). A quarta checagem foi criada depois que a primeira versão do gerador produziu intervalos negativos de até $-60$~s em 4 a 5 dos 21 fluxos de cada HB, um defeito que daria aos detectores um atalho criado pelo próprio gerador. Corrigido o defeito, a checagem dá zero inversões nos 3812 pares.
+
+Três detalhes de construção foram decididos antes da comparação. O tráfego de fundo de cada página mantém a distância ao fim da carga e sai quando passa da espera nova, como aconteceria com um bot de navegador que muda de página antes do salvamento automático disparar. O pedido da página seguinte acompanha o redirecionamento que ele provoca. Os pacotes de controle do TCP acompanham a conexão, e as conexões ociosas entre páginas esticam ou encolhem com a espera; com isso, sete conexões são esticadas por HB em mediana, e 25 das cerca de 25 mil conexões dos HB ficam paradas por mais tempo que o maior caso humano real. Um teste sem detector, com a medida $A$ de \citeonline{vargha2000}, mostrou que duas alternativas para esse controle mudam colunas de todas as famílias além do limite de efeito pequeno, então elas rodam como sensibilidade dos HB.
+
+\textbf{Escada de sofisticação.} O Quadro~\ref{qua:escada} situa cada variante, real ou híbrida, num nível de sofisticação do adversário. Os níveis 1 a 4 são cobertos; os seguintes ficam para trabalhos futuros. Um bot que replica exatamente o tempo de uma pessoa perde o propósito de ser rápido para colar.
+
+\begin{quadro}[htb]
+\caption{Escada de sofisticação de bot.}
+\label{qua:escada}
+\small
+\begin{tabular}{|c|p{6cm}|p{6.5cm}|}
+\hline
+\textbf{Nível} & \textbf{Mecanismo} & \textbf{No estudo} \\ \hline
+1 & cliente HTTP com espera fixa & bot constante \\ \hline
+2 & cliente HTTP com espera aleatória & bots Poisson e GL; tipo da ferramenta real \\ \hline
+3 & navegador automatizado sem espera & não coberto diretamente \\ \hline
+4 & navegador automatizado com esperas de bot & HB \\ \hline
+5 & repetição de uma sessão humana & aproximado pelo embaralhado \\ \hline
+6 & modelo de linguagem respondendo e humano digitando & fora do escopo \\ \hline
+\end{tabular}
+\fonte{Protocolo experimental do projeto, §5.}
+\end{quadro}
+
+Cada configuração tem três resultados: sem híbridos, com híbridos (variantes reais e híbridas juntas) e só híbridos. No cenário realista com híbridos, o bot de navegador recebe peso 0,1, dividido entre os HB na mesma proporção das variantes reais.
+
+\section{Atalhos}
+\label{sec:atalhos-desenho}
+
+Um atalho, neste estudo, é uma diferença entre humano e bot que vem da coleta, da ferramenta ou da implementação do bot, e não do comportamento que se quer medir. Um bot real não a teria, ou a apagaria de graça. Um detector que se apoia num atalho vai bem no dado coletado e falha no cenário real \cite{geirhos2020}. O catálogo completo, com onze itens, está no Apêndice~\ref{ap:atalhos}.
+
+A regra adotada foi: todo atalho fechado guarda a versão do dado que o contém e um jeito de mostrar que ele existia. Quando uma contagem basta, a prova é descritiva, sem detector. Quando é preciso medir o efeito no detector, a versão com o atalho entra na comparação como robustez. Atalho que não dá para fechar é medido ou declarado. Dois deles não podem ser fechados sem coleta nova: o \texttt{Connection: close} (atalho 6), medido pela comparação entre as versões bruta e normalizada, e a estrutura de cliente HTTP sem navegador (atalho 7), medida pelos híbridos.
+
+As versões com atalho e as sensibilidades de limiar mudam uma coisa só em relação ao núcleo, com todas as famílias e com as famílias afetadas, nos cinco detectores e nas duas versões: 120 configurações de atalho (atalhos 2, 3, 5, 9, 10, 11 e o tráfego de fundo) e 190 de sensibilidade ($X$ = 2 e 5~s; $\tau$ = 0,5, 2, 3, 5 e 10~s). Os valores principais foram fixados antes, só com humanos; se a conclusão mudar com outro limiar, isso é resultado a relatar, e não motivo para trocar o valor.
+
+\section{Grade e pré-registro}
+\label{sec:preregistro}
+
+A grade completa tem 750 configurações: 290 no núcleo (incluindo as linhas de base), 310 de robustez e 150 com as formas reserva do Gaussiano. Antes da primeira execução sobre dado real, o código com todas as regras (configurações, sementes, pesos dos cenários, regra de diferença e regra de escolha da configuração final) foi registrado no \textit{commit} \texttt{0372ee4}, em 16 de novembro de 2026, às 23h07. O horário do \textit{commit} é a evidência de que as regras vieram antes dos resultados. Uma checagem de carga, feita antes do registro e sem rodar detector em valor real, montou as 750 configurações nas tabelas reais e achou um defeito: as configurações do atalho 10 levariam os híbridos com colunas vazias, que seriam imputadas como humano típico. O defeito foi corrigido antes do registro. A grade rodou em cerca de 2~h~15~min com oito processos e gerou 147.920 linhas de métrica.
+
+\section{Quando uma diferença conta}
+\label{sec:diferenca}
+
+As 20 sementes reusam as mesmas 60 pessoas e não são 20 experimentos independentes. Uma configuração só é declarada melhor que outra quando o teste $t$ corrigido para validação cruzada repetida \cite{nadeau2003,bouckaert2004} dá diferença, com a correção de Benjamini-Hochberg \cite{benjamini1995} sobre as comparações de cada tabela de leitura. O teste roda sobre as 100 diferenças pareadas por partição e semente, com fator de correção $1/100 + 1/4$ e 99 graus de liberdade, bilateral a 5\%. Sem diferença pelo teste, o texto diz que as configurações estão \textit{empatadas}. Empate, aqui, quer dizer que o dado não separa as duas, e não que elas são iguais.
+
+\section{Escolha da configuração final}
+\label{sec:final}
+
+A regra de escolha foi fixada no pré-registro. Concorrem só as configurações do núcleo com os quatro detectores de uma classe; o Random Forest e as linhas de base ficam fora da disputa e são relatados como comparação. A escolha usa o cenário realista e só as variantes reais. Se o teste não separa a primeira colocada das seguintes, guardam-se duas configurações finais entre as empatadas: a de maior AUC e a mais simples (menos colunas). A detecção da vencedora nos HB é relatada sempre junto, porque a escolha não a enxerga.
+
+\textbf{Alterado depois dos resultados.} A regra não previu um empate exato: 23 configurações tiveram detecção e AUC iguais a 1,0 em todas as sementes e partições (Seção~\ref{sec:res-final}), e ``a de maior AUC'' deixou de existir. A ferramenta de leitura tinha pegado a primeira da lista de configurações, ou seja, a ordem da lista desempatou. A final de maior AUC passou a ser o \textit{grupo das 23}. A final mais simples não mudou. Usar a detecção nos HB para desempatar foi descartado, porque o pré-registro excluía esse critério.
+
+\section{Leitura por atributo}
+\label{sec:shap-desenho}
+
+O SHAP \cite{lundberg2017} entra só como leitura, depois da grade, nas configurações mais bem colocadas de cada detector, em cada cenário e em cada resultado, e no Random Forest. Cada sessão é explicada pelo modelo da partição em que ficou no teste, contra os humanos de treino daquela partição. A leitura é descritiva e declarada exploratória: para cada configuração, a ordem das colunas e das famílias pela média do valor absoluto do SHAP nas sessões de bot e a fração das 100 leituras (5 partições $\times$ 20 sementes) em que a coluna e a família do topo se repetem. Não há regra que declare um detector ``apoiado em atalho''; as afirmações sobre atalhos vêm da grade.
+
+\textbf{Alterado depois dos resultados.} Pela mesma lógica do grupo das 23, todas as configurações empatadas na regra de leitura foram lidas, e não só a primeira. Isso deu 150 leituras em 52 configurações (43 sem cópias exatas). Uma delas, a melhor LOF no pior caso com híbridos (A2 por página, máximo, versão normalizada), ficou sem leitura: pega 6\% com AUC 0,51, no nível do acaso, e a leitura custaria cerca de 33~h de processador.
+
+\section{Análise exploratória em camadas}
+\label{sec:camadas-desenho}
+
+\textbf{Alterado depois dos resultados, exploratória.} Depois de ver que as configurações finais quase não pegam o HB e que o único sinal contra ele é o ritmo entre páginas, foi desenhada uma análise em camadas: cada configuração do grupo das 23 é pareada com a configuração do mesmo detector, segmentação e versão só com a família F1, e a sessão é acusada se qualquer uma das duas acusar. Os dois limiares recebem a mesma exigência, ajustada para que o conjunto acuse no máximo 3 dos 60 humanos (5\% no total). Como foi desenhada olhando os HB, qualquer número dela é otimista por construção. Ela não troca a configuração final e nenhum número dela é resultado do sistema.
+
+O Quadro~\ref{qua:depois} reúne as três decisões tomadas depois de ver os resultados.
+
+\begin{quadro}[htb]
+\caption{Decisões tomadas depois de ver os resultados da grade.}
+\label{qua:depois}
+\small
+\begin{tabular}{|p{4.2cm}|p{5.3cm}|p{4.5cm}|}
+\hline
+\textbf{Decisão} & \textbf{Motivo} & \textbf{Efeito} \\ \hline
+A final de maior AUC passa a ser o grupo das 23 empatadas & 23 configurações com detecção e AUC 1,0; qualquer desempate seria arbitrário & nenhuma configuração única; a demonstração escolhe uma do grupo com motivo declarado \\ \hline
+O SHAP lê todas as configurações empatadas na regra de leitura, menos uma & mesma lógica do grupo das 23; a que ficou de fora pega no nível do acaso & 150 leituras em vez de até 45; leitura descritiva, não decide nada \\ \hline
+Análise em camadas (estrutura e ritmo) & o grupo das 23 pega de 4\% a 8\% dos HB & exploratória; não troca a final \\ \hline
+\end{tabular}
+\fonte{Protocolo experimental do projeto, §6, §8 e §9.}
+\end{quadro}
