@@ -94,7 +94,8 @@ def _tabelas(c):
         r = filtrar(D["a1"], c)
         r = r[r["tratamento"] == c["tratamento"]].set_index("sessao")
         h = D["hib"]
-        if len(h) and c["dado"] in ("corte", "corte_com_fundo"):
+        # atalho 10: híbridos extraídos sem as colunas dele (§4.6), então ele roda só nos reais (DC51)
+        if len(h) and c["dado"] in ("corte", "corte_com_fundo") and c["nome"] != "atalho10":
             h = filtrar(h, c)
             h = h[(h["tratamento"] == c["tratamento"]) & (h["serie"] == c["serie"])].set_index("sessao")
         else:
