@@ -80,15 +80,18 @@ FPR_ALVO = 0.05
 # "pior_caso" não tem pesos: é o mínimo entre as variantes.
 PESOS_CENARIOS = {
     "igualmente_comuns": {"constante": 1 / 3, "poisson": 1 / 3, "gamma_lognormal": 1 / 3},
-    "realista": {"constante": 0.2, "poisson": 0.7, "gamma_lognormal": 0.1},
+    # decisão "pesogl" (autor, DC51): GL fora do realista, constante e Poisson em 1 para 3
+    "realista": {"constante": 0.25, "poisson": 0.75, "gamma_lognormal": 0.0},
 }
+# sensibilidade do realista (DC51): os pesos de antes, com o GL a 0,1; só na leitura (60_figuras)
+PESOS_REALISTA_COM_GL = {"constante": 0.2, "poisson": 0.7, "gamma_lognormal": 0.1}
 CENARIOS = ("pior_caso", "igualmente_comuns", "realista")
 # §2, cenários com híbridos (decisão "pesoshib", DC50). Realista: os 0,1 do HB na
 # proporção dos reais, que se reescalam para 0,9; BH e embaralhado sem peso.
 # Igualmente comuns: peso igual para cada variante vista (1/8 com as 8), em resumo_cenarios.
 PESOS_HIBRIDOS = {
-    "realista": {"constante": 0.18, "poisson": 0.63, "gamma_lognormal": 0.09,
-                 "HB-constante": 0.02, "HB-poisson": 0.07, "HB-gamma_lognormal": 0.01},
+    "realista": {"constante": 0.225, "poisson": 0.675, "gamma_lognormal": 0.0,
+                 "HB-constante": 0.025, "HB-poisson": 0.075, "HB-gamma_lognormal": 0.0},
 }
 PRE_REGISTRO = False  # True no commit de pré-registro; o 50_grade.py recusa dado real antes disso
 
@@ -594,9 +597,6 @@ def metricas(oof, fpr=FPR_ALVO):
     return out
 
 
-def resumo_cenarios(deteccao):
-    """Resumo entre variantes nos três cenários do §2.
-
 def teste_corrigido(dif, k=K_FOLDS):
     """Teste t corrigido para k-fold repetido (decisão "diferença", §2).
 
@@ -625,6 +625,9 @@ def benjamini_hochberg(p, alfa=0.05):
         passa[ordem[: np.nonzero(ok)[0].max() + 1]] = True
     return passa
 
+
+def resumo_cenarios(deteccao):
+    """Resumo entre variantes nos três cenários do §2.
 
     deteccao: {variante: taxa}. Com 2 variantes (escolha pela variante de fora),
     os pesos são renormalizados sobre as vistas. Com híbridos, usa PESOS_HIBRIDOS.
@@ -903,17 +906,14 @@ def _checar():
 
     r = resumo_cenarios({"constante": 1.0, "poisson": 0.5, "gamma_lognormal": 0.0})
     assert r["pior_caso"] == 0.0 and abs(r["igualmente_comuns"] - 0.5) < 1e-12
-    assert abs(r["realista"] - 0.55) < 1e-12
-    r2 = resumo_cenarios({"constante": 1.0, "poisson": 0.0})  # renormaliza 0,2/0,7
-    assert abs(r2["realista"] - 0.2 / 0.9) < 1e-12
+    assert abs(r["realista"] - 0.625) < 1e-12
+    r2 = resumo_cenarios({"constante": 1.0, "poisson": 0.0})  # renormaliza 0,25/0,75
+    assert abs(r2["realista"] - 0.25) < 1e-12
+    r3 = resumo_cenarios({"constante": 0.0, "gamma_lognormal": 1.0})  # GL visto, sem peso no realista
+    assert r3["realista"] == 0.0 and r3["pior_caso"] == 0.0
+    assert abs(sum(PESOS_HIBRIDOS["realista"].values()) - 1) < 1e-12
     print("limiar e cenários: ok (scores sintéticos)")
 
-    # detectores em dado sintético: bot deslocado em 4 desvios fica acima dos humanos
-    rng = np.random.default_rng(0)
-    cols = [f"f4_x{i}" for i in range(80)]
-    X_tr = pd.DataFrame(np.exp(rng.normal(size=(48, 80))), columns=cols)
-    h = pd.DataFrame(np.exp(rng.normal(size=(12, 80))), columns=cols)
-    b = pd.DataFrame(np.exp(rng.normal(4, 1, size=(12, 80))), columns=cols)
     # teste corrigido e Benjamini-Hochberg (decisão "diferença") em diferenças inventadas
     rng0 = np.random.default_rng(1)
     zero = rng0.normal(0, 0.1, size=K_FOLDS * len(SEEDS))
@@ -927,6 +927,12 @@ def _checar():
     assert list(benjamini_hochberg([0.01, 0.02, 0.03, 0.04])) == [True, True, True, True]
     print(f"teste corrigido e Benjamini-Hochberg: ok (sem diferença p = {p:.2f}; deslocado 0,2 p = {p_desl:.1e})")
 
+    # detectores em dado sintético: bot deslocado em 4 desvios fica acima dos humanos
+    rng = np.random.default_rng(0)
+    cols = [f"f4_x{i}" for i in range(80)]
+    X_tr = pd.DataFrame(np.exp(rng.normal(size=(48, 80))), columns=cols)
+    h = pd.DataFrame(np.exp(rng.normal(size=(12, 80))), columns=cols)
+    b = pd.DataFrame(np.exp(rng.normal(4, 1, size=(12, 80))), columns=cols)
     X_tr.iloc[3, 5] = np.nan
     te = pd.concat([h, b], ignore_index=True)
     for d in DETECTORES:
