@@ -54,10 +54,11 @@ def dec(x, n=3):
     return "" if pd.isna(x) else f"{x:.{n}f}".replace(".", ",")
 
 
-def tabela_tex(df, nome, alinhamento):
-    """Tabular simples (booktabs) com o cabeçalho das colunas do DataFrame."""
+def tabela_tex(df, nome, alinhamento, cabecalho=None):
+    """Tabular simples (booktabs) com o cabeçalho das colunas do DataFrame, ou com
+    `cabecalho` (lista de células LaTeX) quando o rótulo da monografia é mais longo."""
     linhas = [r"\begin{tabular}{" + alinhamento + "}", r"\toprule",
-              " & ".join(df.columns) + r" \\", r"\midrule"]
+              " & ".join(cabecalho or df.columns) + r" \\", r"\midrule"]
     linhas += [" & ".join(str(v).replace("_", r"\_") for v in r) + r" \\" for r in df.itertuples(index=False)]
     linhas += [r"\bottomrule", r"\end{tabular}"]
     (DIR_SAIDA / f"{nome}.tex").write_text("\n".join(linhas) + "\n")
@@ -225,7 +226,12 @@ def dose2(c, det, real):
         lin.append({"Detector": NOMES_DET[d], "Configurações": len(ids), "Mediana": pct(real[ids].median()),
                     "Melhor": pct(real[ids].max()), "Com 100\\%": int((real[ids] == 1).sum()),
                     "HB na melhor": pct(hb[i])})
-    tabela_tex(pd.DataFrame(lin), "dose2_detectores", "lrrrrr")
+    tabela_tex(pd.DataFrame(lin), "dose2_detectores", "lrrrrr",
+               cabecalho=["Detector", r"\shortstack{Configurações\\no núcleo}",
+                          r"\shortstack{Detecção na\\configuração\\típica (\%)}",
+                          r"\shortstack{Detecção\\na melhor\\(\%)}",
+                          r"\shortstack{Configurações\\que pegam\\todos os bots}",
+                          r"\shortstack{HB pegos\\pela melhor\\(\%)}"])
     contagem = dif.groupby("tabela")["difere"].agg(["sum", "size"]).reset_index()
     nome_t = {"familias": "famílias contra todas", "bruta_normalizada": "bruta contra normalizada",
               "detectores": "detectores entre si", "segmentacao": "oráculo contra silêncio",
