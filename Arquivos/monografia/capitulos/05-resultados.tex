@@ -110,15 +110,17 @@ A versão normalizada tira os pacotes sem conteúdo e a contagem de conexões, q
 
 \subsection{Detectores}
 
-LOF, OCSVM e Gaussiano têm detecção mediana de 70\% nas suas 50 configurações e 20 configurações com 100\% cada. O IF tem mediana de 14\% e melhor de 59\% (Tabela~\ref{tab:detectores}). Nas mesmas medidas, o teste separa o IF dos outros três com a F3 e com todas as famílias; com a F4, o IF e o LOF ficam empatados. LOF, OCSVM e Gaussiano empatam entre si nessas três combinações. Em toda a grade, o teste separa 182 dos 500 pares de detectores.
+Cada detector roda em 50 configurações do núcleo, que variam as famílias, o eixo, a segmentação e a versão (Seção~\ref{sec:eixos}). A Tabela~\ref{tab:detectores} resume, para cada um, quanto ele pega dos bots reais no cenário realista ao longo dessas 50 configurações: numa configuração típica (a mediana das 50), na melhor delas, e em quantas ele pega todos os bots. LOF, OCSVM e Gaussiano se comportam do mesmo jeito: pegam 70\% dos bots numa configuração típica, e 20 das 50 configurações de cada um pegam todos. O IF fica bem abaixo: pega 14\% numa configuração típica e 59\% na melhor, e nenhuma configuração dele pega todos.
+
+O teste corrigido compara os detectores dois a dois na mesma configuração. Decidindo pela sessão, com o oráculo e a versão bruta, ele separa o IF dos outros três quando todos usam só a F3 ou todas as famílias; só com a F4, separa o IF do OCSVM e do Gaussiano, mas não do LOF. LOF, OCSVM e Gaussiano não se separam entre si em nenhuma dessas três combinações. Em todo o núcleo, o teste separa 182 dos 500 pares de detectores comparados.
 
 \begin{table}[htb]
 \centering
-\caption{Detecção nos bots reais por detector, nas 50 configurações do núcleo de cada um.}
+\caption{Detecção nos bots reais por detector, no cenário realista, nas 50 configurações do núcleo de cada um.}
 \label{tab:detectores}
 \small
 \tabgerada{dose2_detectores}
-\fonte{\texttt{62\_leitura/dose2\_detectores.csv}. Nota: ``HB na melhor'' é a detecção média nos três HB da configuração mais bem colocada do detector.}
+\fonte{\texttt{62\_leitura/dose2\_detectores.csv}. Nota: ``HB pegos pela melhor'' é a detecção média nos três tipos de HB da configuração com maior detecção nos bots reais.}
 \end{table}
 
 \subsection{Segmentação}
