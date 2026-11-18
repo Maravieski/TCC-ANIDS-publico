@@ -40,7 +40,7 @@ mais simples & Gaussiano & F4 bruta & 5 & 95 & 94 & 97 & 95 & 0,979 \\
 
 As finais não mudam quando o GL volta ao cenário realista com peso 0,1. A ordem das configurações quase não muda entre os cenários (correlação de Spearman de 0,984 a 0,997 entre pares de cenários) e a melhor configuração é a mesma nos três, de modo que a conclusão não depende da prevalência suposta de cada bot.
 
-O teste corrigido é exigente com 60 humanos e seis bots de cada tipo por partição: ele não separa a melhor configuração do IF (59\%) da primeira colocada (100\%). Pela regra do estudo, as duas estão empatadas. A distância em pontos percentuais é grande, mas a variação entre partições também é, e a correção de \citeonline{nadeau2003} a leva em conta.
+O teste corrigido é exigente com este tamanho de dado: ele não separa a melhor configuração do IF (59\%) da primeira colocada (100\%). A diferença média é de 41 pontos, mas varia muito de uma partição para outra, porque cada partição tem só seis bots de cada tipo e cerca de 12 humanos. Como as 100 rodadas reusam as mesmas pessoas, a correção de \citeonline{nadeau2003} trata o conjunto como se valesse por cerca de quatro medidas independentes, e a diferença dá $p = 0{,}041$. Com a correção de Benjamini-Hochberg sobre as 199 comparações da tabela, esse valor não basta. Pela regra do estudo, as duas estão empatadas: o teste não as separa, o que não quer dizer que sejam iguais.
 
 \section{Fora da disputa: Random Forest e atributo único}
 
