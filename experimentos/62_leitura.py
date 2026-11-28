@@ -14,7 +14,8 @@ fora da disputa (RF e baselines).
 Dose 2: o que faz funcionar (famílias, 2×2, versões, detectores, segmentação, A2) e o
 bot de navegador (dose2_hb: o grupo das 23 e quem pega mais HB).
 
-Saídas em experimentos/resultados/62_leitura/ (dose1_*.tex e dose1_*.csv).
+Saídas em experimentos/resultados/62_leitura/ (dose1_*.tex e dose1_*.csv; dose1_baseline_melhor.csv
+conta as colunas escolhidas pelo seletor do melhor atributo único, citado na 5.2).
 
 Rodar: python experimentos/62_leitura.py
 """
@@ -142,6 +143,18 @@ def main():
         lin.append({"Tipo": NOMES_DET[d], "Configurações": len(ids), "100\\% no realista": int((real[ids] == 1).sum()),
                     "Melhor no realista": pct(real[ids].max())})
     tabela_tex(pd.DataFrame(lin), "dose1_fora", "lrrr")
+
+    # 5b. que coluna o seletor do melhor atributo único escolhe (texto da 5.2): uma escolha
+    # por (configuração, seed), lida da coluna `feature` das métricas da grade
+    ids = nuc.loc[nuc["detector"] == "baseline_melhor", "id"]
+    esc = met.loc[met["id"].isin(ids), ["id", "seed", "feature"]].drop_duplicates()
+    assert esc.groupby(["id", "seed"]).size().max() == 1   # a mesma coluna em todas as variantes
+    cont = (esc.groupby("feature").agg(escolhas=("seed", "size"), configuracoes=("id", "nunique"))
+            .reset_index().sort_values("escolhas", ascending=False))
+    cont.insert(1, "familia", cont["feature"].str.split("_").str[0].str.upper())
+    cont.to_csv(DIR_SAIDA / "dose1_baseline_melhor.csv", index=False)
+    print(f"melhor atributo único: {len(esc)} escolhas em {len(ids)} configurações; famílias "
+          f"{sorted(cont['familia'].unique())}")
 
     # 6. ordem entre cenários
     o = pd.read_csv(DIR_60 / "ordem_cenarios.csv")
