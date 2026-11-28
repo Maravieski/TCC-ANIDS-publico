@@ -203,7 +203,7 @@ def dose2(c, det, real):
         x = x[x["detector"].isin(comum.DETECTORES)]
         i = int(real[x["id"]].idxmax())
         lin.append({"Features": fam, "Melhor one-class": NOMES_DET[c.at[i, "detector"]],
-                    "Bots reais (realista)": pct(real[i]), "HB (média)": pct(hb[i]),
+                    "Bots da coleta (realista)": pct(real[i]), "HB (média)": pct(hb[i]),
                     "BH": pct(det.at[i, "BH"]), "Embaralhado": pct(det.at[i, "embaralhado"])})
     tabela_tex(pd.DataFrame(lin), "dose2_quem_pega", "llrrrr")
 
@@ -280,7 +280,7 @@ def dose2_hb(c, det, auc, real):
     lin = [{"Quem": f"grupo das {len(g)}", "id": "", "Detector": "LOF/OCSVM/Gauss.", "Features": "F3",
             **{NOMES_V[v]: faixa(det.loc[g, v], pct) for v in hb},
             "AUC nos HB": faixa(auc.loc[g, hb].stack(), lambda x: dec(x, 2)),
-            "Bots reais (realista)": pct(real[g].min())}]
+            "Bots da coleta (realista)": pct(real[g].min())}]
     semf1 = [i for i in oc if "f1" not in c.at[i, "familias"]]
     rf = nuc.index[nuc["detector"] == comum.SUPERVISIONADO]
     # F1 e F3 no mesmo detector (DC53, protocolo §9: por que as camadas usam dois detectores)
@@ -289,12 +289,12 @@ def dose2_hb(c, det, auc, real):
     print(f"F1 e F3 juntas: {len(f1f3)} configurações one-class do núcleo, {len(f1f3_100)} com 100% nos reais")
     for quem, ids in (("melhor one-class", oc), ("melhor one-class sem F1", semf1),
                       ("F1 e F3 juntas, melhor contra o HB", f1f3),
-                      ("F1 e F3 juntas, com 100% nos reais", f1f3_100), ("melhor RF (referência)", rf)):
+                      ("F1 e F3 juntas, com 100% nos bots da coleta", f1f3_100), ("melhor RF (referência)", rf)):
         i = int(media[ids].idxmax())
         lin.append({"Quem": quem, "id": i, "Detector": NOMES_DET[c.at[i, "detector"]], "Features": c.at[i, "rotulo"],
                     **{NOMES_V[v]: pct(det.at[i, v]) for v in hb},
                     "AUC nos HB": faixa(auc.loc[i, hb], lambda x: dec(x, 2)),
-                    "Bots reais (realista)": pct(real[i])})
+                    "Bots da coleta (realista)": pct(real[i])})
     tabela_tex(pd.DataFrame(lin), "dose2_hb", "lrllrrrrr")
     print(f"tabela do HB em {DIR_SAIDA.relative_to(comum.RAIZ)}/dose2_hb.*")
 

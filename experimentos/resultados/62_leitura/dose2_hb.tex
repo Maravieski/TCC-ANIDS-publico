@@ -1,12 +1,12 @@
 \begin{tabular}{lrllrrrrr}
 \toprule
-Quem & id & Detector & Features & HB-const. & HB-Poisson & HB-GL & AUC nos HB & Bots reais (realista) \\
+Quem & id & Detector & Features & HB-const. & HB-Poisson & HB-GL & AUC nos HB & Bots da coleta (realista) \\
 \midrule
 grupo das 23 &  & LOF/OCSVM/Gauss. & F3 & 4 a 8 & 4 a 8 & 4 a 8 & 0,48 a 0,89 & 100 \\
 melhor one-class & 2 & OCSVM & F1 & 61 & 38 & 87 & 0,83 a 0,94 & 45 \\
 melhor one-class sem F1 & 17 & OCSVM & F4 & 36 & 41 & 31 & 0,63 a 0,74 & 99 \\
 F1 e F3 juntas, melhor contra o HB & 50 & IF & todas menos F5 & 12 & 21 & 32 & 0,76 a 0,85 & 34 \\
-F1 e F3 juntas, com 100% nos reais & 178 & Gaussiano & todas menos F4 & 7 & 7 & 8 & 0,73 a 0,78 & 100 \\
+F1 e F3 juntas, com 100% nos bots da coleta & 178 & Gaussiano & todas menos F4 & 7 & 7 & 8 & 0,73 a 0,78 & 100 \\
 melhor RF (referência) & 4 & RF & F1 & 100 & 56 & 93 & 0,92 a 0,99 & 41 \\
 \bottomrule
 \end{tabular}

@@ -8,7 +8,7 @@ Salvo indicação em contrário, os números deste capítulo são do cenário re
 \section{A configuração final}
 \label{sec:res-final}
 
-Das 200 candidatas à configuração final (os quatro detectores de uma classe nas 50 configurações do núcleo de cada um), 60 pegam 100\% dos bots reais no cenário realista, e 84 empatam com a primeira colocada pelo teste corrigido (Tabela~\ref{tab:candidatas}). O IF nunca chega a 100\%: sua melhor configuração pega 59\%. Entre as empatadas, 23 têm detecção 1,0 e AUC 1,0 em todas as \textit{seeds} e partições, oito do LOF, sete do OCSVM e oito do Gaussiano.
+Das 200 candidatas à configuração final (os quatro detectores de uma classe nas 50 configurações do núcleo de cada um), 60 pegam 100\% dos bots da coleta no cenário realista, e 84 empatam com a primeira colocada pelo teste corrigido (Tabela~\ref{tab:candidatas}). O IF nunca chega a 100\%: sua melhor configuração pega 59\%. Entre as empatadas, 23 têm detecção 1,0 e AUC 1,0 em todas as \textit{seeds} e partições, oito do LOF, sete do OCSVM e oito do Gaussiano.
 
 \begin{table}[htb]
 \centering
@@ -46,9 +46,9 @@ O teste corrigido é exigente com este tamanho de dado: ele não separa a melhor
 
 As configurações fora da disputa servem de régua para as candidatas. O Random Forest mostra o que muda quando o treino tem exemplos de bots, e as linhas de base de uma coluna mostram quanto do resultado já está numa medida só (Tabela~\ref{tab:fora}).
 
-O Random Forest pega 100\% dos bots reais em 42 das suas 50 configurações, o mesmo teto dos detectores treinados só com humanos. Contra estes bots, ter exemplos de fraude no treino não acrescenta detecção.
+O Random Forest pega 100\% dos bots da coleta em 42 das suas 50 configurações, o mesmo teto dos detectores treinados só com humanos. Contra estes bots, ter exemplos de fraude no treino não acrescenta detecção.
 
-Entre as linhas de base, a que chega a 100\% é uma coluna de estrutura, a mediana de bytes por página (família F3); das sete colunas da lista fixada antes, é a única. O detector que escolhe a coluna pelo próprio dado também chega a 100\% nas 12 configurações, escolhendo colunas da mesma família (pacotes ou bytes por página). Isso localiza o sinal: contra os bots reais desta coleta, a separação está concentrada na estrutura de cada página e é forte o bastante para uma coluna sozinha capturá-la. Essa estrutura é a de um cliente HTTP sem navegador. Quando a estrutura é a de um navegador, como no HB, a mesma coluna pega 6\%, no nível do alarme falso, e a melhor configuração do Random Forest, de 4\% a 5\% (Seção~\ref{sec:res-hb}).
+Entre as linhas de base, a que chega a 100\% é uma coluna de estrutura, a mediana de bytes por página (família F3); das sete colunas da lista fixada antes, é a única. O detector que escolhe a coluna pelo próprio dado também chega a 100\% nas 12 configurações, escolhendo colunas da mesma família (pacotes ou bytes por página). Isso localiza o sinal: contra os bots da coleta desta coleta, a separação está concentrada na estrutura de cada página e é forte o bastante para uma coluna sozinha capturá-la. Essa estrutura é a de um cliente HTTP sem navegador. Quando a estrutura é a de um navegador, como no HB, a mesma coluna pega 6\%, no nível do alarme falso, e a melhor configuração do Random Forest, de 4\% a 5\% (Seção~\ref{sec:res-hb}).
 
 \begin{table}[htb]
 \centering
@@ -67,14 +67,14 @@ A Tabela~\ref{tab:familias-res} mostra a detecção de cada combinação de fam�
 
 \begin{table}[htb]
 \centering
-\caption{Detecção nos bots reais por família e detector (A1, oráculo, versão bruta).}
+\caption{Detecção nos bots da coleta por família e detector (A1, oráculo, versão bruta).}
 \label{tab:familias-res}
 \small
 \tabgerada{dose2_familias}
 \fonte{\texttt{62\_leitura/dose2\_familias.csv}. Nota: * indica que o teste corrigido separa a combinação da linha ``todas'' do mesmo detector.}
 \end{table}
 
-A Figura~\ref{fig:familias} mostra a mesma comparação por variante, incluindo os híbridos. O padrão do desenho dois por dois aparece nas colunas: as combinações com estrutura (F3, F4, todas) pegam os bots reais e o BH e não pegam os HB; a F1 pega os HB e não pega o BH; nenhuma combinação pega o embaralhado, o que indica que nenhum detector usa a ordem das pausas.
+A Figura~\ref{fig:familias} mostra a mesma comparação por variante, incluindo os híbridos. O padrão do desenho dois por dois aparece nas colunas: as combinações com estrutura (F3, F4, todas) pegam os bots da coleta e o BH e não pegam os HB; a F1 pega os HB e não pega o BH; nenhuma combinação pega o embaralhado, o que indica que nenhum detector usa a ordem das pausas.
 
 \begin{figure}[htb]
 \centering
@@ -101,7 +101,7 @@ A versão normalizada tira os pacotes sem conteúdo e a contagem de conexões, q
 
 \begin{table}[htb]
 \centering
-\caption{Detecção nos bots reais nas versões bruta e normalizada (A1, oráculo).}
+\caption{Detecção nos bots da coleta nas versões bruta e normalizada (A1, oráculo).}
 \label{tab:versoes}
 \small
 \tabgerada{dose2_versoes}
@@ -110,17 +110,17 @@ A versão normalizada tira os pacotes sem conteúdo e a contagem de conexões, q
 
 \subsection{Detectores}
 
-Cada detector roda em 50 configurações do núcleo, que variam as famílias, o eixo, a segmentação e a versão (Seção~\ref{sec:eixos}). A Tabela~\ref{tab:detectores} resume, para cada um, quanto ele pega dos bots reais no cenário realista ao longo dessas 50 configurações: numa configuração típica (a mediana das 50), na melhor delas, e em quantas ele pega todos os bots. LOF, OCSVM e Gaussiano se comportam do mesmo jeito: pegam 70\% dos bots numa configuração típica, e 20 das 50 configurações de cada um pegam todos. O IF fica bem abaixo: pega 14\% numa configuração típica e 59\% na melhor, e nenhuma configuração dele pega todos.
+Cada detector roda em 50 configurações do núcleo, que variam as famílias, o eixo, a segmentação e a versão (Seção~\ref{sec:eixos}). A Tabela~\ref{tab:detectores} resume, para cada um, quanto ele pega dos bots da coleta no cenário realista ao longo dessas 50 configurações: numa configuração típica (a mediana das 50), na melhor delas, e em quantas ele pega todos os bots. LOF, OCSVM e Gaussiano se comportam do mesmo jeito: pegam 70\% dos bots numa configuração típica, e 20 das 50 configurações de cada um pegam todos. O IF fica bem abaixo: pega 14\% numa configuração típica e 59\% na melhor, e nenhuma configuração dele pega todos.
 
 O teste corrigido compara os detectores dois a dois na mesma configuração. Decidindo pela sessão, com o oráculo e a versão bruta, ele separa o IF dos outros três quando todos usam só a F3 ou todas as famílias; só com a F4, separa o IF do OCSVM e do Gaussiano, mas não do LOF. LOF, OCSVM e Gaussiano não se separam entre si em nenhuma dessas três combinações. Em todo o núcleo, o teste separa 182 dos 500 pares de detectores comparados.
 
 \begin{table}[htb]
 \centering
-\caption{Detecção nos bots reais por detector, no cenário realista, nas 50 configurações do núcleo de cada um.}
+\caption{Detecção nos bots da coleta por detector, no cenário realista, nas 50 configurações do núcleo de cada um.}
 \label{tab:detectores}
 \small
 \tabgerada{dose2_detectores}
-\fonte{\texttt{62\_leitura/dose2\_detectores.csv}. Nota: ``HB pegos pela melhor'' é a detecção média nos três tipos de HB da configuração com maior detecção nos bots reais.}
+\fonte{\texttt{62\_leitura/dose2\_detectores.csv}. Nota: ``HB pegos pela melhor'' é a detecção média nos três tipos de HB da configuração com maior detecção nos bots da coleta.}
 \end{table}
 
 \subsection{Segmentação}
@@ -129,7 +129,7 @@ Trocar o oráculo pela segmentação por silêncio ($\tau = 1$~s) não muda o re
 
 \begin{table}[htb]
 \centering
-\caption{Detecção nos bots reais com o oráculo e com o silêncio de 1~s (A1, versão bruta).}
+\caption{Detecção nos bots da coleta com o oráculo e com o silêncio de 1~s (A1, versão bruta).}
 \label{tab:segmentacao}
 \small
 \tabgerada{dose2_segmentacao}
@@ -142,7 +142,7 @@ Decidir por conexão ou por página e juntar as notas na sessão (eixo A2) fica 
 
 \begin{table}[htb]
 \centering
-\caption{Detecção nos bots reais por unidade de decisão (todas as famílias).}
+\caption{Detecção nos bots da coleta por unidade de decisão (todas as famílias).}
 \label{tab:a2}
 \small
 \tabgerada{dose2_a2}
@@ -183,18 +183,18 @@ um atributo (id 60) & distância & bytes por página & 100 & 6 & 6 & 6 & 100 & 3
 \fonte{\texttt{62\_leitura/dose1\_adversarial.csv} e \texttt{dose2\_hb.csv}. Nota: no grupo das 23, a coluna do embaralhado é a da primeira configuração da lista (id 11).}
 \end{table}
 
-Contra o HB, o único sinal que funciona é o ritmo entre páginas. O melhor detector de uma classe do núcleo contra o HB é o OCSVM só com a F1, que pega 61\%, 38\% e 87\% dos HB constante, Poisson e GL, mas só 45\% dos bots reais. Sem a F1, o melhor é o OCSVM com a F4: 36\%, 41\% e 31\% dos HB, com 99\% dos bots reais. O melhor RF contra o HB pega 100\%, 56\% e 93\% dos HB e 41\% dos bots reais.
+Contra o HB, o único sinal que funciona é o ritmo entre páginas. O melhor detector de uma classe do núcleo contra o HB é o OCSVM só com a F1, que pega 61\%, 38\% e 87\% dos HB constante, Poisson e GL, mas só 45\% dos bots da coleta. Sem a F1, o melhor é o OCSVM com a F4: 36\%, 41\% e 31\% dos HB, com 99\% dos bots da coleta. O melhor RF contra o HB pega 100\%, 56\% e 93\% dos HB e 41\% dos bots da coleta.
 
-Juntar a F1 e a F3 num detector só não resolve. Das 64 configurações de uma classe do núcleo que têm as duas famílias, 39 pegam 100\% dos bots reais, e a melhor delas contra o HB pega 7\% na média dos três HB. A melhor das 64 contra o HB pega 21\% na média, com 34\% dos bots reais. Uma explicação provável, não testada à parte, é que as 14 colunas de ritmo ficam diluídas entre as 29 de estrutura.
+Juntar a F1 e a F3 num detector só não resolve. Das 64 configurações de uma classe do núcleo que têm as duas famílias, 39 pegam 100\% dos bots da coleta, e a melhor delas contra o HB pega 7\% na média dos três HB. A melhor das 64 contra o HB pega 21\% na média, com 34\% dos bots da coleta. Uma explicação provável, não testada à parte, é que as 14 colunas de ritmo ficam diluídas entre as 29 de estrutura.
 
-O GL, lido como bot adversarial e fora do cenário realista, é pego em 100\% pelo grupo das 23 e em 97\% pela final mais simples. O BH é pego como os bots reais, e o embaralhado fica perto de zero em todas as configurações.
+O GL, lido como bot adversarial e fora do cenário realista, é pego em 100\% pelo grupo das 23 e em 97\% pela final mais simples. O BH é pego como os bots da coleta, e o embaralhado fica perto de zero em todas as configurações.
 
 A frase que resume esta seção não se separa em duas: as configurações finais pegam 100\% dos bots que são clientes HTTP puros e de 4\% a 8\% do bot de navegador simulado.
 
 \section{Camadas de estrutura e ritmo (exploratória)}
 \label{sec:res-camadas}
 
-Esta análise foi desenhada depois de ver os resultados acima e não troca a configuração final (Seção~\ref{sec:camadas-desenho}). Com 5\% de alarme falso no total, os 23 pares de estrutura e ritmo mantêm 100\% dos bots reais e pegam de 14\% a 35\% dos HB na média dos três tipos, contra 4\% a 8\% das finais sozinhas. No HB-GL, a faixa é de 35\% a 68\%. Os humanos acusados ficam entre 3,3\% e 4,8\%, abaixo dos 5\% porque, com 60 humanos, a exigência de cada limiar só anda de uma sessão em uma sessão. Como referência não comparável, 5\% de alarme falso em cada verificação pegaria de 46\% a 64\% dos HB, acusando de 8\% a 10\% dos honestos. As notas desta análise foram refeitas com o mesmo código da grade e conferidas contra ela, com diferença máxima de $4{,}9 \times 10^{-7}$ na detecção.
+Esta análise foi desenhada depois de ver os resultados acima e não troca a configuração final (Seção~\ref{sec:camadas-desenho}). Com 5\% de alarme falso no total, os 23 pares de estrutura e ritmo mantêm 100\% dos bots da coleta e pegam de 14\% a 35\% dos HB na média dos três tipos, contra 4\% a 8\% das finais sozinhas. No HB-GL, a faixa é de 35\% a 68\%. Os humanos acusados ficam entre 3,3\% e 4,8\%, abaixo dos 5\% porque, com 60 humanos, a exigência de cada limiar só anda de uma sessão em uma sessão. Como referência não comparável, 5\% de alarme falso em cada verificação pegaria de 46\% a 64\% dos HB, acusando de 8\% a 10\% dos honestos. As notas desta análise foram refeitas com o mesmo código da grade e conferidas contra ela, com diferença máxima de $4{,}9 \times 10^{-7}$ na detecção.
 
 \section{Atalhos e sensibilidades}
 \label{sec:res-atalhos}
@@ -236,7 +236,7 @@ Das 43 configurações distintas escolhidas para leitura, 42 foram lidas. A soma
 
 A ligação provável com o atalho 7, não testada à parte, é a seguinte: o bot pede cada página de novo depois do redirecionamento (23 pedidos da página da prova para 12 páginas por sessão), e os bytes por página no bot são quase o dobro dos humanos. O grupo das 23 detectaria o jeito como o cliente HTTP baixa cada página, o que explica o HB passar.
 
-\textbf{Final mais simples e OCSVM com F4.} Contra os bots reais e os híbridos juntos, a contagem de conexões fica no topo (49\% e 50\% do peso, repetindo em 82\% e 86\% das leituras): é o atalho 6 lido por coluna. Só nos híbridos, o topo é a duração da sessão (34\% e 36\%), o que mostra de onde vem a parte dos HB que essas configurações pegam.
+\textbf{Final mais simples e OCSVM com F4.} Contra os bots da coleta e os híbridos juntos, a contagem de conexões fica no topo (49\% e 50\% do peso, repetindo em 82\% e 86\% das leituras): é o atalho 6 lido por coluna. Só nos híbridos, o topo é a duração da sessão (34\% e 36\%), o que mostra de onde vem a parte dos HB que essas configurações pegam.
 
 \textbf{Ritmo contra o HB.} Nas configurações que pegam o HB pela F1, o topo é o mínimo da pausa (IF e LOF, com 10\% e 17\% do peso) ou o desvio do logaritmo da pausa (OCSVM e RF, com 13\% e 21\%), repetindo em 25\% a 86\% das leituras. O sinal é difuso, sem coluna dominante.
 

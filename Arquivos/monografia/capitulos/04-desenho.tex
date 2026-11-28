@@ -16,7 +16,7 @@ A detecção é medida separadamente para cada variante de bot (constante, Poiss
 
 \begin{table}[htb]
 \centering
-\caption{Cenários de prevalência usados para resumir a detecção das três variantes reais.}
+\caption{Cenários de prevalência usados para resumir a detecção das três variantes da coleta.}
 \label{tab:cenarios}
 \small
 \begin{tabular}{lccc}
@@ -87,7 +87,7 @@ Nos dados reais, ritmo e estrutura andam juntos: todo bot tem espera de bot e es
  & Estrutura de navegador (humano) & Estrutura de cliente HTTP (bot) \\
 \midrule
 Espera humana & humanos reais & BH: sessão de bot com as esperas de um humano \\
-Espera de bot & HB: sessão humana com as esperas de um bot (constante, Poisson ou GL) & bots reais \\
+Espera de bot & HB: sessão humana com as esperas de um bot (constante, Poisson ou GL) & bots da coleta \\
 \bottomrule
 \end{tabular}
 \fonte{Elaboração própria.}
@@ -95,7 +95,7 @@ Espera de bot & HB: sessão humana com as esperas de um bot (constante, Poisson 
 
 Um detector que pega o HB e não o BH usa o ritmo; o contrário, a estrutura. O HB é o substituto do bot que usa navegador automatizado com esperas de bot, que a coleta não tem. Há ainda o \textit{embaralhado}, uma sessão humana com as esperas de outro humano: se ele for marcado, o detector usa algo além da distribuição dos tempos, como a ordem das pausas.
 
-\textbf{Construção.} Os híbridos são gerados no nível de pacote, como novas capturas, e não editando medidas, seguindo a distinção de \citeonline{pierazzi2020} entre ataque no espaço do problema e no espaço de atributos. As fronteiras de página vêm do oráculo; os pacotes de cada página são deslocados no tempo pela diferença acumulada entre as esperas novas e as originais, e o conteúdo de cada página fica idêntico. A captura híbrida passa pelo mesmo caminho das reais (recorte, CICFlowMeter, famílias). O HB usa as esperas observadas na captura de um bot real, o seu ``gêmeo''. Só os 49 humanos que têm exatamente as doze páginas, sem revisita, doam ou recebem estrutura, porque somar as visitas de quem revisita regularizaria o tempo dessas pessoas e as aproximaria de um bot. Esses doadores são levemente mais regulares que a população. Os pares são formados dentro da mesma prova e só entre sessões da partição de teste, para o modelo nunca avaliar um híbrido feito de alguém que viu no treino. São 3812 pares (1470 BH, 490 de cada tipo de HB e 872 embaralhados). Os híbridos nunca entram no treino de nenhum detector, nem do supervisionado.
+\textbf{Construção.} Os híbridos são gerados no nível de pacote, como novas capturas, e não editando medidas, seguindo a distinção de \citeonline{pierazzi2020} entre ataque no espaço do problema e no espaço de atributos. As fronteiras de página vêm do oráculo; os pacotes de cada página são deslocados no tempo pela diferença acumulada entre as esperas novas e as originais, e o conteúdo de cada página fica idêntico. A captura híbrida passa pelo mesmo caminho das reais (recorte, CICFlowMeter, famílias). O HB usa as esperas observadas na captura de um bot da coleta, o seu ``gêmeo''. Só os 49 humanos que têm exatamente as doze páginas, sem revisita, doam ou recebem estrutura, porque somar as visitas de quem revisita regularizaria o tempo dessas pessoas e as aproximaria de um bot. Esses doadores são levemente mais regulares que a população. Os pares são formados dentro da mesma prova e só entre sessões da partição de teste, para o modelo nunca avaliar um híbrido feito de alguém que viu no treino. São 3812 pares (1470 BH, 490 de cada tipo de HB e 872 embaralhados). Os híbridos nunca entram no treino de nenhum detector, nem do supervisionado.
 
 \textbf{Validação do gerador.} Antes da comparação, e sem olhar resultado de detecção, o gerador passou por quatro checagens: identidade (reconstruir uma sessão com as próprias esperas devolve o arquivo igual byte a byte, nos 139 receptores possíveis); fidelidade (a espera medida no híbrido é a do doador, com erro de 0~µs, e a carga de cada página é a do receptor); emenda (quantas conexões o deslocamento estica); e ordem (nenhum pacote passa o seguinte da própria conexão). A quarta checagem foi criada depois que a primeira versão do gerador produziu intervalos negativos de até $-60$~s em 4 a 5 dos 21 fluxos de cada HB, um defeito que daria aos detectores um atalho criado pelo próprio gerador. Corrigido o defeito, a checagem dá zero inversões nos 3812 pares.
 
@@ -124,7 +124,7 @@ O terceiro são os pacotes de controle do TCP, que não levam conteúdo (confirm
 \fonte{Elaboração própria.}
 \end{quadro}
 
-Cada configuração tem três resultados: sem híbridos, com híbridos (variantes reais e híbridas juntas) e só híbridos. No cenário realista com híbridos, o bot de navegador recebe peso 0,1, dividido entre os HB na mesma proporção das variantes reais.
+Cada configuração tem três resultados: sem híbridos, com híbridos (variantes da coleta e híbridas juntas) e só híbridos. No cenário realista com híbridos, o bot de navegador recebe peso 0,1, dividido entre os HB na mesma proporção das variantes da coleta.
 
 \section{Atalhos}
 \label{sec:atalhos-desenho}
@@ -148,7 +148,7 @@ As 20 \textit{seeds} reusam as mesmas 60 pessoas e não são 20 experimentos ind
 \section{Escolha da configuração final}
 \label{sec:final}
 
-A regra de escolha foi fixada no pré-registro. Concorrem só as configurações do núcleo com os quatro detectores de uma classe; o Random Forest e as linhas de base ficam fora da disputa e são relatados como comparação. A escolha usa o cenário realista e só as variantes reais. Se o teste não separa a primeira colocada das seguintes, guardam-se duas configurações finais entre as empatadas: a de maior AUC e a mais simples (menos colunas). A detecção da vencedora nos HB é relatada sempre junto, porque a escolha não a enxerga.
+A regra de escolha foi fixada no pré-registro. Concorrem só as configurações do núcleo com os quatro detectores de uma classe; o Random Forest e as linhas de base ficam fora da disputa e são relatados como comparação. A escolha usa o cenário realista e só as variantes da coleta. Se o teste não separa a primeira colocada das seguintes, guardam-se duas configurações finais entre as empatadas: a de maior AUC e a mais simples (menos colunas). A detecção da vencedora nos HB é relatada sempre junto, porque a escolha não a enxerga.
 
 \textbf{Alterado depois dos resultados.} A regra não previu um empate exato: 23 configurações tiveram detecção e AUC iguais a 1,0 em todas as \textit{seeds} e partições (Seção~\ref{sec:res-final}), e ``a de maior AUC'' deixou de existir. A ferramenta de leitura tinha pegado a primeira da lista de configurações, ou seja, a ordem da lista desempatou. A final de maior AUC passou a ser o \textit{grupo das 23}. A final mais simples não mudou. Usar a detecção nos HB para desempatar foi descartado, porque o pré-registro excluía esse critério.
 

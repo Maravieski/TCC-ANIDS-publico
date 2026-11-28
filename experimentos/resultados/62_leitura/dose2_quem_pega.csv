@@ -1,4 +1,4 @@
-Features,Melhor one-class,Bots reais (realista),HB (média),BH,Embaralhado
+Features,Melhor one-class,Bots da coleta (realista),HB (média),BH,Embaralhado
 F1,OCSVM,45,62,2,2
 F2,OCSVM,21,26,4,8
 F3,LOF,100,4,100,2
