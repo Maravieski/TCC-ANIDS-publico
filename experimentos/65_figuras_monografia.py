@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""65_figuras_monografia.py: F6, figuras da monografia que não são de comparação (linha do tempo, pausas, notas)
+
+Três figuras pedidas na revisão da monografia (autor, DC59), para o texto não depender só de
+tabelas. Nenhuma conta nova de escolha: as figuras desenham o que os scripts anteriores já
+mediram ou, nas notas, refazem uma rodada da grade com o mesmo código.
+
+  fig_linha_do_tempo.png  pacotes do servidor para o cliente com conteúdo, nas quatro primeiras
+                          páginas de uma sessão humana e de uma de bot (pcap recortado do
+                          21_fluxos.py e fronteiras do 20_paginas.py)
+  fig_pausas.png          pausa de cada página completa (pausa_carga, a série da F1), humanos
+                          e as três variantes de bot (25_testes_pausa/paginas.csv)
+  fig_notas.png           notas fora da amostra da configuração id 11 (primeira do grupo das
+                          23: LOF, F3, versão bruta, oráculo) na seed 0, com o limiar; sessões da
+                          coleta e os três HB. As notas vêm do grade.uma_rodada, e o script confere
+                          a detecção contra a metricas.csv da grade.
+
+Saídas em experimentos/resultados/65_figuras_monografia/: as três figuras e os CSVs com os
+pontos desenhados (linha_do_tempo.csv e linha_do_tempo_paginas.csv, pausas.csv, notas.csv) e resumo.csv com os números que
+o texto cita.
+
+Rodar: python experimentos/65_figuras_monografia.py
+"""
+
+import importlib.util
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+import comum
+
+_spec = importlib.util.spec_from_file_location("grade", comum.RAIZ / "experimentos" / "50_grade.py")
+grade = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(grade)
+
+DIR_SAIDA = comum.DIR_RESULTADOS / "65_figuras_monografia"
+# as mesmas cores do 64_eda_bots.py (Figura das medidas da F3 no capítulo 5)
+CORES = {"humano": "#6b7076", "constante": "#2a78d6", "poisson": "#eb6834", "gamma_lognormal": "#1baf7a"}
+NOMES = {"humano": "humanos", "constante": "bot constante", "poisson": "bot Poisson", "gamma_lognormal": "bot GL"}
+SESSAO_HUMANA = "participante014_A"   # prova A; páginas 2 a 5 entre 21 e 52 s, sem a página longa
+SESSAO_BOT = "bot_poisson_07_A"       # mesma prova; Poisson (maior peso no realista), esperas de 6 a 41 s
+N_PAGINAS = 4
+CONFIG_NOTAS, SEED_NOTAS = 11, 0
+HB = ("HB-constante", "HB-poisson", "HB-gamma_lognormal")
+
+plt.rcParams.update({"figure.dpi": 150, "axes.spines.top": False, "axes.spines.right": False, "font.size": 9,
+                     "axes.edgecolor": "#9aa0a6", "xtick.color": "#4a4f55", "ytick.color": "#4a4f55"})
+
+
+def linha_do_tempo():
+    pag = pd.read_csv(comum.DIR_RESULTADOS / "20_paginas" / "paginas.csv")
+    linhas, por_pagina = [], []
+    fig, axs = plt.subplots(2, 1, figsize=(6.3, 3.8))
+    for ax, sessao, tipo in ((axs[0], SESSAO_HUMANA, "humano"), (axs[1], SESSAO_BOT, "poisson")):
+        g = pag[(pag["sessao"] == sessao) & pag["no_corte"]].sort_values("k").head(N_PAGINAS)
+        t0, t1 = g["t_ini"].min(), g["t_fim"].max()
+        pk = [p for p in comum.pacotes(comum.DIR_FLUXOS / "pcap" / "corte" / f"{sessao}.pcap")
+              if p.s2c and p.n_payload and t0 <= p.t < t1]
+        t = np.array([p.t - t0 for p in pk])
+        b = np.array([p.n_payload for p in pk])
+        linhas += [dict(sessao=sessao, t=x, bytes=y) for x, y in zip(t, b)]
+        ax.vlines(t, 0, b / 1000, color=CORES[tipo], linewidth=0.8)
+        for x in g["t_ini"].iloc[1:] - t0:
+            ax.axvline(x, color="#9aa0a6", linestyle=(0, (3, 3)), linewidth=0.8)
+        for _, p in g.iterrows():
+            dentro = (t >= p["t_ini"] - t0) & (t < p["t_fim"] - t0)
+            por_pagina.append(dict(sessao=sessao, pagina=int(p["k"]) + 1, duracao=round(p["t_fim"] - p["t_ini"], 1),
+                                   pacotes=int(dentro.sum()), kB=round(b[dentro].sum() / 1000, 1)))
+            ax.text((p["t_ini"] + p["t_fim"]) / 2 - t0, 1.02,
+                    f"página {int(p['k']) + 1}\n{int(dentro.sum())} pac., {b[dentro].sum() / 1000:.0f} kB",
+                    transform=ax.get_xaxis_transform(), ha="center", va="bottom", fontsize=7, color="#4a4f55",
+                    linespacing=1.1)
+        ax.set_xlim(0, t1 - t0)
+        ax.set_ylabel("kB por pacote")
+        ax.set_title(f"{'Sessão humana' if tipo == 'humano' else 'Sessão de bot (Poisson)'}: "
+                     f"{len(t)} pacotes em {N_PAGINAS} páginas", loc="left", fontsize=9, pad=24)
+        ax.grid(axis="y", color="#e6e8eb", linewidth=0.6)
+    axs[1].set_xlabel("segundos desde o início da prova")
+    fig.tight_layout()
+    fig.savefig(DIR_SAIDA / "fig_linha_do_tempo.png", bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    pd.DataFrame(linhas).to_csv(DIR_SAIDA / "linha_do_tempo.csv", index=False)
+    pd.DataFrame(por_pagina).to_csv(DIR_SAIDA / "linha_do_tempo_paginas.csv", index=False)
+    return {"pacotes_" + s: int((pd.DataFrame(linhas)["sessao"] == s).sum()) for s in (SESSAO_HUMANA, SESSAO_BOT)}
+
+
+def pausas():
+    p = pd.read_csv(comum.DIR_RESULTADOS / "25_testes_pausa" / "paginas.csv")
+    p["grupo"] = np.where(p["tipo"] == "humano", "humano", p["variante"])
+    bordas = np.logspace(np.log10(0.5), np.log10(p["pausa_carga"].max() * 1.05), 50)
+    fig, ax = plt.subplots(figsize=(6.3, 2.8))
+    res = {}
+    for gr in ("humano", "constante", "poisson", "gamma_lognormal"):
+        x = p.loc[p["grupo"] == gr, "pausa_carga"]
+        res |= {f"pausas_n_{gr}": len(x), f"pausas_mediana_{gr}": round(float(x.median()), 1)}
+        if gr == "humano":
+            ax.hist(x, bins=bordas, color=CORES[gr], alpha=0.55, label=f"{NOMES[gr]} ({len(x)} páginas)")
+            res |= {"pausas_p90_humano": round(float(x.quantile(.9)), 1), "pausas_max_humano": round(float(x.max()), 1)}
+        else:
+            ax.hist(x, bins=bordas, histtype="step", color=CORES[gr], linewidth=1.6,
+                    label=f"{NOMES[gr]} ({len(x)} páginas)")
+    ax.set_xscale("log")
+    ax.set_xticks([1, 3, 10, 30, 100, 300, 1000], ["1", "3", "10", "30", "100", "300", "1000"])
+    ax.set(xlabel="pausa da página (s, escala log)", ylabel="páginas")
+    ax.grid(axis="y", color="#e6e8eb", linewidth=0.6)
+    ax.legend(frameon=False, fontsize=7.5)
+    fig.tight_layout()
+    fig.savefig(DIR_SAIDA / "fig_pausas.png", bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    p[["sessao", "grupo", "k", "pausa_carga"]].to_csv(DIR_SAIDA / "pausas.csv", index=False)
+    return res
+
+
+def notas():
+    cfg = {c["id"]: c for c in comum.configuracoes()}
+    c = cfg[CONFIG_NOTAS]
+    cat = comum.catalogo().set_index("sessao", drop=False)
+    grade.D["cat"] = cat
+    grade.D["a1"] = pd.read_csv(grade.DIR_FEATURES / "features.csv.gz", low_memory=False)
+    grade.D["hib"] = pd.read_csv(grade.DIR_FEATURES / f"hibridos_{grade.VERSAO_HIBRIDOS}.csv.gz",
+                                 low_memory=False).assign(dado="corte")
+    grade.D["a2"] = grade.D["a2hib"] = pd.DataFrame()
+    r, h, cols = grade.tabelas(c)
+    oof = grade.uma_rodada(c, SEED_NOTAS, r, h, cols, comum.pontuador(c["detector"], SEED_NOTAS), ())
+    m = comum.metricas(oof)
+    ref = pd.read_csv(comum.DIR_RESULTADOS / "50_grade" / "metricas.csv.gz", low_memory=False)
+    ref = ref[(ref["id"] == CONFIG_NOTAS) & (ref["seed"] == SEED_NOTAS)].set_index("variante")["deteccao"]
+    for v, d in m["deteccao"].items():
+        if v in ref.index:
+            assert abs(d - ref[v]) < 1e-6, (v, d, ref[v])
+    t = m["limiar"]
+    oof["grupo"] = np.where(oof["tipo"] == "humano", "humano", oof["variante"])
+    ordem = ["humano", "constante", "poisson", "gamma_lognormal", *HB]
+    rot = {**NOMES, "HB-constante": "HB constante", "HB-poisson": "HB Poisson", "HB-gamma_lognormal": "HB GL"}
+    rng = np.random.default_rng(0)
+    fig, ax = plt.subplots(figsize=(6.3, 3.2))
+    res = {"notas_limiar": round(t, 3), "notas_fpr_realizado": round(m["fpr_realizado"], 4)}
+    for i, gr in enumerate(ordem):
+        x = oof.loc[oof["grupo"] == gr, "score"].to_numpy()
+        base = gr.removeprefix("HB-") if gr.startswith("HB-") else gr
+        cheio = not gr.startswith("HB-")
+        ax.scatter(i + rng.uniform(-0.28, 0.28, len(x)), x, s=12, linewidths=0.9,
+                   facecolors=CORES[base] if cheio else "white", edgecolors=CORES[base], alpha=0.85)
+        acima = int((x > t).sum())
+        ax.text(i, 1.01, f"{acima} de {len(x)}", transform=ax.get_xaxis_transform(), ha="center", va="bottom",
+                fontsize=7.5, color="#4a4f55")
+        res[f"notas_acima_{gr}"], res[f"notas_n_{gr}"] = acima, len(x)
+    # de quem são as sessões acima do limiar: humanos pelo participante; HB pelo humano que deu a estrutura
+    part = lambda s: s.str.extract(r"(participante\d+)")[0]
+    res["notas_participantes_humanos_acima"] = " ".join(sorted(set(part(oof.loc[(oof["grupo"] == "humano") & (oof["score"] > t), "sessao"]))))
+    hb_acima = oof.loc[oof["grupo"].isin(HB) & (oof["score"] > t), "sessao"]
+    res["notas_participantes_dos_hb_acima"] = " ".join(sorted(set(part(hb_acima))))
+    ax.axhline(t, color="#202124", linewidth=1)
+    ax.text(len(ordem) - 0.5, t, " limiar", va="center", ha="left", fontsize=7.5, color="#202124")
+    ax.set_yscale("log")
+    ax.set_xticks(range(len(ordem)), [rot[g] for g in ordem], rotation=20, ha="right")
+    ax.set_xlim(-0.6, len(ordem) + 0.2)
+    ax.set_ylabel("nota do LOF (escala log)")
+    ax.grid(axis="y", color="#e6e8eb", linewidth=0.6)
+    fig.tight_layout()
+    fig.savefig(DIR_SAIDA / "fig_notas.png", bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    oof.to_csv(DIR_SAIDA / "notas.csv", index=False)
+    return res
+
+
+def main():
+    DIR_SAIDA.mkdir(parents=True, exist_ok=True)
+    res = {**linha_do_tempo(), **pausas(), **notas()}
+    pd.Series(res, name="valor").rename_axis("medida").to_csv(DIR_SAIDA / "resumo.csv")
+    for k, v in res.items():
+        print(f"{k}: {v}")
+
+
+if __name__ == "__main__":
+    main()
