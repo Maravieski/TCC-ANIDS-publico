@@ -1,4 +1,4 @@
-Features,Versão,Colunas,LOF,OCSVM,Gaussiano
+Famílias,Versão,Colunas,LOF,OCSVM,Gaussiano
 F3,normalizada,22,76,,78
 F3,bruta,29,11,12,13
 todas menos F5,bruta,60,51,52,53

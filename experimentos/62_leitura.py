@@ -28,10 +28,12 @@ import comum
 DIR_SAIDA = comum.DIR_RESULTADOS / "62_leitura"
 DIR_60 = comum.DIR_RESULTADOS / "60_figuras"
 NOMES_DET = {"if": "IF", "lof": "LOF", "ocsvm": "OCSVM", "gauss": "Gaussiano", "rf": "RF",
-             "baseline": "uma feature", "baseline_melhor": "melhor feature única"}
+             "baseline": "um atributo", "baseline_melhor": "melhor atributo único"}
 NOMES_V = {"constante": "constante", "poisson": "Poisson", "gamma_lognormal": "GL",
-           "HB-constante": "HB-const.", "HB-poisson": "HB-Poisson", "HB-gamma_lognormal": "HB-GL",
-           "BH": "BH", "embaralhado": "embaralh."}
+           "HB-constante": "HB-constante", "HB-poisson": "HB-Poisson", "HB-gamma_lognormal": "HB-GL",
+           "BH": "BH", "embaralhado": "embaralhado"}
+# rótulo das linhas de base no texto (5.2); as outras ficam pelo nome da coluna
+NOMES_ATRIBUTO = {"f3_bytes_mediana": "mediana de bytes por página"}
 
 
 def rotulo(c):
@@ -97,7 +99,7 @@ def main():
     lin, lin_ids = [], []
     for (conj, trat), g in topo.groupby(["conjunto", "tratamento"], sort=False):
         ids = dict(zip(g["detector"], g["id"]))
-        base = {"Features": conj, "Versão": trat, "Colunas": int(g["n_colunas"].iloc[0])}
+        base = {"Famílias": conj, "Versão": trat, "Colunas": int(g["n_colunas"].iloc[0])}
         lin.append({**base, **{NOMES_DET[d]: ("sim" if d in ids else "não") for d in ("lof", "ocsvm", "gauss")}})
         lin_ids.append({**base, **{NOMES_DET[d]: ids.get(d, "") for d in ("lof", "ocsvm", "gauss")}})
     ordem = pd.DataFrame(lin_ids).sort_values(["Colunas", "Versão"]).index
@@ -106,11 +108,11 @@ def main():
 
     # 3. as duas finais, com o realista de antes (GL a 0,1)
     lin = []
-    for papel, col in (("AUC (empate)", "final_auc"), ("mais simples", "final_simples")):
+    for papel, col in (("grupo das 23 (1ª da lista)", "final_auc"), ("final mais simples", "final_simples")):
         i = int(final.loc[final[col], "id"].iloc[0])
         j = int(sens.loc[sens[col], "id"].iloc[0])
         lin.append({"Final": papel, "id": i, "Detector": NOMES_DET[c.at[i, "detector"]],
-                    "Features": c.at[i, "rotulo"], "Colunas": int(final.loc[final["id"] == i, "n_colunas"].iloc[0]),
+                    "Famílias": c.at[i, "rotulo"], "Colunas": int(final.loc[final["id"] == i, "n_colunas"].iloc[0]),
                     **{NOMES_V[v]: pct(det.at[i, v]) for v in comum.VARIANTES},
                     "Realista": pct(real[i]), "AUC realista": dec(final.loc[final["id"] == i, "auc_realista"].iloc[0]),
                     "Muda com GL?": "não" if j == i else f"sim (id {j})"})
@@ -118,20 +120,21 @@ def main():
 
     # 4. bot adversarial e híbridos: finais, a melhor de cada detector e as referências
     adv = pd.read_csv(DIR_60 / "adversarial.csv")
-    papeis = {"final_auc": "final AUC (1ª de 23)", "final_simples": "final (mais simples)",
+    papeis = {"final_auc": "grupo das 23 (1ª da lista)", "final_simples": "final mais simples",
               "melhor_if": "melhor IF", "melhor_rf": "melhor RF"}
     lin = []
     vs = ["gamma_lognormal", "HB-constante", "HB-poisson", "HB-gamma_lognormal", "BH", "embaralhado"]
     for _, x in adv[adv["papel"].isin(papeis)].iterrows():
         i = int(x["id"])
         lin.append({"Quem": papeis[x["papel"]], "id": i, "Detector": NOMES_DET[c.at[i, "detector"]],
-                    "Features": c.at[i, "rotulo"], **{NOMES_V[v]: pct(det.at[i, v]) for v in vs}})
+                    "Famílias": c.at[i, "rotulo"], **{NOMES_V[v]: pct(det.at[i, v]) for v in vs}})
     # a feature única que pega todos os bots reais (lista curta do baseline, oráculo, bruta)
     b = c[(c["nome"] == "nucleo") & (c["detector"] == "baseline") & (c["segmentacao"] == "oraculo")
           & (c["tratamento"] == "bruta")]
     for i in b["id"]:
         if real[i] == 1:
-            lin.append({"Quem": "uma feature", "id": int(i), "Detector": "distância", "Features": c.at[i, "rotulo"],
+            lin.append({"Quem": "um atributo", "id": int(i), "Detector": "distância",
+                        "Famílias": NOMES_ATRIBUTO.get(c.at[i, "rotulo"], c.at[i, "rotulo"]),
                         **{NOMES_V[v]: pct(det.at[i, v]) for v in vs}})
     tabela_tex(pd.DataFrame(lin), "dose1_adversarial", "lrllrrrrrr")
 
@@ -200,7 +203,7 @@ def dose2(c, det, real):
     # 1. famílias × detector (oráculo, bruta); * = separa de "todas" com o mesmo detector
     lin = []
     for fam in conjuntos:
-        linha = {"Features": fam}
+        linha = {"Famílias": fam}
         for d in dets:
             i = int(ids_a1("oraculo", "bruta", fam, d)["id"].iloc[0])
             ref = int(ids_a1("oraculo", "bruta", "todas", d)["id"].iloc[0])
@@ -215,7 +218,7 @@ def dose2(c, det, real):
         x = ids_a1("oraculo", "bruta", fam)
         x = x[x["detector"].isin(comum.DETECTORES)]
         i = int(real[x["id"]].idxmax())
-        lin.append({"Features": fam, "Melhor one-class": NOMES_DET[c.at[i, "detector"]],
+        lin.append({"Famílias": fam, "Melhor de uma classe": NOMES_DET[c.at[i, "detector"]],
                     "Bots da coleta (realista)": pct(real[i]), "HB (média)": pct(hb[i]),
                     "BH": pct(det.at[i, "BH"]), "Embaralhado": pct(det.at[i, "embaralhado"])})
     tabela_tex(pd.DataFrame(lin), "dose2_quem_pega", "llrrrr")
@@ -223,7 +226,7 @@ def dose2(c, det, real):
     # 3. bruta contra normalizada (oráculo); * = o teste separa as duas
     lin = []
     for fam in ["F1", "F2", "F3", "F4", "F5", "todas"]:
-        linha = {"Features": fam}
+        linha = {"Famílias": fam}
         for d in dets:
             a = int(ids_a1("oraculo", "bruta", fam, d)["id"].iloc[0])
             b = int(ids_a1("oraculo", "normalizada", fam, d)["id"].iloc[0])
@@ -256,7 +259,7 @@ def dose2(c, det, real):
     # 5. oráculo contra silêncio (τ = 1 s), bruta; * = o teste separa
     lin = []
     for fam in ["F1", "F3", "todas"]:
-        linha = {"Features": fam}
+        linha = {"Famílias": fam}
         for d in dets:
             a = int(ids_a1("oraculo", "bruta", fam, d)["id"].iloc[0])
             b = int(ids_a1("gap", "bruta", fam, d)["id"].iloc[0])
@@ -290,7 +293,7 @@ def dose2_hb(c, det, auc, real):
     oc = nuc.index[nuc["detector"].isin(comum.DETECTORES)]
     media = det[hb].mean(axis=1)
     faixa = lambda s, f: f"{f(s.min())} a {f(s.max())}"
-    lin = [{"Quem": f"grupo das {len(g)}", "id": "", "Detector": "LOF/OCSVM/Gauss.", "Features": "F3",
+    lin = [{"Quem": f"grupo das {len(g)}", "id": "", "Detector": "LOF, OCSVM, Gaussiano", "Famílias": "F3",
             **{NOMES_V[v]: faixa(det.loc[g, v], pct) for v in hb},
             "AUC nos HB": faixa(auc.loc[g, hb].stack(), lambda x: dec(x, 2)),
             "Bots da coleta (realista)": pct(real[g].min())}]
@@ -300,11 +303,11 @@ def dose2_hb(c, det, auc, real):
     f1f3 = [i for i in oc if {"f1", "f3"} <= set(c.at[i, "familias"])]
     f1f3_100 = [i for i in f1f3 if real[i] == 1]
     print(f"F1 e F3 juntas: {len(f1f3)} configurações one-class do núcleo, {len(f1f3_100)} com 100% nos reais")
-    for quem, ids in (("melhor one-class", oc), ("melhor one-class sem F1", semf1),
+    for quem, ids in (("melhor de uma classe", oc), ("melhor de uma classe sem F1", semf1),
                       ("F1 e F3 juntas, melhor contra o HB", f1f3),
                       ("F1 e F3 juntas, com 100% nos bots da coleta", f1f3_100), ("melhor RF (referência)", rf)):
         i = int(media[ids].idxmax())
-        lin.append({"Quem": quem, "id": i, "Detector": NOMES_DET[c.at[i, "detector"]], "Features": c.at[i, "rotulo"],
+        lin.append({"Quem": quem, "id": i, "Detector": NOMES_DET[c.at[i, "detector"]], "Famílias": c.at[i, "rotulo"],
                     **{NOMES_V[v]: pct(det.at[i, v]) for v in hb},
                     "AUC nos HB": faixa(auc.loc[i, hb], lambda x: dec(x, 2)),
                     "Bots da coleta (realista)": pct(real[i])})
@@ -319,10 +322,10 @@ def dose2_hb(c, det, auc, real):
 # contra normalizada (dose2_versoes) e o 7 são os híbridos (dose2_quem_pega, dose2_hb).
 # ---------------------------------------------------------------------------
 
-NOMES_ATALHO = {"atalho2": "2: janela inteira (pré-roll)", "atalho3": "3: sem corte do resumo",
-                "atalho5": "5: segmentação com pacotes vazios", "atalho9": "9: pausa do último pacote",
-                "fundo": "9: com o tráfego de fundo", "atalho10": "10: 1º pacote em dobro (CICFlowMeter)",
-                "atalho11": "11: colunas de bulk", "x2": "X = 2 s", "x5": "X = 5 s",
+NOMES_ATALHO = {"atalho2": "2: tráfego de antes da prova", "atalho3": "3: página de resumo",
+                "atalho5": "5: pacotes vazios na segmentação", "atalho9": "9: pausa do último pacote",
+                "fundo": "9: tráfego de fundo", "atalho10": "10: primeiro pacote contado duas vezes",
+                "atalho11": "11: colunas de \\textit{bulk}", "x2": "X = 2 s", "x5": "X = 5 s",
                 "tau0.5": "τ = 0,5 s", "tau2": "τ = 2 s", "tau3": "τ = 3 s", "tau5": "τ = 5 s", "tau10": "τ = 10 s"}
 
 
@@ -344,7 +347,7 @@ def dose3(c, real):
                   & (c.loc[g["b"], "tratamento"].to_numpy() == trat)]
             fixa[f"IF, todas, {trat}"] = (f"{pct(real[int(x['a'].iloc[0])])} → {pct(real[int(x['b'].iloc[0])])}"
                                           if len(x) else "")
-        base = "silêncio" if str(c.at[a, "segmentacao"]).startswith("gap") else "metadado"
+        base = "silêncio" if str(c.at[a, "segmentacao"]).startswith("gap") else "oráculo"
         lin.append({"Versão": NOMES_ATALHO.get(v, v), "Base": base, "Pares": len(g),
                     "Sobe": int((g["sobe"] > 0.005).sum()), "Desce": int((g["sobe"] < -0.005).sum()),
                     "Teste separa (sobe/desce)": f"{int((sep['sobe'] > 0).sum())}/{int((sep['sobe'] < 0).sum())}",

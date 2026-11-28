@@ -1,4 +1,4 @@
-Features,IF,LOF,OCSVM,Gaussiano,RF
+Famílias,IF,LOF,OCSVM,Gaussiano,RF
 F1,41 / 41,40 / 40,45 / 45,30 / 30,41 / 41
 F2,14 / 2,12 / 15,21 / 5,10 / 10,100 / 99
 F3,8 / 5,100 / 100,100 / 100,100 / 100,100 / 100
