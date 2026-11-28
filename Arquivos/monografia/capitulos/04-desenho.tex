@@ -143,21 +143,21 @@ A grade completa tem 750 configurações: 290 no núcleo (incluindo as linhas de
 \section{Quando uma diferença conta}
 \label{sec:diferenca}
 
-As 20 \textit{seeds} reusam as mesmas 60 pessoas e não são 20 experimentos independentes. Uma configuração só é declarada melhor que outra quando o teste $t$ corrigido para validação cruzada repetida \cite{nadeau2003,bouckaert2004} dá diferença, com a correção de Benjamini-Hochberg \cite{benjamini1995} sobre as comparações de cada tabela de leitura. O teste roda sobre as 100 diferenças pareadas por partição e \textit{seed}, com fator de correção $1/100 + 1/4$ e 99 graus de liberdade, bilateral a 5\%. Sem diferença pelo teste, o texto diz que as configurações estão \textit{empatadas}. Empate, aqui, quer dizer que o teste não separa as duas, e não que elas são iguais.
+As 20 \textit{seeds} reusam as mesmas 60 pessoas e não são 20 experimentos independentes. Uma configuração só é declarada melhor que outra quando o teste $t$ corrigido para validação cruzada repetida \cite{nadeau2003,bouckaert2004} dá diferença, com a correção de Benjamini-Hochberg \cite{benjamini1995} aplicada em separado a cada grupo de comparações que responde a uma mesma pergunta (por exemplo, todas as retiradas de família, ou todos os pares oráculo contra silêncio). O teste roda sobre as 100 diferenças pareadas por partição e \textit{seed}, com fator de correção $1/100 + 1/4$ e 99 graus de liberdade, bilateral a 5\%. Sem diferença pelo teste, o texto diz que as configurações estão \textit{empatadas}. Empate, aqui, quer dizer que o teste não separa as duas, e não que elas são iguais.
 
 \section{Escolha da configuração final}
 \label{sec:final}
 
 A regra de escolha foi fixada no pré-registro. Concorrem só as configurações do núcleo com os quatro detectores de uma classe; o Random Forest e as linhas de base ficam fora da disputa e são relatados como comparação. A escolha usa o cenário realista e só as variantes da coleta. Se o teste não separa a primeira colocada das seguintes, guardam-se duas configurações finais entre as empatadas: a de maior AUC e a mais simples (menos colunas). A detecção da vencedora nos HB é relatada sempre junto, porque a escolha não a enxerga.
 
-\textbf{Alterado depois dos resultados.} A regra não previu um empate exato: 23 configurações tiveram detecção e AUC iguais a 1,0 em todas as \textit{seeds} e partições (Seção~\ref{sec:res-final}), e ``a de maior AUC'' deixou de existir. A ferramenta de leitura tinha pegado a primeira da lista de configurações, ou seja, a ordem da lista desempatou. A final de maior AUC passou a ser o \textit{grupo das 23}. A final mais simples não mudou. Usar a detecção nos HB para desempatar foi descartado, porque o pré-registro excluía esse critério.
+\textbf{Alterado depois dos resultados.} A regra não previu um empate exato: 23 configurações tiveram detecção e AUC iguais a 1,0 em todas as \textit{seeds} e partições (Seção~\ref{sec:res-final}), e ``a de maior AUC'' deixou de existir. O script que lê os resultados da grade tinha pegado a primeira da lista de configurações, ou seja, a ordem da lista desempatou. A final de maior AUC passou a ser o \textit{grupo das 23}. A final mais simples não mudou. Usar a detecção nos HB para desempatar foi descartado, porque o pré-registro excluía esse critério.
 
 \section{Leitura por atributo}
 \label{sec:shap-desenho}
 
 O SHAP \cite{lundberg2017} entra só como leitura, depois da grade, nas configurações mais bem colocadas de cada detector, em cada cenário e em cada resultado, e no Random Forest. Cada sessão é explicada pelo modelo da partição em que ficou no teste, contra os humanos de treino daquela partição. A leitura é descritiva e declarada exploratória: para cada configuração, a ordem das colunas e das famílias pela média do valor absoluto do SHAP nas sessões de bot e a fração das 100 leituras (5 partições $\times$ 20 \textit{seeds}) em que a coluna e a família do topo se repetem. Não há regra que declare um detector ``apoiado em atalho''; as afirmações sobre atalhos vêm da grade.
 
-\textbf{Alterado depois dos resultados.} Pela mesma lógica do grupo das 23, todas as configurações empatadas na regra de leitura foram lidas, e não só a primeira. Isso deu 150 leituras em 52 configurações (43 sem cópias exatas). Uma delas, a melhor LOF no pior caso com híbridos (A2 por página, máximo, versão normalizada), ficou sem leitura: pega 6\% com AUC 0,51, no nível do acaso, e a leitura custaria cerca de 33~h de processador.
+\textbf{Alterado depois dos resultados.} Pela mesma lógica do grupo das 23, quando várias configurações empatavam no primeiro lugar de um detector, cenário e resultado, todas foram lidas, e não só a primeira. Isso deu 150 leituras em 52 configurações (43 sem cópias exatas). Uma delas, a melhor LOF no pior caso com híbridos (A2 por página, máximo, versão normalizada), ficou sem leitura: pega 6\% com AUC 0,51, no nível do acaso, e a leitura custaria cerca de 33~h de processador.
 
 \section{Análise exploratória em camadas}
 \label{sec:camadas-desenho}
@@ -173,8 +173,8 @@ O Quadro~\ref{qua:depois} reúne as três decisões tomadas depois de ver os res
 \begin{tabular}{|p{4.2cm}|p{5.3cm}|p{4.5cm}|}
 \hline
 \textbf{Decisão} & \textbf{Motivo} & \textbf{Efeito} \\ \hline
-A final de maior AUC passa a ser o grupo das 23 empatadas & 23 configurações com detecção e AUC 1,0; qualquer desempate seria arbitrário & nenhuma configuração única; a demonstração escolhe uma do grupo com motivo declarado \\ \hline
-O SHAP lê todas as configurações empatadas na regra de leitura, menos uma & mesma lógica do grupo das 23; a que ficou de fora pega no nível do acaso & 150 leituras em vez de até 45; leitura descritiva, não decide nada \\ \hline
+A final de maior AUC passa a ser o grupo das 23 empatadas & 23 configurações com detecção e AUC 1,0; qualquer desempate seria arbitrário & nenhuma configuração única; quem for usar o detector escolhe uma do grupo, com motivo declarado \\ \hline
+O SHAP lê todas as configurações empatadas no primeiro lugar, menos uma & mesma lógica do grupo das 23; a que ficou de fora pega no nível do acaso & 150 leituras em vez de até 45; leitura descritiva, não decide nada \\ \hline
 Análise em camadas (estrutura e ritmo) & o grupo das 23 pega de 4\% a 8\% dos HB & exploratória; não troca a final \\ \hline
 \end{tabular}
 \fonte{Elaboração própria.}
