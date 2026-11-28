@@ -1,8 +1,8 @@
 Verificação automática da monografia (gerado por Arquivos/monografia/verificar.py; não editar à mão)
 
-Resumo: números sem fonte 9; termos proibidos 2; siglas não usadas 6; termos antes da apresentação 0; citações e rótulos 0; pendentes 2
+Resumo: números sem fonte 9; termos proibidos 2; siglas não usadas 0; termos antes da apresentação 0; citações e rótulos 0; pendentes 2; floats fora do lugar 2
 
-## 1. Números (356 verificados)
+## 1. Números (360 verificados)
 
 Não achados em nenhuma saída de experimentos/resultados/ (conferir a origem um a um; contagens da coleta e números da literatura são esperados aqui):
   03-dados.tex:10  [3.1 Ambiente de coleta]  1226
@@ -21,7 +21,7 @@ Achados em alguma saída, mas não nas fontes das tabelas e figuras citadas no m
   05-resultados.tex:128  [5.3.4 Segmentação]  120
   05-resultados.tex:128  [5.3.4 Segmentação]  0,5
   05-resultados.tex:128  [5.3.4 Segmentação]  20 %
-  05-resultados.tex:206  [[tab:atalhos-res]]  310
+  05-resultados.tex:216  [[tab:atalhos-res]]  310
 
 ## 2. Termos proibidos pelas decisões de redação
 
@@ -34,8 +34,8 @@ git (pré-registro, 4.6: decisão aberta do repositório público): 1
 
 ## 3. Siglas
 
-Na lista e não usadas no texto: EAD, EDA, FPR, IAT, LMS, VPS
-No texto e fora da lista (decidir quais são siglas): AdaBoost (1), Benjamini-Hochberg (4), HTML (1), HTTPS (4), IA (15), IP (4), LSTM (1), Ledoit-Wolf (4), MMPP (5), OBS (1), OFF (1), ON (1), PDF (1), Poli-USP (1), RNNoise (1), SampEn (1), TCC (1), UTC (1), XGBoost (1)
+Na lista e não usadas no texto: nenhuma
+No texto e fora da lista (decidir quais são siglas): AdaBoost (1), Benjamini-Hochberg (4), Ledoit-Wolf (4), OBS (1), OFF (1), ON (1), Poli-USP (1), RNNoise (1), XGBoost (1)
 
 ## 4. Primeira ocorrência dos termos do estudo (fora do resumo)
 
@@ -44,7 +44,7 @@ No texto e fora da lista (decidir quais são siglas): AdaBoost (1), Benjamini-Ho
   id: 05-resultados.tex:6 [5 Resultados] ...guração tem um número de identificação (id), o mesmo das tabelas geradas pelos scr...
   F1 a F5: 01-introducao.tex:37 [1.4 Pergunta de pesquisa e objetivo] ...mílias de medidas (ritmo entre páginas, F1; ritmo entre pacotes, F2; estrutura de...
   A1/A2: 04-desenho.tex:50 [4.3 Eixos da comparação] ...textbf{Onde o detector decide.} No eixo A1, as medidas resumem a sessão e o detect...
-  oráculo: 03-dados.tex:49 [3.4 Do pacote capturado à página] ...eiras de página foram usadas. O \textit{oráculo} lê o conteúdo: cada resposta de redire...
+  oráculo: 03-dados.tex:59 [3.4 Do pacote capturado à página] ...eiras de página foram usadas. O \textit{oráculo} lê o conteúdo: cada resposta de redire...
   HB: 04-desenho.tex:90 [4.4 Sessões híbridas] ...Espera de bot & HB: sessão humana com as esperas de um bot...
   BH: 04-desenho.tex:89 [4.4 Sessões híbridas] ...Espera humana & humanos reais & BH: sessão de bot com as esperas de um hum...
   atalho: 01-introducao.tex:47 [1.5 Contribuições] ...\item um catálogo de onze atalhos, isto é, diferenças entre humano e bot...
@@ -54,9 +54,9 @@ No texto e fora da lista (decidir quais são siglas): AdaBoost (1), Benjamini-Ho
   silêncio/τ: 01-introducao.tex:37 [1.4 Pergunta de pesquisa e objetivo] ...as páginas (lendo o conteúdo ou só pelo silêncio entre pacotes) e quatro detectores trei...
   pré-registro: 01-introducao.tex:45 [1.5 Contribuições] ...fixadas em código antes dos resultados (pré-registro);...
   linha de base: 02-fundamentacao.tex:44 [2.3 Ameaça interna e análise de comportamento] ...usuário, endereço, dispositivo) tem uma linha de base de comportamento, desvios são detectado...
-  versão bruta/normalizada: 03-dados.tex:118 [3.6 Famílias de medidas] ...tariam duas vezes a mesma informação. A versão bruta passou de 101 para 87 colunas e a norma...
+  versão bruta/normalizada: 03-dados.tex:128 [3.6 Famílias de medidas] ...tariam duas vezes a mesma informação. A versão bruta passou de 101 para 87 colunas e a norma...
   variante GL: 03-dados.tex:29 [3.3 Sessões de bot] ...\item \textbf{gama-lognormal (GL)}: em cada página, a espera é sorteada...
-  embaralhado: 03-dados.tex:82 [3.5 Exploração do dado bruto, só com humanos] ...mas a própria sessão com os intervalos embaralhados dá quase o mesmo valor (mediana de 0,...
+  embaralhado: 03-dados.tex:92 [3.5 Exploração do dado bruto, só com humanos] ...mas a própria sessão com os intervalos embaralhados dá quase o mesmo valor (mediana de 0,...
   final mais simples: 04-desenho.tex:153 [4.8 Escolha da configuração final] ...passou a ser o \textit{grupo das 23}. A final mais simples não mudou. Usar a detecção nos HB para...
   ferramenta de leitura: não aparece
   tabela de leitura: não aparece
@@ -72,3 +72,9 @@ No .bib e não citadas: arp2022, axelsson2000, chicco2020, he2009, sokolova2009
 ## 6. Caixas de pendente
 
 2: A-video.tex:27, monografia.tex (agradecimentos)
+
+## 7. Posição de quadros, tabelas e figuras
+
+  fig:f3: na página 53, 2 páginas depois da primeira menção (página 51)
+  fig:video: página 68, nunca citado no texto
+Avisos de referência ou citação indefinida no LaTeX: 0

@@ -156,6 +156,16 @@ Essa comparação, porém, troca a unidade de decisão e as colunas ao mesmo tem
 
 O grupo das 23 pega de 4\% a 8\% de cada tipo de HB, no nível do próprio alarme falso (Tabela~\ref{tab:hb}). A AUC das 23 nos HB vai de 0,48 a 0,89, mas essa ordenação não vira detecção no limiar de 5\%. A final mais simples pega de 28\% a 36\% dos HB. Os resultados completos das finais nas variantes difíceis estão na Tabela~\ref{tab:adversarial}.
 
+A Figura~\ref{fig:notas} mostra como isso acontece numa das 23 (id 11: LOF com a F3, versão bruta, oráculo), na primeira \textit{seed}. Todos os bots da coleta recebem notas muito acima do limiar, e os HB ficam misturados com os humanos: 4 de 98 de cada tipo passam do limiar. Os três humanos acima do limiar são de um mesmo participante, e os HB acusados foram todos montados com a estrutura de sessões dele. O HB herda a estrutura do humano que a cedeu e, com ela, a nota.
+
+\begin{figure}[htb]
+\centering
+\caption{Notas da configuração id 11 na primeira \textit{seed}, com o limiar de 5\% de alarme falso.}
+\label{fig:notas}
+\includegraphics[width=\textwidth]{65_figuras_monografia/fig_notas.png}
+\fonte{Elaboração própria. Nota: cada ponto é uma sessão; pontos vazados são híbridos; acima de cada grupo, quantas sessões passam do limiar.}% gerada por experimentos/65_figuras_monografia.py
+\end{figure}
+
 \begin{table}[htb]
 \centering
 \caption{Detecção nos HB (bot de navegador simulado) das finais e das melhores alternativas.}
@@ -220,6 +230,26 @@ O resultado tem duas leituras. A primeira confirma o catálogo: os atalhos 2 e 5
 \section{Comparação descritiva entre humanos e bots}
 
 Depois da grade, uma exploração descritiva comparou humanos e bots coluna a coluna, sem escolher nada. A Figura~\ref{fig:f3} mostra a família F3. A mediana de pacotes por página é 16 nos humanos e de 26 a 27 nos bots; a mediana de bytes por página é 21.426 nos humanos e de 41.538 a 41.552 nas três variantes de bot, sem sobreposição entre as classes. A maior AUC de uma coluna sozinha, por família, na versão bruta, é 1,0 na F3 (o percentil 10 de pacotes por página), 1,0 na F4 (a contagem de conexões, atalho 6), cerca de 1,0 na F5, 0,87 na F2 e 0,65 na F1.
+
+A Figura~\ref{fig:linha-tempo} mostra de onde vem a diferença de estrutura, nas quatro primeiras páginas de uma sessão humana e de uma de bot, ambas da prova A. Nas duas, cada página é uma rajada curta de pacotes seguida de silêncio. O que muda é o tamanho da rajada: fora a primeira página, cada página humana tem de 8 a 10 pacotes e de 21 a 26~kB, e cada página do bot tem de 15 a 16 pacotes e 40~kB, porque o bot pede cada página de novo depois do redirecionamento (atalho 7).
+
+\begin{figure}[htb]
+\centering
+\caption{Pacotes do servidor para o cliente nas quatro primeiras páginas de uma sessão humana e de uma de bot.}
+\label{fig:linha-tempo}
+\includegraphics[width=\textwidth]{65_figuras_monografia/fig_linha_do_tempo.png}
+\fonte{Elaboração própria. Nota: cada traço é um pacote com conteúdo, com altura igual ao seu tamanho; as linhas tracejadas são as trocas de página.}% gerada por experimentos/65_figuras_monografia.py
+\end{figure}
+
+O ritmo entre páginas separa pouco por outro motivo (Figura~\ref{fig:pausas}): as esperas dos bots cobrem a mesma faixa das pausas humanas, com mediana de 39,6~s nos humanos e de 16,9 a 52,6~s nas três variantes. No bot constante, cada sessão usa uma só espera, o que dá os picos.
+
+\begin{figure}[htb]
+\centering
+\caption{Pausa de cada página completa, em humanos e nas três variantes de bot.}
+\label{fig:pausas}
+\includegraphics[width=\textwidth]{65_figuras_monografia/fig_pausas.png}
+\fonte{Elaboração própria. Nota: a pausa vai do fim da carga até o pedido da página seguinte (Seção~\ref{sec:pacote-pagina}).}% gerada por experimentos/65_figuras_monografia.py
+\end{figure}
 
 \begin{figure}[htbp]
 \centering
