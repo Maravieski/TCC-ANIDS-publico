@@ -557,7 +557,7 @@ def scores_fora_da_amostra(cat, X, pontuar, seed, supervisionado=False,
 # ---------------------------------------------------------------------------
 
 def limiar_fpr(scores_humanos, fpr=FPR_ALVO):
-    """Maior limiar t que deixa no máximo floor(fpr·n) humanos com score > t.
+    """Menor limiar t que deixa no máximo floor(fpr·n) humanos com score > t.
 
     Com n=60 e 5%, no máximo 3 humanos ficam acima. Empates no limiar ficam
     abaixo, então o FPR realizado nunca passa do alvo.
