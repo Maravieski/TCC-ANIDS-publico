@@ -1,0 +1,40 @@
+% caminho.tex: entrega, diagrama do caminho do pacote capturado até a decisão (Figura do capítulo 3)
+% Gerar o PNG usado pela monografia e pelo para_docx.py (rodar dentro de Arquivos/monografia/figuras/):
+%   pdflatex caminho.tex && pdftoppm -png -r 300 -singlefile caminho.pdf caminho && rm -f caminho.aux caminho.log caminho.pdf
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usetikzlibrary{positioning,arrows.meta}
+\begin{document}
+\sffamily\small
+\begin{tikzpicture}[
+  node distance=5mm and 7mm,
+  etapa/.style={draw=black!55, rounded corners=2pt, fill=black!4, align=center, text width=27mm,
+                minimum height=11mm, inner sep=3pt},
+  escolha/.style={etapa, fill=blue!7, draw=blue!45!black},
+  seta/.style={-{Latex[length=2mm]}, black!65, line width=0.6pt}]
+  % coluna 1: da captura às capturas recortadas
+  \node[etapa] (cap) {Captura na rede\\do servidor};
+  \node[etapa, below=of cap] (rec) {Recorte: só a\\tentativa, sem resumo\\e sem tráfego de fundo};
+  % coluna 2: os dois caminhos de medida
+  \node[escolha, right=of rec, yshift=9mm] (seg) {Páginas: oráculo\\ou silêncio ($\tau$)};
+  \node[escolha, right=of rec, yshift=-9mm] (cic) {CICFlowMeter:\\uma linha\\por conexão};
+  % coluna 3: medidas
+  \node[escolha, right=of seg] (fam) {Famílias F1 a F4\\(ritmo, estrutura,\\volume)};
+  \node[escolha, right=of cic] (f5) {F5 por sessão,\\ou cada conexão\\separada};
+  % coluna 4: decisão
+  \node[escolha, right=of fam, yshift=-9mm] (det) {Detector treinado\\só com humanos:\\uma nota por sessão\\(ou por conexão,\\juntada na sessão)};
+  \node[etapa, below=of det] (lim) {Limiar: no máximo\\5\% dos humanos\\acima};
+  \node[etapa, below=of lim] (dec) {Sessão acusada\\ou não};
+  \draw[seta] (cap) -- (rec);
+  \draw[seta] (rec.east) -- ++(3.5mm,0) |- (seg.west);
+  \draw[seta] (rec.east) -- ++(3.5mm,0) |- (cic.west);
+  \draw[seta] (seg) -- (fam);
+  \draw[seta] (cic) -- (f5);
+  \draw[seta] (fam.east) -- ++(3.5mm,0) |- (det.west);
+  \draw[seta] (f5.east) -- ++(3.5mm,0) |- (det.west);
+  \draw[seta] (det) -- (lim);
+  \draw[seta] (lim) -- (dec);
+\end{tikzpicture}
+\end{document}
