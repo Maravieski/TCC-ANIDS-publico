@@ -16,7 +16,7 @@ Das 200 candidatas à configuração final (os quatro detectores de uma classe n
 \label{tab:candidatas}
 \small
 \tabgerada{dose1_candidatas}
-\fonte{\texttt{experimentos/resultados/62\_leitura/dose1\_candidatas.csv}.}
+\fonte{Elaboração própria.}% dados: 62_leitura/dose1_candidatas.csv
 \end{table}
 
 As 23 usam a segmentação pelo oráculo e têm em comum a família F3. São as combinações F3 sozinha (versões bruta e normalizada), todas as famílias, e todas menos F1, menos F2, menos F4 ou menos F5, com 22 a 87 colunas. Como nenhuma tem AUC maior que as outras, a final de maior AUC é o grupo inteiro (decisão tomada depois dos resultados, Seção~\ref{sec:final}). A final mais simples é o Gaussiano com a F4 bruta, cinco colunas de volume e duração da sessão (Tabela~\ref{tab:finais}).
@@ -35,7 +35,7 @@ grupo das 23 & LOF, OCSVM, Gaussiano & com F3 & 22 a 87 & 100 & 100 & 100 & 100 
 mais simples & Gaussiano & F4 bruta & 5 & 95 & 94 & 97 & 95 & 0,979 \\
 \bottomrule
 \end{tabular}}
-\fonte{\texttt{62\_leitura/dose1\_finais.csv} e \texttt{dose1\_empate\_topo.csv}.}
+\fonte{Elaboração própria.}% dados: 62_leitura/dose1_finais.csv 62_leitura/dose1_empate_topo.csv
 \end{table}
 
 As finais não mudam quando o GL volta ao cenário realista com peso 0,1. A ordem das configurações quase não muda entre os cenários (correlação de Spearman de 0,984 a 0,997 entre pares de cenários) e a melhor configuração é a mesma nos três, de modo que a conclusão não depende da prevalência suposta de cada bot.
@@ -56,7 +56,7 @@ Entre as linhas de base, a que chega a 100\% é uma coluna de estrutura, a media
 \label{tab:fora}
 \small
 \tabgerada{dose1_fora}
-\fonte{\texttt{62\_leitura/dose1\_fora.csv}.}
+\fonte{Elaboração própria.}% dados: 62_leitura/dose1_fora.csv
 \end{table}
 
 \section{O que faz o detector funcionar}
@@ -71,7 +71,7 @@ A Tabela~\ref{tab:familias-res} mostra a detecção de cada combinação de fam�
 \label{tab:familias-res}
 \small
 \tabgerada{dose2_familias}
-\fonte{\texttt{62\_leitura/dose2\_familias.csv}. Nota: * indica que o teste corrigido separa a combinação da linha ``todas'' do mesmo detector.}
+\fonte{Elaboração própria. Nota: * indica que o teste corrigido separa a combinação da linha ``todas'' do mesmo detector.}% dados: 62_leitura/dose2_familias.csv
 \end{table}
 
 A Figura~\ref{fig:familias} mostra a mesma comparação por variante, incluindo os híbridos. O padrão do desenho dois por dois aparece nas colunas: as combinações com estrutura (F3, F4, todas) pegam os bots da coleta e o BH e não pegam os HB; a F1 pega os HB e não pega o BH; nenhuma combinação pega o embaralhado, o que indica que nenhum detector usa a ordem das pausas.
@@ -81,7 +81,7 @@ A Figura~\ref{fig:familias} mostra a mesma comparação por variante, incluindo 
 \caption{Detecção a 5\% de alarme falso por família, variante e detector (A1, oráculo, versão bruta).}
 \label{fig:familias}
 \includegraphics[width=\textwidth]{60_figuras/fig_familias.png}
-\fonte{\texttt{experimentos/60\_figuras.py}.}
+\fonte{Elaboração própria.}% gerada por experimentos/60_figuras.py
 \end{figure}
 
 A Tabela~\ref{tab:quem-pega} resume o desenho dois por dois com o melhor detector de uma classe de cada família.
@@ -92,7 +92,7 @@ A Tabela~\ref{tab:quem-pega} resume o desenho dois por dois com o melhor detecto
 \label{tab:quem-pega}
 \small
 \tabgerada{dose2_quem_pega}
-\fonte{\texttt{62\_leitura/dose2\_quem\_pega.csv}.}
+\fonte{Elaboração própria.}% dados: 62_leitura/dose2_quem_pega.csv
 \end{table}
 
 \subsection{Versão bruta e normalizada}
@@ -105,7 +105,7 @@ A versão normalizada tira os pacotes sem conteúdo e a contagem de conexões, q
 \label{tab:versoes}
 \small
 \tabgerada{dose2_versoes}
-\fonte{\texttt{62\_leitura/dose2\_versoes.csv}. Nota: cada célula traz bruta / normalizada; * indica que o teste corrigido separa as duas.}
+\fonte{Elaboração própria. Nota: cada célula traz bruta / normalizada; * indica que o teste corrigido separa as duas.}% dados: 62_leitura/dose2_versoes.csv
 \end{table}
 
 \subsection{Detectores}
@@ -120,7 +120,7 @@ O teste corrigido compara os detectores dois a dois na mesma configuração. Dec
 \label{tab:detectores}
 \small
 \tabgerada{dose2_detectores}
-\fonte{\texttt{62\_leitura/dose2\_detectores.csv}. Nota: ``HB pegos pela melhor'' é a detecção média nos três tipos de HB da configuração com maior detecção nos bots da coleta.}
+\fonte{Elaboração própria. Nota: ``HB pegos pela melhor'' é a detecção média nos três tipos de HB da configuração com maior detecção nos bots da coleta.}% dados: 62_leitura/dose2_detectores.csv
 \end{table}
 
 \subsection{Segmentação}
@@ -133,7 +133,7 @@ Trocar o oráculo pela segmentação por silêncio ($\tau = 1$~s) não muda o re
 \label{tab:segmentacao}
 \small
 \tabgerada{dose2_segmentacao}
-\fonte{\texttt{62\_leitura/dose2\_segmentacao.csv}. Nota: cada célula traz oráculo / silêncio; nenhum par é separado pelo teste.}
+\fonte{Elaboração própria. Nota: cada célula traz oráculo / silêncio; nenhum par é separado pelo teste.}% dados: 62_leitura/dose2_segmentacao.csv
 \end{table}
 
 \subsection{Sessão contra conexão}
@@ -148,7 +148,7 @@ Essa comparação, porém, troca a unidade de decisão e as colunas ao mesmo tem
 \label{tab:a2}
 \small
 \tabgerada{dose2_a2}
-\fonte{\texttt{62\_leitura/dose2\_a2.csv}.}
+\fonte{Elaboração própria.}% dados: 62_leitura/dose2_a2.csv
 \end{table}
 
 \section{Bot de navegador e bot adversarial}
@@ -162,7 +162,7 @@ O grupo das 23 pega de 4\% a 8\% de cada tipo de HB, no nível do próprio alarm
 \label{tab:hb}
 \small
 \resizebox{\textwidth}{!}{\tabgerada{dose2_hb}}
-\fonte{\texttt{62\_leitura/dose2\_hb.csv}.}
+\fonte{Elaboração própria.}% dados: 62_leitura/dose2_hb.csv
 \end{table}
 
 \begin{table}[htb]
@@ -182,7 +182,7 @@ melhor RF (id 9) & RF & F2 & 100 & 4 & 4 & 5 & 100 & 2 \\
 um atributo (id 60) & distância & bytes por página & 100 & 6 & 6 & 6 & 100 & 3 \\
 \bottomrule
 \end{tabular}}
-\fonte{\texttt{62\_leitura/dose1\_adversarial.csv} e \texttt{dose2\_hb.csv}. Nota: no grupo das 23, a coluna do embaralhado é a da primeira configuração da lista (id 11).}
+\fonte{Elaboração própria. Nota: no grupo das 23, a coluna do embaralhado é a da primeira configuração da lista (id 11).}% dados: 62_leitura/dose1_adversarial.csv 62_leitura/dose2_hb.csv
 \end{table}
 
 Contra o HB, o único sinal que funciona é o ritmo entre páginas. O melhor detector de uma classe do núcleo contra o HB é o OCSVM só com a F1, que pega 61\%, 38\% e 87\% dos HB constante, Poisson e GL, mas só 45\% dos bots da coleta. Sem a F1, o melhor é o OCSVM com a F4: 36\%, 41\% e 31\% dos HB, com 99\% dos bots da coleta. O melhor RF contra o HB pega 100\%, 56\% e 93\% dos HB e 41\% dos bots da coleta.
@@ -208,7 +208,7 @@ A Tabela~\ref{tab:atalhos-res} compara cada versão com atalho, e cada valor alt
 \caption{Efeito de cada atalho e de cada sensibilidade em relação ao núcleo.}
 \label{tab:atalhos-res}
 \resizebox{\textwidth}{!}{\tabgerada{dose3_atalhos}}
-\fonte{\texttt{62\_leitura/dose3\_atalhos.csv} e \texttt{dose3\_atalhos\_pares.csv}. Nota: ``Base'' é a segmentação do núcleo usada na comparação; ``Sobe'' e ``Desce'' contam os pares em que a detecção muda; ``Teste separa'' conta os pares separados pelo teste corrigido, com uma correção de Benjamini-Hochberg sobre as 310 versões.}
+\fonte{Elaboração própria. Nota: ``Base'' é a segmentação do núcleo usada na comparação; ``Sobe'' e ``Desce'' contam os pares em que a detecção muda; ``Teste separa'' conta os pares separados pelo teste corrigido, com uma correção de Benjamini-Hochberg sobre as 310 versões.}% dados: 62_leitura/dose3_atalhos.csv 62_leitura/dose3_atalhos_pares.csv
 \end{table}
 
 O atalho 5 (segmentação contando os pacotes vazios) é o de maior efeito: o IF com todas as famílias passa de 44\% para 99\% na versão bruta e de 3\% para 98\% na normalizada, e o IF só com a F3 vai de 1\% para 100\%. O teste separa seis pares, todos para cima. O atalho 2 (janela com o tráfego de antes da prova) muda a detecção nos dois sentidos: o IF com todas as famílias sobe (de 3\% para 85\% na normalizada), e o OCSVM e o Gaussiano com a F4 caem (de 99\% para 61\% e de 95\% para 54\%); o teste separa um par para cima e dois para baixo. O atalho 3 (página de resumo) sobe o IF com todas as famílias de 51\% para 72\% sem que o teste separe nenhum par. Os atalhos 9 (tráfego de fundo e pausa do último pacote), 10 e 11 mudam a detecção em até 13 pontos, e o teste não separa nenhum par.
@@ -226,7 +226,7 @@ Depois da grade, uma exploração descritiva comparou humanos e bots coluna a co
 \caption{Família F3, versão bruta: cada ponto é uma sessão e o traço é a mediana.}
 \label{fig:f3}
 \includegraphics[width=\textwidth]{64_eda_bots/fig_f3_bruta.png}
-\fonte{\texttt{experimentos/64\_eda\_bots.py}.}
+\fonte{Elaboração própria.}% gerada por experimentos/64_eda_bots.py
 \end{figure}
 
 \section{Leitura por atributo}
@@ -256,5 +256,5 @@ A Tabela~\ref{tab:testes} conta, por tipo de comparação, quantos pares o teste
 \label{tab:testes}
 \small
 \tabgerada{dose2_testes}
-\fonte{\texttt{62\_leitura/dose2\_testes.csv}.}
+\fonte{Elaboração própria.}% dados: 62_leitura/dose2_testes.csv
 \end{table}

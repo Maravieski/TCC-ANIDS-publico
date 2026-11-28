@@ -6,7 +6,8 @@ já tomadas na revisão. Não altera nada: escreve um relatório para o autor le
 
 Verificações:
   1. Números: cada porcentagem, decimal e inteiro de 100 para cima do texto é procurado
-     nas fontes das tabelas e figuras que o parágrafo cita (\\fonte e \\tabgerada) e,
+     nas fontes das tabelas e figuras que o parágrafo cita (comentário "% dados:" depois do
+     \\fonte, \\tabgerada e pasta da figura) e,
      se não achar, em todas as saídas pequenas de experimentos/resultados/. Heurística:
      um número achado pode ter vindo de outra coluna; um não achado é para conferir.
   2. Termos proibidos pelas decisões de redação (travessão, "o autor" fora do capítulo
@@ -63,7 +64,10 @@ def ler_capitulos():
     for cap in CAPS:
         secao = cap
         for i, lin in enumerate((AQUI / "capitulos" / f"{cap}.tex").read_text().splitlines(), 1):
-            lin = sem_comentario(lin)
+            # a origem dos dados de cada tabela fica num comentário "% dados: a.csv b.csv" depois
+            # do \\fonte (a fonte impressa é "Elaboração própria"); vira \\fontedados para não sumir
+            dados = re.search(r"(?<!\\)%\s*dados:\s*(.+)$", lin)
+            lin = sem_comentario(lin) + (f" \\fontedados{{{dados.group(1).strip()}}}" if dados else "")
             m = re.match(r"\\(chapter|section|subsection)(\*?)\{(.+?)\}\s*$", lin.strip())
             if m and not m.group(2):
                 nivel = ["chapter", "section", "subsection"].index(m.group(1))
@@ -125,7 +129,7 @@ def arquivos_resultado():
     yield from sorted((RAIZ / "experimentos").glob("*.ipynb"))
 
 
-LIMPA = [r"\\(?:ref|label|cite|citeonline|includegraphics|tabgerada|input|include|pageref)\*?(?:\[[^\]]*\])?\{[^}]*\}",
+LIMPA = [r"\\(?:ref|label|cite|citeonline|includegraphics|tabgerada|input|include|pageref|fontedados)\*?(?:\[[^\]]*\])?\{[^}]*\}",
          r"\\texttt\{[^}]*\}", r"\b[FA][1-5]\b", r"\b(?:HB|BH)-\w+", r"\bid \d+",
          r"\b(?:Seção|Seções|Capítulo|Tabela|Figura|Quadro|Apêndice)~?\s*[\d.]+"]
 
@@ -166,14 +170,8 @@ def fontes_dos_floats(linhas):
             d = (RESULTADOS / nome).parent
             if d.is_dir():
                 dentro["arquivos"].update(p for p in d.glob("*.csv"))
-        if "\\fonte" in lin:
-            ult = None
-            for caminho in re.findall(r"\\texttt\{([^}]+)\}", lin):
-                caminho = caminho.replace("\\_", "_")
-                p = RESULTADOS / caminho if "/" in caminho else (ult.parent / caminho if ult else None)
-                if p is not None:
-                    dentro["arquivos"].add(p)
-                    ult = p
+        for grupo in re.findall(r"\\fontedados\{([^}]+)\}", lin):
+            dentro["arquivos"].update(RESULTADOS / c for c in grupo.split())
         if re.search(r"\\end\{(table|figure|quadro)\}", lin):
             if dentro["rotulo"]:
                 fontes[dentro["rotulo"]] = {p for p in dentro["arquivos"] if p.exists()}
