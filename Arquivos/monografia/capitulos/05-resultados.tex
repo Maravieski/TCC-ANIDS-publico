@@ -140,6 +140,8 @@ Trocar o oráculo pela segmentação por silêncio ($\tau = 1$~s) não muda o re
 
 Decidir por conexão ou por página e juntar as notas na sessão (eixo A2) fica abaixo de decidir pela sessão inteira (eixo A1) na maior parte dos detectores de uma classe (Tabela~\ref{tab:a2}). O teste separa 21 dos 40 pares A1 contra A2. A exceção é o LOF pela média das páginas, com 96\% no oráculo e 88\% no silêncio, empatado com o A1. Pelo máximo, quase tudo cai, e o teste separa quase todos esses pares. Uma explicação provável, não medida à parte, é que uma única página humana incomum sobe a nota daquela sessão humana e, com ela, o limiar. O RF pega 100\% em todas as formas.
 
+Essa comparação, porém, troca a unidade de decisão e as colunas ao mesmo tempo. O A1 da tabela usa todas as famílias, 87 colunas, entre elas as de estrutura da página (F3); o A2 usa só as 14 colunas de fluxo do CICFlowMeter. A comparação mais próxima com as mesmas colunas é o A1 só com a F5, que resume na sessão essas colunas de fluxo pela média e pelo desvio: nele, LOF, OCSVM e Gaussiano pegam de 0\% a 1\% (Tabela~\ref{tab:familias-res}), contra 47\%, 32\% e 1\% na conexão pela média. Com colunas de fluxo dos dois lados, decidir por conexão não fica abaixo de decidir pela sessão; o que põe o A1 à frente na Tabela~\ref{tab:a2} é a F3, que o A2 não tem. Esta segunda comparação não estava entre as pré-registradas e não passou pelo teste corrigido.
+
 \begin{table}[htb]
 \centering
 \caption{Detecção nos bots da coleta por unidade de decisão (todas as famílias).}
