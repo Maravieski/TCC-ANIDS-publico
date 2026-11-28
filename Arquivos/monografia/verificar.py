@@ -46,7 +46,7 @@ FORA = {"21_fluxos", "23_features", "61_shap"}
 SO_TOPO = {"31_hibridos"}   # só os arquivos da raiz (pares, checagens); o resto são capturas
 MAX_BYTES = 5_000_000
 CAPS = ["00-resumo", "01-introducao", "02-fundamentacao", "03-dados", "04-desenho", "05-resultados",
-        "06-discussao", "07-uso-de-ia", "08-conclusao", "A-video", "B-atalhos"]
+        "06-discussao", "07-conclusao", "08-uso-de-ia", "A-video", "B-atalhos"]
 SAIDA = AQUI / "verificacao.txt"
 
 
@@ -243,7 +243,7 @@ def verifica_numeros(linhas, rel):
 
 PROIBIDOS = [
     (r"—|–|(?<!-)---?(?!-)", "travessão ou meia-risca", set()),
-    (r"\b(?:o|do|pelo|ao|ele|o próprio) autor\b", "\"o autor\" fora do capítulo de IA", {"07-uso-de-ia"}),
+    (r"\b(?:o|do|pelo|ao|ele|o próprio) autor\b", "\"o autor\" fora do capítulo de IA", {"08-uso-de-ia"}),
     (r"reposit[óo]rio|\bcommits?\b|github", "repositório ou commit", set()),
     (r"\bgit\b", "git (pré-registro, 4.6: decisão aberta do repositório público)", set()),
     (r"\bDC\d+|roadmap|protocolo-experimental|dossi[êe]|\bficha\b|hist[óo]rico de sess",
