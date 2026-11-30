@@ -1,8 +1,8 @@
 Verificação automática da monografia (gerado por Arquivos/monografia/verificar.py; não editar à mão)
 
-Resumo: números sem fonte 9; termos proibidos 2; siglas não usadas 0; termos antes da apresentação 0; citações e rótulos 0; pendentes 0; floats fora do lugar 3
+Resumo: números sem fonte 9; termos proibidos 2; siglas não usadas 0; termos antes da apresentação 0; citações e rótulos 0; pendentes 0; floats fora do lugar 2
 
-## 1. Números (301 verificados)
+## 1. Números (306 verificados)
 
 Não achados em nenhuma saída de experimentos/resultados/ (conferir a origem um a um; contagens da coleta e números da literatura são esperados aqui):
   03-dados.tex:10  [3.1 Ambiente de coleta]  1226
@@ -15,8 +15,12 @@ Não achados em nenhuma saída de experimentos/resultados/ (conferir a origem um
   02-fundamentacao.tex:77  [[qua:correlatos]]  2591287
   B-atalhos.tex:8  [[qua:atalhos]]  6070
 
-Achados em alguma saída, mas não nas fontes das tabelas e figuras citadas no mesmo parágrafo (5; podem estar certos, vindo de outra tabela):
+Achados em alguma saída, mas não nas fontes das tabelas e figuras citadas no mesmo parágrafo (9; podem estar certos, vindo de outra tabela):
   05-resultados.tex:13  [5.1 A configuração final]  59 %
+  05-resultados.tex:24  [5.1 A configuração final]  99 %
+  05-resultados.tex:24  [5.1 A configuração final]  0,0002
+  05-resultados.tex:24  [5.1 A configuração final]  0,9791
+  05-resultados.tex:24  [5.1 A configuração final]  0,9789
   05-resultados.tex:108  [5.3.2 Versão bruta e normalizada]  110
   05-resultados.tex:140  [5.3.4 Segmentação]  120
   05-resultados.tex:140  [5.3.4 Segmentação]  0,5
@@ -29,12 +33,12 @@ repositório ou commit: 1
 git (pré-registro, 4.6: decisão aberta do repositório público): 1
   04-desenho.tex:135  ...ação final) foi registrado em controle de versão (git) em 16 de novembro de 2026. Esse registro, anteri...
 
-(Informativo, sem regra decidida: "pegar" e flexões aparecem 61 vezes.)
+(Informativo, sem regra decidida: "pegar" e flexões aparecem 62 vezes.)
 
 ## 3. Siglas
 
 Na lista e não usadas no texto: nenhuma
-No texto e fora da lista (decidir quais são siglas): AdaBoost (1), Benjamini-Hochberg (4), Ledoit-Wolf (5), OBS (1), OFF (1), ON (1), Poli-USP (1), RNNoise (1), XGBoost (1)
+No texto e fora da lista (decidir quais são siglas): nenhuma
 
 ## 4. Primeira ocorrência dos termos do estudo (fora do resumo)
 
@@ -53,7 +57,7 @@ No texto e fora da lista (decidir quais são siglas): AdaBoost (1), Benjamini-Ho
   silêncio/τ: 01-introducao.tex:37 [1.4 Pergunta de pesquisa e objetivo] ...as páginas (lendo o conteúdo ou só pelo silêncio entre pacotes) e quatro detectores trei...
   pré-registro: 01-introducao.tex:45 [1.5 Contribuições] ...fixadas em código antes dos resultados (pré-registro);...
   linha de base: 02-fundamentacao.tex:44 [2.3 Ameaça interna e análise de comportamento] ...usuário, endereço, dispositivo) tem uma linha de base de comportamento, desvios são detectado...
-  versão bruta/normalizada: 03-dados.tex:128 [3.6 Famílias de medidas] ...tariam duas vezes a mesma informação. A versão bruta passou de 101 para 87 colunas e a norma...
+  versão bruta/normalizada: 03-dados.tex:132 [3.6 Famílias de medidas] ...DS clássico (Seção~\ref{sec:eixos}). Na versão bruta a unidade é a conexão TCP, que é a linh...
   variante GL: 03-dados.tex:29 [3.3 Sessões de bot] ...\item \textbf{gama-lognormal (GL)}: em cada página, a espera é sorteada...
   embaralhado: 03-dados.tex:92 [3.5 Exploração do dado bruto, só com humanos] ...mas a própria sessão com os intervalos embaralhados dá quase o mesmo valor (mediana de 0,...
   final mais simples: 04-desenho.tex:147 [4.8 Escolha da configuração final] ...passou a ser o \textit{grupo das 23}. A final mais simples não mudou. Usar a detecção nos HB para...
@@ -65,7 +69,7 @@ No texto e fora da lista (decidir quais são siglas): AdaBoost (1), Benjamini-Ho
 ## 5. Citações e rótulos
 
 Citadas sem entrada no .bib: nenhuma
-No .bib e não citadas: arp2022, axelsson2000, chicco2020, he2009, sokolova2009
+No .bib e não citadas: nenhuma
 \ref sem \label: nenhum
 
 ## 6. Caixas de pendente
@@ -74,7 +78,6 @@ No .bib e não citadas: arp2022, axelsson2000, chicco2020, he2009, sokolova2009
 
 ## 7. Posição de quadros, tabelas e figuras
 
-  fig:pausas: na página 51, 2 páginas depois da primeira menção (página 49)
-  fig:f3: na página 52, 3 páginas depois da primeira menção (página 49)
-  fig:video: página 66, nunca citado no texto
+  fig:pausas: na página 52, 2 páginas depois da primeira menção (página 50)
+  fig:f3: na página 53, 3 páginas depois da primeira menção (página 50)
 Avisos de referência ou citação indefinida no LaTeX: 0
