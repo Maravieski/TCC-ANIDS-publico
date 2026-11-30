@@ -27,6 +27,7 @@ VPS (UTC)                                        Notebook
 | 2c | `02_recorte_bots.py` | VPS | `bot_sessions.jsonl` + pcaps diários | `~/capturas/sessoes/bot_*.pcap` |
 | 3 | `03_qa_recorte.py` | notebook | pcaps em `data/Datasets/sessoes/` + manifesto | relatório de flags no terminal |
 | 4 | `04_run_cicflow.sh` | notebook | pcaps `ok` do manifesto | `data/cicflow_output/*.csv` |
+| 5 | `05_palavras_provas.py` | notebook | `Provas/*.gift` | `experimentos/resultados/05_palavras_provas/palavras.csv` |
 
 Entre o passo 2 e o 3, os pcaps recortados vêm da VPS para `data/Datasets/sessoes/` por `scp` (comando em [docs/referencia-tecnica.md](../docs/referencia-tecnica.md)). O estado atual: 60 sessões humanas e 90 de bot já recortadas e processadas pelo CICFlowMeter. A coleta está encerrada; estes passos só rodam de novo para restaurar dado perdido.
 
@@ -140,6 +141,10 @@ O script só percorre o manifesto humano. Os 90 CSVs de bot (`bot_*.csv`, DC24) 
 Nas sessões unidirecionais (janela do bug, DC8) o 1º pacote do flow é do servidor: `fwd_*` populado, `bwd_*` zerado. Nas bidirecionais (12 humanas e os 90 bots) o 1º pacote é o SYN do cliente, então `fwd` = cliente→servidor. **Qualquer extração nova tem que decidir a direção por flow pela coluna `src_ip`** (`10.0.0.59` = servidor); o `csv_struct()` antigo assumia `fwd` = servidor→cliente sempre e gravava `bytes_s2c` errado nas sessões bidirecionais.
 
 ---
+
+## `05_palavras_provas.py`: palavras de cada prova
+
+Conta as palavras que o aluno lê em cada prova (enunciado e alternativas, cada texto-base uma vez só) a partir dos arquivos GIFT, para o piso físico de leitura do gate (Item 2) e a Seção 3.1 da monografia. Escrito em 30/nov/2026, depois da coleta, porque a contagem original foi feita por um parser que não foi versionado. A recontagem dá 742, 1161 e 1219 palavras (A, B, C) contra 761, 1166 e 1226 da original, só pela regra de separar palavras; o piso muda no máximo 0,07 min e nenhuma decisão do gate muda (ver [gate-qualidade.md](../docs/gate-qualidade.md)).
 
 ## `bots/`: geração das sessões de bot
 
