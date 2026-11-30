@@ -6,7 +6,7 @@ Resumo: números sem fonte 9; termos proibidos 2; siglas não usadas 0; termos a
 
 Não achados em nenhuma saída de experimentos/resultados/ (conferir a origem um a um; contagens da coleta e números da literatura são esperados aqui):
   03-dados.tex:10  [3.1 Ambiente de coleta]  1226
-  04-desenho.tex:141  [4.6 Grade e pré-registro]  147920
+  C-detalhes.tex:34  [11.6 Pré-registro e execução da grade]  147920
   02-fundamentacao.tex:77  [[qua:correlatos]]  3312
   02-fundamentacao.tex:77  [[qua:correlatos]]  438290
   02-fundamentacao.tex:77  [[qua:correlatos]]  1232
@@ -28,14 +28,14 @@ Achados em alguma saída, mas não nas fontes das tabelas e figuras citadas no m
 repositório ou commit: 1
   08-uso-de-ia.tex:6  ...o que roda no terminal e lê e escreve arquivos do repositório. Ao longo do projeto foram usados os modelos Clau...
 git (pré-registro, 4.6: decisão aberta do repositório público): 1
-  04-desenho.tex:141  ...ação final) foi registrado em controle de versão (git) em 16 de novembro de 2026, às 23h07. Esse regist...
+  04-desenho.tex:135  ...ação final) foi registrado em controle de versão (git) em 16 de novembro de 2026. Esse registro, anteri...
 
-(Informativo, sem regra decidida: "pegar" e flexões aparecem 58 vezes.)
+(Informativo, sem regra decidida: "pegar" e flexões aparecem 59 vezes.)
 
 ## 3. Siglas
 
 Na lista e não usadas no texto: nenhuma
-No texto e fora da lista (decidir quais são siglas): AdaBoost (1), Benjamini-Hochberg (4), Ledoit-Wolf (4), OBS (1), OFF (1), ON (1), Poli-USP (1), RNNoise (1), XGBoost (1)
+No texto e fora da lista (decidir quais são siglas): AdaBoost (1), Benjamini-Hochberg (4), Ledoit-Wolf (5), OBS (1), OFF (1), ON (1), Poli-USP (1), RNNoise (1), XGBoost (1)
 
 ## 4. Primeira ocorrência dos termos do estudo (fora do resumo)
 
@@ -48,7 +48,7 @@ No texto e fora da lista (decidir quais são siglas): AdaBoost (1), Benjamini-Ho
   HB: 04-desenho.tex:90 [4.4 Sessões híbridas] ...Espera de bot & HB: sessão humana com as esperas de um bot...
   BH: 04-desenho.tex:89 [4.4 Sessões híbridas] ...Espera humana & humanos reais & BH: sessão de bot com as esperas de um hum...
   atalho: 01-introducao.tex:47 [1.5 Contribuições] ...\item um catálogo de onze atalhos, isto é, diferenças entre humano e bot...
-  grupo das 23: 04-desenho.tex:153 [4.8 Escolha da configuração final] ...nal de maior AUC passou a ser o \textit{grupo das 23}. A final mais simples não mudou. Usar...
+  grupo das 23: 04-desenho.tex:147 [4.8 Escolha da configuração final] ...nal de maior AUC passou a ser o \textit{grupo das 23}. A final mais simples não mudou. Usar...
   cenário realista: 04-desenho.tex:34 [4.1 Métrica] ...O cenário realista se apoia nas ferramentas reais que moti...
   híbrido: 01-introducao.tex:37 [1.4 Pergunta de pesquisa e objetivo] ...gunda metade da pergunta vem de sessões híbridas construídas no nível de pacote, que s...
   silêncio/τ: 01-introducao.tex:37 [1.4 Pergunta de pesquisa e objetivo] ...as páginas (lendo o conteúdo ou só pelo silêncio entre pacotes) e quatro detectores trei...
@@ -57,7 +57,7 @@ No texto e fora da lista (decidir quais são siglas): AdaBoost (1), Benjamini-Ho
   versão bruta/normalizada: 03-dados.tex:128 [3.6 Famílias de medidas] ...tariam duas vezes a mesma informação. A versão bruta passou de 101 para 87 colunas e a norma...
   variante GL: 03-dados.tex:29 [3.3 Sessões de bot] ...\item \textbf{gama-lognormal (GL)}: em cada página, a espera é sorteada...
   embaralhado: 03-dados.tex:92 [3.5 Exploração do dado bruto, só com humanos] ...mas a própria sessão com os intervalos embaralhados dá quase o mesmo valor (mediana de 0,...
-  final mais simples: 04-desenho.tex:153 [4.8 Escolha da configuração final] ...passou a ser o \textit{grupo das 23}. A final mais simples não mudou. Usar a detecção nos HB para...
+  final mais simples: 04-desenho.tex:147 [4.8 Escolha da configuração final] ...passou a ser o \textit{grupo das 23}. A final mais simples não mudou. Usar a detecção nos HB para...
   ferramenta de leitura: não aparece
   tabela de leitura: não aparece
   regra de leitura: não aparece
@@ -75,6 +75,6 @@ No .bib e não citadas: arp2022, axelsson2000, chicco2020, he2009, sokolova2009
 
 ## 7. Posição de quadros, tabelas e figuras
 
-  fig:f3: na página 53, 2 páginas depois da primeira menção (página 51)
-  fig:video: página 68, nunca citado no texto
+  fig:f3: na página 51, 3 páginas depois da primeira menção (página 48)
+  fig:video: página 66, nunca citado no texto
 Avisos de referência ou citação indefinida no LaTeX: 0

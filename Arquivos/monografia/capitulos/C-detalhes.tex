@@ -1,0 +1,44 @@
+% C-detalhes.tex: detalhes de construção e verificação
+
+\chapter{Detalhes de construção e verificação}
+\label{ap:detalhes}
+
+Este apêndice reúne detalhes de construção e as conferências feitas ao longo do estudo. Eles sustentam o que o texto afirma, mas não mudam a leitura dos resultados.
+
+\section{Escala das notas entre partições}
+
+Juntar as notas de modelos de partições diferentes para tirar um limiar (Seção~\ref{sec:validacao}) supõe que eles dão notas na mesma escala. O teste de agrupamento feito só com humanos mediu isso: a distância entre as medianas das partições vai de 0,76 a 0,98 IQR, e a mesma distância com os participantes sorteados de novo entre as partições, mantidas as notas, vai de 0,66 a 0,84. A maior parte vem da composição das partições, e não da escala dos modelos. O limiar juntado foi mantido sem correção, e o fato de ele costumar ser definido por um ou dois modelos de cada \textit{seed} fica declarado.
+
+\section{Covariância do Gaussiano}
+
+Há quatro formas de estimar a covariância no Gaussiano: Ledoit-Wolf, descrita na Seção~\ref{sec:detectores}; só a diagonal, que ignora como as colunas variam juntas; componentes principais, que troca as colunas pelas combinações delas que guardam 95\% da variância; e pseudoinversa, que inverte a covariância amostral mesmo quando ela não é invertível. A principal foi escolhida por uma regra só com humanos: a mediana do alarme falso em humanos novos mais perto de 5\%, com preferência para Ledoit-Wolf se a diferença fosse menor que um ponto percentual. Ficou Ledoit-Wolf, e as outras três rodam como sensibilidade.
+
+\section{Montagem dos pares híbridos}
+
+As fronteiras de página vêm do oráculo. Os pacotes de cada página são deslocados no tempo pela diferença acumulada entre as esperas novas e as originais. Em cada par, uma sessão cede as esperas e a outra cede a estrutura das páginas, que é mantida. Só os 49 humanos que têm exatamente as doze páginas, sem revisita, entram nos pares, porque somar as visitas de quem revisita regularizaria o tempo dessas pessoas e as aproximaria de um bot. Esses 49 humanos são levemente mais regulares que a população.
+
+\section{Checagens do gerador de híbridos}
+
+Antes da comparação, e sem olhar resultado de detecção, o gerador passou por quatro checagens: identidade (reconstruir uma sessão com as próprias esperas devolve o arquivo igual byte a byte, nas 139 sessões que podem ceder a estrutura); fidelidade (a espera medida no híbrido é a da sessão que a cedeu, com erro de 0~µs, e a carga de cada página é a da sessão que cedeu a estrutura); emenda (quantas conexões o deslocamento estica); e ordem (nenhum pacote passa o seguinte da própria conexão). A quarta checagem foi criada depois que a primeira versão do gerador produziu intervalos negativos de até $-60$~s em 4 a 5 dos 21 fluxos de cada HB, um defeito que daria aos detectores um atalho criado pelo próprio gerador. Corrigido o defeito, a checagem dá zero inversões nos 3812 pares.
+
+\section{Três detalhes de construção}
+
+Três detalhes de construção foram decididos antes da comparação. O primeiro é o tráfego de fundo (Seção~\ref{sec:pacote-pagina}), que a análise principal retira, mas que existe na versão de robustez que o mantém (Seção~\ref{sec:atalhos-desenho}). Quando a espera de uma página muda, cada pacote de fundo fica à mesma distância do fim da carga que tinha na sessão original e sai se cair depois do fim da espera nova. É o que faria um bot de navegador que troca de página antes de o salvamento automático disparar: o salvamento não acontece, e a resposta é salva no próprio envio da página.
+
+O segundo é o pedido da página seguinte: os pacotes em que o cliente pede a próxima página andam junto com o redirecionamento que eles provocam.
+
+O terceiro são os pacotes de controle do TCP, que não levam conteúdo (confirmações e fechamentos de conexão), e as conexões que ficam abertas e paradas entre uma página e outra. A regra adotada é que o pacote de controle acompanha a sua conexão, e a conexão parada estica ou encolhe junto com a espera, porque o tempo em que ela fica parada depende de quanto o usuário demora na página. Com isso, cada HB tem sete conexões esticadas em mediana, e 25 das cerca de 25 mil conexões dos HB ficam paradas por mais tempo que o maior caso visto num humano real. Havia duas alternativas: tratar os pacotes de controle como o tráfego de fundo, que sai quando passa da espera nova, ou cortar a conexão na troca de página e transformar o resto dela numa conexão nova. Para saber se a escolha importa, as colunas dos HB gerados com cada alternativa foram comparadas com as da regra adotada, sem detector, pela medida $A$ de \citeonline{vargha2000}: a chance de um valor sorteado de um grupo ser maior que um sorteado do outro, que vale 0,5 quando os grupos não diferem. Colunas de todas as famílias saíram da faixa de 0,44 a 0,56, que é o limite de efeito pequeno, então a escolha importa, e as duas alternativas rodam como sensibilidade dos HB.
+
+\section{Pré-registro e execução da grade}
+
+O registro das regras em controle de versão foi feito em 16 de novembro de 2026, às 23h07. Uma checagem de carga, feita antes do registro e sem rodar detector em valor real, montou as 750 configurações nas tabelas reais e achou um defeito: as configurações do atalho 10 (o primeiro pacote de cada fluxo contado duas vezes pelo CICFlowMeter) levariam os híbridos, que são extraídos sem as colunas desse atalho, com essas colunas vazias, e elas seriam preenchidas com o valor do humano típico. O defeito foi corrigido antes do registro. A grade rodou em cerca de 2~h~15~min com oito processos e gerou 147.920 linhas de métrica.
+
+\section{Desempate pela ordem da lista}
+
+Antes da decisão de tomar o grupo das 23 como final de maior AUC (Seção~\ref{sec:final}), o script que lê os resultados da grade tinha pegado a primeira configuração da lista entre as empatadas, ou seja, a ordem da lista desempatou.
+
+\section{Conferências da leitura por atributo e das camadas}
+
+Com a leitura de todas as configurações empatadas no primeiro lugar (Seção~\ref{sec:shap-desenho}), foram 150 leituras em 52 configurações, 43 sem cópias exatas. A que ficou sem leitura é a melhor LOF no pior caso com híbridos (A2 por página, máximo, versão normalizada): ela pega 6\% com AUC 0,51, e a leitura custaria cerca de 33~h de processador. Nas 42 lidas, a soma das contribuições confere com a nota (erro relativo máximo de $10^{-2}$, num RF, e de até $6 \times 10^{-5}$ nas demais), e a detecção recalculada confere com a da grade.
+
+As notas da análise em camadas (Seção~\ref{sec:res-camadas}) foram refeitas com o mesmo código da grade e conferidas contra ela, com diferença máxima de $4{,}9 \times 10^{-7}$ na detecção.

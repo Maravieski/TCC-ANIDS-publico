@@ -206,7 +206,7 @@ A frase que resume esta seção não se separa em duas: as configurações finai
 \section{Camadas de estrutura e ritmo (exploratória)}
 \label{sec:res-camadas}
 
-Esta análise foi desenhada depois de ver os resultados acima e não troca a configuração final (Seção~\ref{sec:camadas-desenho}). Com 5\% de alarme falso no total, os 23 pares de estrutura e ritmo mantêm 100\% dos bots da coleta e pegam de 14\% a 35\% dos HB na média dos três tipos, contra 4\% a 8\% das finais sozinhas. No HB-GL, a faixa é de 35\% a 68\%. Os humanos acusados ficam entre 3,3\% e 4,8\%, abaixo dos 5\% porque, com 60 humanos, a exigência de cada limiar só anda de uma sessão em uma sessão. Como referência não comparável, 5\% de alarme falso em cada verificação pegaria de 46\% a 64\% dos HB, acusando de 8\% a 10\% dos honestos. As notas desta análise foram refeitas com o mesmo código da grade e conferidas contra ela, com diferença máxima de $4{,}9 \times 10^{-7}$ na detecção.
+Esta análise foi desenhada depois de ver os resultados acima e não troca a configuração final (Seção~\ref{sec:camadas-desenho}). Com 5\% de alarme falso no total, os 23 pares de estrutura e ritmo mantêm 100\% dos bots da coleta e pegam de 14\% a 35\% dos HB na média dos três tipos, contra 4\% a 8\% das finais sozinhas. No HB-GL, a faixa é de 35\% a 68\%. Os humanos acusados ficam entre 3,3\% e 4,8\%, abaixo dos 5\% porque, com 60 humanos, a exigência de cada limiar só anda de uma sessão em uma sessão. Como referência não comparável, 5\% de alarme falso em cada verificação pegaria de 46\% a 64\% dos HB, acusando de 8\% a 10\% dos honestos.
 
 \section{Atalhos e sensibilidades}
 \label{sec:res-atalhos}
@@ -262,7 +262,7 @@ O ritmo entre páginas separa pouco por outro motivo (Figura~\ref{fig:pausas}): 
 \section{Leitura por atributo}
 \label{sec:res-shap}
 
-Das 43 configurações distintas escolhidas para leitura, 42 foram lidas. A soma das contribuições confere com a nota em todas (erro relativo máximo de $10^{-2}$, num RF, e de até $6 \times 10^{-5}$ nas demais), e a detecção recalculada confere com a da grade.
+Das 43 configurações distintas escolhidas para leitura, 42 foram lidas; a conferência das leituras com a grade está no Apêndice~\ref{ap:detalhes}.
 
 \textbf{Grupo das 23.} A F3 fica no topo em todas as configurações e em 100\% das leituras. No LOF e no Gaussiano, uma coluna sozinha, o percentil 10 de bytes por página, leva de 48\% a 52\% do peso e se repete no topo em 100\% das leituras; a F3 leva de 93\% a 100\% do peso mesmo nas configurações com 87 colunas. No OCSVM, o topo alterna entre o percentil 10 e a mediana de bytes por página, que são quase iguais: a coluna se repete em 50\% a 58\% das leituras e a família em 100\%.
 

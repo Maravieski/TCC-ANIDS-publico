@@ -47,7 +47,7 @@ FORA = {"21_fluxos", "23_features", "61_shap"}
 SO_TOPO = {"31_hibridos"}   # só os arquivos da raiz (pares, checagens); o resto são capturas
 MAX_BYTES = 5_000_000
 CAPS = ["00-resumo", "01-introducao", "02-fundamentacao", "03-dados", "04-desenho", "05-resultados",
-        "06-discussao", "07-conclusao", "08-uso-de-ia", "A-video", "B-atalhos"]
+        "06-discussao", "07-conclusao", "08-uso-de-ia", "A-video", "B-atalhos", "C-detalhes"]
 SAIDA = AQUI / "verificacao.txt"
 
 
