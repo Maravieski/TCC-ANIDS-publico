@@ -10,19 +10,33 @@ mediram ou, nas notas, refazem uma rodada da grade com o mesmo código.
                           21_fluxos.py e fronteiras do 20_paginas.py)
   fig_pausas.png          pausa de cada página completa (pausa_carga, a série da F1), humanos
                           e as três variantes de bot (25_testes_pausa/paginas.csv)
+  fig_pausas_humanas.png  pausa das 745 páginas humanas completas em escala linear e em escala log,
+                          com a lognormal ajustada (média e desvio do log, que são o ajuste de máxima
+                          verossimilhança); só humanos, como a exploração da Seção 3.5 (pedida pelo
+                          autor no DC61; mesmo dado do fig_pausas.png)
+  hurst.csv               índice de Hurst (DFA) de cada sessão humana e a mediana do da própria
+                          sessão embaralhada 200 vezes, na série bruta de intervalos entre pacotes do
+                          servidor (P3/P5 da Seção 3.5, DC61; a figura foi testada e descartada pelo
+                          autor, só os números entram no texto). Refaz a conta do
+                          22_eda_bruta.ipynb (mesmas funções do 23_features.py, mesmo mínimo de 32 do
+                          R2, mesma semente e mesma ordem de sorteios) nas duas versões do corte, porque
+                          a exploração foi feita antes da retirada do tráfego de fundo
+                          (corte_com_fundo, reproduz os números do notebook); o texto usa o
+                          corte sem fundo, o dado principal (autor, DC61), e o resumo traz as duas
   fig_notas.png           notas fora da amostra da configuração id 11 (primeira do grupo das
                           23: LOF, F3, versão bruta, oráculo) na seed 0, com o limiar; sessões da
                           coleta e os três HB. As notas vêm do grade.uma_rodada, e o script confere
                           a detecção contra a metricas.csv da grade.
 
 Saídas em experimentos/resultados/65_figuras_monografia/: as três figuras e os CSVs com os
-pontos desenhados (linha_do_tempo.csv e linha_do_tempo_paginas.csv, pausas.csv, notas.csv) e resumo.csv com os números que
+pontos desenhados (linha_do_tempo.csv e linha_do_tempo_paginas.csv, pausas.csv, notas.csv, hurst.csv; a fig_pausas_humanas usa o pausas.csv) e resumo.csv com os números que
 o texto cita.
 
 Rodar: python experimentos/65_figuras_monografia.py
 """
 
 import importlib.util
+from math import erf, sqrt
 
 import matplotlib
 
@@ -32,6 +46,10 @@ import numpy as np
 import pandas as pd
 
 import comum
+
+_spec23 = importlib.util.spec_from_file_location("f23", comum.RAIZ / "experimentos" / "23_features.py")
+f23 = importlib.util.module_from_spec(_spec23)
+_spec23.loader.exec_module(f23)
 
 _spec = importlib.util.spec_from_file_location("grade", comum.RAIZ / "experimentos" / "50_grade.py")
 grade = importlib.util.module_from_spec(_spec)
@@ -115,6 +133,68 @@ def pausas():
     return res
 
 
+def pausas_humanas():
+    p = pd.read_csv(comum.DIR_RESULTADOS / "25_testes_pausa" / "paginas.csv")
+    x = p.loc[p["tipo"] == "humano", "pausa_carga"].to_numpy()
+    mu, sigma = np.log(x).mean(), np.log(x).std()
+    fig, (esq, dir_) = plt.subplots(1, 2, figsize=(6.3, 2.6))
+    esq.hist(x, bins=np.linspace(0, x.max() * 1.02, 45), color=CORES["humano"], alpha=0.55)
+    esq.set(xlabel="pausa da página (s)", ylabel="páginas", title="escala linear")
+    bordas = np.logspace(np.log10(x.min() * 0.95), np.log10(x.max() * 1.05), 35)
+    dir_.hist(x, bins=bordas, color=CORES["humano"], alpha=0.55, label="745 páginas humanas")
+    # densidade da lognormal convertida em páginas por classe: n * P(classe)
+    cdf = lambda v: 0.5 * (1 + np.vectorize(erf)((np.log(v) - mu) / (sigma * sqrt(2))))
+    centros = np.sqrt(bordas[:-1] * bordas[1:])
+    dir_.plot(centros, len(x) * (cdf(bordas[1:]) - cdf(bordas[:-1])), color="#2a78d6", linewidth=1.6,
+              label="lognormal ajustada")
+    dir_.set_xscale("log")
+    dir_.set_xticks([1, 3, 10, 30, 100, 300, 1000], ["1", "3", "10", "30", "100", "300", "1000"])
+    dir_.set(xlabel="pausa da página (s, escala log)", title="escala log")
+    dir_.legend(frameon=False, fontsize=7)
+    for ax in (esq, dir_):
+        ax.grid(axis="y", color="#e6e8eb", linewidth=0.6)
+        ax.title.set_fontsize(9)
+    fig.tight_layout()
+    fig.savefig(DIR_SAIDA / "fig_pausas_humanas.png", bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    return {"pausas_humanas_n": len(x), "pausas_humanas_mediana": round(float(np.median(x)), 1),
+            "pausas_humanas_p90": round(float(np.quantile(x, .9)), 1), "pausas_humanas_max": round(float(x.max()), 1),
+            "pausas_humanas_log_media": round(float(mu), 3), "pausas_humanas_log_desvio": round(float(sigma), 3)}
+
+
+def hurst():
+    """Hurst real contra embaralhado, como no 22_eda_bruta.ipynb (célula da P3/P5); só números, sem figura."""
+    n_min, f23.HURST_N_MIN = f23.HURST_N_MIN, 32  # a exploração rodou antes da decisão de 96 (DC49)
+    cat = comum.catalogo()
+    hum = cat[cat["tipo"] == "humano"].index
+    pag = pd.read_csv(comum.DIR_RESULTADOS / "20_paginas" / "paginas.csv")
+    linhas, res = [], {}
+    for versao in ("corte_com_fundo", "corte"):
+        rng = np.random.default_rng(0)
+        for s in hum:
+            t, nb, _ = f23.pacotes_s2c(comum.DIR_FLUXOS / "pcap" / versao / f"{s}.pcap")
+            peds = f23.pedacos(pag[(pag["sessao"] == s) & pag["no_corte"]].sort_values("k"))
+            for trat, tt in (("bruta", t), ("normalizada", t[nb > 0])):
+                x = f23.intervalos(tt, peds)
+                emb = [rng.permutation(x) for _ in range(200)]  # sorteia as duas para manter a sequência do notebook
+                if trat == "bruta":
+                    d_e = np.array([f23.hurst_dfa(v) for v in emb])
+                    linhas.append(dict(versao=versao, sessao=s, n=len(x), dfa=f23.hurst_dfa(x),
+                                       dfa_emb=np.nanmedian(d_e), dfa_e975=np.nanquantile(d_e, .975)))
+    f23.HURST_N_MIN = n_min
+    h = pd.DataFrame(linhas)
+    h["acima_p975"] = h["dfa"] > h["dfa_e975"]
+    h.to_csv(DIR_SAIDA / "hurst.csv", index=False)
+    for versao, g in h.groupby("versao"):
+        res |= {f"hurst_{versao}_n": len(g), f"hurst_{versao}_acima_05": int((g["dfa"] > .5).sum()),
+                f"hurst_{versao}_mediana": round(float(g["dfa"].median()), 2),
+                f"hurst_{versao}_mediana_emb": round(float(g["dfa_emb"].median()), 2),
+                f"hurst_{versao}_acima_p975": int(g["acima_p975"].sum()),
+                f"hurst_{versao}_emb_min": round(float(g["dfa_emb"].min()), 2),
+                f"hurst_{versao}_emb_max": round(float(g["dfa_emb"].max()), 2)}
+    return res
+
+
 def notas():
     cfg = {c["id"]: c for c in comum.configuracoes()}
     c = cfg[CONFIG_NOTAS]
@@ -170,7 +250,7 @@ def notas():
 
 def main():
     DIR_SAIDA.mkdir(parents=True, exist_ok=True)
-    res = {**linha_do_tempo(), **pausas(), **notas()}
+    res = {**linha_do_tempo(), **pausas(), **pausas_humanas(), **hurst(), **notas()}
     pd.Series(res, name="valor").rename_axis("medida").to_csv(DIR_SAIDA / "resumo.csv")
     for k, v in res.items():
         print(f"{k}: {v}")
