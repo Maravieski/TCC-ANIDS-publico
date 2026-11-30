@@ -1,0 +1,11 @@
+id,detector,versao,auc_min,auc_max,deteccao_realista
+20,IF,bruta,0.924,0.93,0.45
+85,IF,normalizada,0.478,0.557,0.0
+21,LOF,bruta,0.903,0.91,0.009
+86,LOF,normalizada,0.634,0.673,0.0
+22,OCSVM,bruta,0.886,0.897,0.0
+87,OCSVM,normalizada,0.776,0.781,0.0
+23,Gaussiano,bruta,0.889,0.897,0.0
+88,Gaussiano,normalizada,0.769,0.79,0.0
+24,RF,bruta,1.0,1.0,0.999
+89,RF,normalizada,1.0,1.0,1.0

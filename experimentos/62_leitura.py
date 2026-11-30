@@ -168,6 +168,7 @@ def main():
     print(f"tabelas da dose 1 em {DIR_SAIDA.relative_to(comum.RAIZ)}/")
     dose2(c, det, real)
     dose2_hb(c, det, auc, real)
+    dose2_f5(c, det, auc, real)
     dose3(c, real)
 
 
@@ -279,6 +280,23 @@ def dose2(c, det, real):
         lin.append({"Unidade": nome, **{NOMES_DET[d]: pct(real[int(x.loc[x["detector"] == d, "id"].iloc[0])]) for d in dets}})
     tabela_tex(pd.DataFrame(lin), "dose2_a2", "lrrrrr")
     print(f"tabelas da dose 2 em {DIR_SAIDA.relative_to(comum.RAIZ)}/")
+
+
+def dose2_f5(c, det, auc, real):
+    """F5 sozinha (A1, oráculo, núcleo): AUC nas três variantes da coleta e detecção no
+    realista, por detector e versão. Mostra que a AUC perto de 0,9 dos detectores por
+    distância convive com detecção perto de zero a 5% de alarme falso (monografia, 5.7).
+    Acrescentado em 30/nov/2026; só lê a grade."""
+    nuc = c[(c["nome"] == "nucleo") & (c["eixo"] == "A1") & (c["segmentacao"] == "oraculo") & (c["rotulo"] == "F5")]
+    lin = []
+    for d in comum.DETECTORES + (comum.SUPERVISIONADO,):
+        for trat in ("bruta", "normalizada"):
+            i = int(nuc[(nuc["detector"] == d) & (nuc["tratamento"] == trat)]["id"].iloc[0])
+            a = auc.loc[i, list(comum.VARIANTES)]
+            lin.append({"id": i, "detector": NOMES_DET[d], "versao": trat,
+                        "auc_min": round(float(a.min()), 3), "auc_max": round(float(a.max()), 3),
+                        "deteccao_realista": round(float(real[i]), 3)})
+    pd.DataFrame(lin).to_csv(DIR_SAIDA / "dose2_f5.csv", index=False)
 
 
 def dose2_hb(c, det, auc, real):
