@@ -1,8 +1,16 @@
 # Dependências da camada de experimentos (experimentos/) e da implementação final (scripts/6x).
-# Versões fixas para a execução ser reproduzível (protocolo §6). Testado com Python 3.12.3.
+# Versões fixas para a execução ser reproduzível (protocolo §6). Testado com Python 3.12.3 e 3.12.13.
 #
 #   python3 -m venv .venv
 #   .venv/bin/pip install -r requirements.txt
+#
+# Se o Python do sistema não for 3.12 (em 30/nov/2026 o sistema passou para 3.14 e a
+# .venv antiga quebrou), criar com o uv, que baixa o 3.12:
+#
+#   uv venv --python 3.12 .venv
+#   uv pip install --python .venv/bin/python -r requirements.txt
+#
+# A .venv recriada assim (3.12.13) reproduziu byte a byte as saídas do 62_leitura.py.
 #
 # A coleta (scripts/0x, scripts/bots/) roda na VPS e não depende deste arquivo.
 
