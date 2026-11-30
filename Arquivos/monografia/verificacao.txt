@@ -1,11 +1,10 @@
 Verificação automática da monografia (gerado por Arquivos/monografia/verificar.py; não editar à mão)
 
-Resumo: números sem fonte 9; termos proibidos 2; siglas não usadas 0; termos antes da apresentação 0; citações e rótulos 0; pendentes 0; floats fora do lugar 2
+Resumo: números sem fonte 8; termos proibidos 2; siglas não usadas 0; termos antes da apresentação 0; citações e rótulos 0; pendentes 0; floats fora do lugar 2
 
-## 1. Números (306 verificados)
+## 1. Números (307 verificados)
 
 Não achados em nenhuma saída de experimentos/resultados/ (conferir a origem um a um; contagens da coleta e números da literatura são esperados aqui):
-  03-dados.tex:10  [3.1 Ambiente de coleta]  1226
   C-detalhes.tex:34  [11.6 Pré-registro e execução da grade]  147920
   02-fundamentacao.tex:77  [[qua:correlatos]]  3312
   02-fundamentacao.tex:77  [[qua:correlatos]]  438290
