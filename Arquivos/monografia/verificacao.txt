@@ -1,6 +1,6 @@
 Verificação automática da monografia (gerado por Arquivos/monografia/verificar.py; não editar à mão)
 
-Resumo: números sem fonte 8; termos proibidos 2; siglas não usadas 0; termos antes da apresentação 0; citações e rótulos 0; pendentes 0; floats fora do lugar 2
+Resumo: números sem fonte 8; termos proibidos 0; siglas não usadas 0; termos antes da apresentação 0; citações e rótulos 0; pendentes 0; floats fora do lugar 2
 
 ## 1. Números (309 verificados)
 
@@ -27,10 +27,7 @@ Achados em alguma saída, mas não nas fontes das tabelas e figuras citadas no m
 
 ## 2. Termos proibidos pelas decisões de redação
 
-git (pré-registro, 4.6: decisão aberta do repositório público): 1
-  04-desenho.tex:135  ...ação final) foi registrado em controle de versão (git) em 16 de novembro de 2026. A data desse registro...
-"ferramenta real" no singular: 1
-  00-resumo.tex:4  ...amenta observado fora do laboratório, mas nenhuma ferramenta real foi testada; o resultado mostra ainda o limite do...
+nenhum
 
 (Informativo, sem regra decidida: "pegar" e flexões aparecem 63 vezes.)
 
