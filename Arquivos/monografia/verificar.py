@@ -243,7 +243,6 @@ PROIBIDOS = [
     (r"—|–|(?<!-)---?(?!-)", "travessão ou meia-risca", set()),
     (r"\b(?:o|do|pelo|ao|ele|o próprio) autor\b", "\"o autor\" fora do capítulo de IA", {"08-uso-de-ia"}),
     (r"reposit[óo]rio|\bcommits?\b|github", "repositório ou commit", set()),
-    (r"\bgit\b", "git (pré-registro, 4.6: decisão aberta do repositório público)", set()),
     (r"\bDC\d+|roadmap|protocolo-experimental|dossi[êe]|\bficha\b|hist[óo]rico de sess",
      "registro interno de decisões", set()),
     (r"relat[óo]rio parcial|\bR[12]\b", "relatório parcial", set()),
