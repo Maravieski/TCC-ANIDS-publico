@@ -31,7 +31,7 @@ O terceiro são os pacotes de controle do TCP, que não levam conteúdo (confirm
 
 \section{Pré-registro e execução da grade}
 
-O registro das regras em controle de versão foi feito em 16 de novembro de 2026, às 23h07. Uma checagem de carga, feita antes do registro e sem rodar detector em valor real, montou as 750 configurações nas tabelas reais e achou um defeito: as configurações do atalho 10 (o primeiro pacote de cada fluxo contado duas vezes pelo CICFlowMeter) levariam os híbridos, que são extraídos sem as colunas desse atalho, com essas colunas vazias, e elas seriam preenchidas com o valor do humano típico. O defeito foi corrigido antes do registro. A grade rodou em cerca de 2~h~15~min com oito processos e gerou 147.920 linhas de métrica.
+O registro das regras em controle de versão foi feito em 16 de novembro de 2026, às 23h07. Uma checagem de carga, feita antes do registro e sem rodar detector em valor real, montou as 750 configurações nas tabelas reais e achou um defeito nas configurações do atalho 10 (o primeiro pacote de cada fluxo contado duas vezes pelo CICFlowMeter). Os híbridos são extraídos sem as colunas desse atalho, então nessas configurações eles entrariam com as colunas vazias, que seriam preenchidas com o valor do humano típico. O defeito foi corrigido antes do registro. A grade rodou em cerca de 2~h~15~min com oito processos e gerou 147.920 linhas de métrica.
 
 \section{Desempate pela ordem da lista}
 

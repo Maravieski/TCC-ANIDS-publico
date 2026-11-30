@@ -31,7 +31,7 @@ Realista & 0,25 & 0,75 & 0 \\
 \fonte{Elaboração própria.}
 \end{table}
 
-O cenário realista se apoia nas ferramentas reais que motivaram o estudo (Capítulo~\ref{cap:introducao}): são clientes HTTP com espera configurável e aleatoriedade simples. Se a espera for um sorteio uniforme de pontos dentro de um tempo total fixo, os intervalos têm a distribuição de um processo de Poisson condicionado ao total; se for uniforme por passo, o coeficiente de variação fica entre o do constante e o do Poisson. Nos dois casos, as variantes constante e Poisson cercam o caso real. A variante GL fica fora do realista e é lida à parte, como bot adversarial: um bot mais sofisticado que o observado fora do laboratório. A sensibilidade a essa escolha é medida com um cenário realista que mantém o GL com peso 0,1 (constante 0,2, Poisson 0,7 e GL 0,1).
+O cenário realista se apoia nas ferramentas reais que motivaram o estudo (Capítulo~\ref{cap:introducao}): são clientes HTTP com espera configurável e aleatoriedade simples. Há duas formas simples de uma ferramenta dessas sortear as esperas. Se ela sorteia os momentos das ações ao acaso dentro de um tempo total fixo, os intervalos se comportam como os de um processo de Poisson com o mesmo tempo total; se sorteia cada espera de forma uniforme, a variação dos intervalos fica entre a do bot constante e a do Poisson. Nos dois casos, as variantes constante e Poisson cercam o caso real. A variante GL fica fora do realista e é lida à parte, como bot adversarial: um bot mais sofisticado que o observado fora do laboratório. A sensibilidade a essa escolha é medida com um cenário realista que mantém o GL com peso 0,1 (constante 0,2, Poisson 0,7 e GL 0,1).
 
 \section{Validação}
 \label{sec:validacao}
@@ -60,7 +60,7 @@ Juntar as notas de modelos de partições diferentes para tirar um limiar supõe
 
 Os detectores de uma classe são IF, LOF, OCSVM e Gaussiano (Seção~\ref{sec:detectores}), todos com os hiperparâmetros padrão da biblioteca. Com 60 humanos, ajustar hiperparâmetros seria ajustar a própria comparação; a comparação é, portanto, entre detectores com valores padrão, e não entre o melhor ajuste de cada um. O Random Forest entra como referência supervisionada: treina com humanos e com duas variantes de bot e é avaliado na terceira, pela regra da variante de fora (Seção~\ref{sec:validacao}).
 
-Antes do detector, as medidas de escala positiva (tempos, bytes, contagens, taxas) passam por logaritmo natural; razões e índices ficam como estão. Valores indefinidos recebem a mediana dos humanos de treino, e todas as colunas são padronizadas com os humanos de treino. Essa preparação foi validada só com humanos: o logaritmo reduz a assimetria na maioria das colunas de todas as famílias, e o alarme falso em humanos novos fica entre 4,3\% e 9,3\%, sem que nenhuma alternativa testada se aproximasse mais de 5\% pela regra fixada antes.
+Antes do detector, as medidas de escala positiva (tempos, bytes, contagens, taxas) passam por logaritmo natural; razões e índices ficam como estão. Valores indefinidos recebem a mediana dos humanos de treino, e todas as colunas são padronizadas com os humanos de treino. Essa preparação foi validada só com humanos: o logaritmo reduz a assimetria na maioria das colunas de todas as famílias, e o alarme falso em humanos novos fica entre 4,3\% e 9,3\%. Nenhuma das alternativas testadas chegou mais perto de 5\%, pela regra fixada antes.
 
 O Gaussiano precisa estimar como as colunas variam juntas (a covariância). Das quatro formas de fazer isso, a principal foi escolhida por uma regra só com humanos e ficou Ledoit-Wolf, descrita na Seção~\ref{sec:detectores}; as outras três rodam como sensibilidade e estão no Apêndice~\ref{ap:detalhes}.
 
@@ -93,7 +93,7 @@ Espera de bot & HB: sessão humana com as esperas de um bot (constante, Poisson 
 \fonte{Elaboração própria.}
 \end{table}
 
-Um detector que pega o HB e não o BH usa o ritmo; o contrário, a estrutura. O HB é o substituto do bot que usa navegador automatizado com esperas de bot, que a coleta não tem. Há ainda o \textit{embaralhado}, uma sessão humana com as esperas de outro humano: se ele for marcado, o detector usa algo além da distribuição dos tempos, como a ordem das pausas.
+Um detector que pega o HB e não o BH usa o ritmo; um que pega o BH e não o HB usa a estrutura. O HB é o substituto do bot que usa navegador automatizado com esperas de bot, que a coleta não tem. Há ainda o \textit{embaralhado}, uma sessão humana com as esperas de outro humano: se ele for marcado, o detector usa algo além da distribuição dos tempos, como a ordem das pausas.
 
 \textbf{Construção.} Os híbridos são gerados no nível de pacote, como novas capturas, e não editando medidas, seguindo a distinção de \citeonline{pierazzi2020} entre ataque no espaço do problema e no espaço de atributos. Os pacotes de cada página são deslocados no tempo para que a sessão passe a ter as esperas novas, o conteúdo de cada página fica idêntico, e a captura híbrida passa pelo mesmo caminho das reais (recorte, CICFlowMeter, famílias). No HB, as esperas vêm da captura de um bot da coleta. Os pares usam só os 49 humanos que passaram pelas doze páginas sem revisitar nenhuma e são formados dentro da mesma prova e só entre sessões da partição de teste, para o modelo nunca avaliar um híbrido feito de alguém que viu no treino. São 3812 pares (1470 BH, 490 de cada tipo de HB e 872 embaralhados). Os híbridos nunca entram no treino de nenhum detector, nem do supervisionado.
 
@@ -123,11 +123,11 @@ Cada configuração tem três resultados: sem híbridos, com híbridos (variante
 \section{Atalhos}
 \label{sec:atalhos-desenho}
 
-Um atalho, neste estudo, é uma diferença entre humano e bot que vem da coleta, da ferramenta ou da implementação do bot, e não do comportamento que se quer medir. Um bot real não a teria, ou a apagaria de graça. Um detector que se apoia num atalho vai bem no dado coletado e falha no cenário real \cite{geirhos2020}. O catálogo completo, com onze itens, está no Apêndice~\ref{ap:atalhos}.
+Um atalho, neste estudo, é uma diferença entre humano e bot que vem da coleta, da ferramenta ou da implementação do bot, e não do comportamento que se quer medir. Um bot fora do laboratório não a teria, ou poderia apagá-la sem esforço. Um detector que se apoia num atalho vai bem no dado coletado e falha no cenário real \cite{geirhos2020}. O catálogo completo, com onze itens, está no Apêndice~\ref{ap:atalhos}.
 
 A regra adotada foi: todo atalho fechado guarda a versão do dado que o contém e um jeito de mostrar que ele existia. Quando uma contagem basta, a prova é descritiva, sem detector. Quando é preciso medir o efeito no detector, a versão com o atalho entra na comparação como robustez. Atalho que não dá para fechar é medido ou declarado. Dois deles não podem ser fechados sem coleta nova: o \texttt{Connection: close} (atalho 6), medido pela comparação entre as versões bruta e normalizada, e a estrutura de cliente HTTP sem navegador (atalho 7), medida pelos híbridos.
 
-As versões com atalho e as sensibilidades de limiar mudam uma coisa só em relação ao núcleo, com todas as famílias e com as famílias afetadas, nos cinco detectores e nas duas versões: 120 configurações de atalho (atalhos 2, 3, 5, 9, 10, 11 e o tráfego de fundo) e 190 de sensibilidade ($X$ = 2 e 5~s; $\tau$ = 0,5, 2, 3, 5 e 10~s). Os valores principais foram fixados antes, só com humanos; se a conclusão mudar com outro limiar, isso é resultado a relatar, e não motivo para trocar o valor.
+Cada versão com atalho e cada sensibilidade de limiar muda uma coisa só em relação ao núcleo. Elas rodam com todas as famílias e com as famílias afetadas, nos cinco detectores e nas duas versões, o que dá 120 configurações de atalho (atalhos 2, 3, 5, 9, 10, 11 e o tráfego de fundo) e 190 de sensibilidade ($X$ = 2 e 5~s; $\tau$ = 0,5, 2, 3, 5 e 10~s). Os valores principais foram fixados antes, só com humanos; se a conclusão mudar com outro limiar, isso é resultado a relatar, e não motivo para trocar o valor.
 
 \section{Grade e pré-registro}
 \label{sec:preregistro}
@@ -149,7 +149,7 @@ A regra de escolha foi fixada no pré-registro. Concorrem só as configurações
 \section{Leitura por atributo}
 \label{sec:shap-desenho}
 
-O SHAP \cite{lundberg2017} entra só como leitura, depois da grade, nas configurações mais bem colocadas de cada detector, em cada cenário e em cada resultado, e no Random Forest. Cada sessão é explicada pelo modelo da partição em que ficou no teste, contra os humanos de treino daquela partição. A leitura é descritiva e declarada exploratória: para cada configuração, a ordem das colunas e das famílias pela média do valor absoluto do SHAP nas sessões de bot e a fração das 100 leituras (5 partições $\times$ 20 \textit{seeds}) em que a coluna e a família do topo se repetem. Não há regra que declare um detector ``apoiado em atalho''; as afirmações sobre atalhos vêm da grade.
+O SHAP \cite{lundberg2017} entra só como leitura, depois da grade, nas configurações mais bem colocadas de cada detector, em cada cenário e em cada resultado, e no Random Forest. Cada sessão é explicada pelo modelo da partição em que ficou no teste, contra os humanos de treino daquela partição. A leitura é descritiva e declarada exploratória. Para cada configuração, ela ordena as colunas e as famílias pelo peso médio que o SHAP dá a cada uma nas sessões de bot (o valor absoluto da contribuição), e conta em quantas das 100 leituras (5 partições $\times$ 20 \textit{seeds}) a mesma coluna e a mesma família ficam no topo. Não há regra que declare um detector ``apoiado em atalho''; as afirmações sobre atalhos vêm da grade.
 
 \textbf{Alterado depois dos resultados.} Pela mesma lógica do grupo das 23, quando várias configurações empatavam no primeiro lugar de um detector, cenário e resultado, todas foram lidas, e não só a primeira. Só uma ficou sem leitura, por custo, e ela pega no nível do acaso (Apêndice~\ref{ap:detalhes}).
 
