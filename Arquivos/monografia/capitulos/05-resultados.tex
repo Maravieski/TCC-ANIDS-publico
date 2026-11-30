@@ -44,11 +44,11 @@ O teste corrigido é exigente com este tamanho de dado: ele não separa a melhor
 
 \section{Fora da disputa: Random Forest e atributo único}
 
-As configurações fora da disputa servem de régua para as candidatas. O Random Forest mostra o que muda quando o treino tem exemplos de bots, e as linhas de base de uma coluna mostram quanto do resultado já está numa medida só (Tabela~\ref{tab:fora}).
+As configurações fora da disputa servem de régua para as candidatas. O Random Forest mostra o que muda quando o treino tem exemplos de bots, e os detectores de atributo único mostram quanto do resultado já está numa medida só (Tabela~\ref{tab:fora}).
 
 O Random Forest pega 100\% dos bots da coleta em 42 das suas 50 configurações, o mesmo teto dos detectores treinados só com humanos. Contra estes bots, ter exemplos de fraude no treino não acrescenta detecção.
 
-Entre as linhas de base, a que chega a 100\% é uma coluna de estrutura, a mediana de bytes por página (família F3); das sete colunas da lista fixada antes, é a única. O detector que escolhe a coluna pelo próprio dado também chega a 100\% nas 12 configurações, escolhendo colunas da mesma família (pacotes ou bytes por página). Isso localiza o sinal: contra os bots da coleta desta coleta, a separação está concentrada na estrutura de cada página e é forte o bastante para uma coluna sozinha capturá-la. Essa estrutura é a de um cliente HTTP sem navegador. Quando a estrutura é a de um navegador, como no HB, a mesma coluna pega 6\%, no nível do alarme falso, e a melhor configuração do Random Forest, de 4\% a 5\% (Seção~\ref{sec:res-hb}).
+Entre os detectores de atributo único, o que chega a 100\% usa uma coluna de estrutura, a mediana de bytes por página (família F3); das sete colunas da lista fixada antes, é a única. O detector que escolhe a coluna pelo próprio dado também chega a 100\% nas 12 configurações, escolhendo colunas da mesma família (pacotes ou bytes por página). Isso localiza o sinal: contra os bots da coleta desta coleta, a separação está concentrada na estrutura de cada página e é forte o bastante para uma coluna sozinha capturá-la. Essa estrutura é a de um cliente HTTP sem navegador. Quando a estrutura é a de um navegador, como no HB, a mesma coluna pega 6\%, no nível do alarme falso, e a melhor configuração do Random Forest, de 4\% a 5\% (Seção~\ref{sec:res-hb}).
 
 \begin{table}[htb]
 \centering
