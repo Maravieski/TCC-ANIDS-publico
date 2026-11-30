@@ -20,6 +20,8 @@ conta as colunas escolhidas pelo seletor do melhor atributo único, citado na 5.
 Rodar: python experimentos/62_leitura.py
 """
 
+import re
+
 import numpy as np
 import pandas as pd
 
@@ -57,12 +59,20 @@ def dec(x, n=3):
     return "" if pd.isna(x) else f"{x:.{n}f}".replace(".", ",")
 
 
+def maiuscula(celula):
+    """Célula de texto começa com maiúscula na tabela da monografia (autor, DC61); o
+    cabeçalho "id" fica como o texto se refere às configurações ("id 11"), e símbolo grego
+    (τ = 1 s) também, porque é notação e não palavra. O CSV não muda."""
+    c = str(celula)
+    return c[0].upper() + c[1:] if re.match(r"[a-zà-ÿ]", c[:1]) and c != "id" else c
+
+
 def tabela_tex(df, nome, alinhamento, cabecalho=None):
     """Tabular simples (booktabs) com o cabeçalho das colunas do DataFrame, ou com
     `cabecalho` (lista de células LaTeX) quando o rótulo da monografia é mais longo."""
     linhas = [r"\begin{tabular}{" + alinhamento + "}", r"\toprule",
-              " & ".join(cabecalho or df.columns) + r" \\", r"\midrule"]
-    linhas += [" & ".join(str(v).replace("_", r"\_") for v in r) + r" \\" for r in df.itertuples(index=False)]
+              " & ".join(maiuscula(c) for c in (cabecalho or df.columns)) + r" \\", r"\midrule"]
+    linhas += [" & ".join(maiuscula(v).replace("_", r"\_") for v in r) + r" \\" for r in df.itertuples(index=False)]
     linhas += [r"\bottomrule", r"\end{tabular}"]
     (DIR_SAIDA / f"{nome}.tex").write_text("\n".join(linhas) + "\n")
     df.to_csv(DIR_SAIDA / f"{nome}.csv", index=False)
@@ -340,7 +350,7 @@ def dose2_hb(c, det, auc, real):
 # contra normalizada (dose2_versoes) e o 7 são os híbridos (dose2_quem_pega, dose2_hb).
 # ---------------------------------------------------------------------------
 
-NOMES_ATALHO = {"atalho2": "2: tráfego de antes da prova", "atalho3": "3: página de resumo",
+NOMES_ATALHO = {"atalho2": "2: tráfego de antes da prova", "atalho3": "3: página de confirmação",
                 "atalho5": "5: pacotes vazios na segmentação", "atalho9": "9: pausa do último pacote",
                 "fundo": "9: tráfego de fundo", "atalho10": "10: primeiro pacote contado duas vezes",
                 "atalho11": "11: colunas de \\textit{bulk}", "x2": "X = 2 s", "x5": "X = 5 s",
