@@ -11,20 +11,20 @@
 \begin{tikzpicture}[
   node distance=5mm and 7mm,
   etapa/.style={draw=black!55, rounded corners=2pt, fill=black!4, align=center, text width=27mm,
-                minimum height=11mm, inner sep=3pt},
+                minimum height=11mm, inner sep=3pt, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
   escolha/.style={etapa, fill=blue!7, draw=blue!45!black},
   seta/.style={-{Latex[length=2mm]}, black!65, line width=0.6pt}]
   % coluna 1: da captura às capturas recortadas
   \node[etapa] (cap) {Captura na rede\\do servidor};
-  \node[etapa, below=of cap] (rec) {Recorte: só a\\tentativa, sem resumo\\e sem tráfego de fundo};
+  \node[etapa, below=of cap] (rec) {Recorte: só a tentativa, sem a página de confirmação e sem tráfego de fundo};
   % coluna 2: os dois caminhos de medida
-  \node[escolha, right=of rec, yshift=9mm] (seg) {Páginas: oráculo\\ou silêncio ($\tau$)};
-  \node[escolha, right=of rec, yshift=-9mm] (cic) {CICFlowMeter:\\uma linha\\por conexão};
+  \node[escolha, right=of rec, yshift=9mm] (seg) {Divisão em páginas: pelo conteúdo ou pelas pausas do tráfego};
+  \node[escolha, right=of rec, yshift=-9mm] (cic) {CICFlowMeter: estatísticas de cada conexão};
   % coluna 3: medidas
-  \node[escolha, right=of seg] (fam) {Famílias F1 a F4\\(ritmo, estrutura,\\volume)};
-  \node[escolha, right=of cic] (f5) {F5 por sessão,\\ou cada conexão\\separada};
+  \node[escolha, right=of seg] (fam) {Medidas da sessão: ritmo, estrutura e volume das páginas};
+  \node[escolha, right=of cic] (f5) {Medidas das conexões: resumidas na sessão ou uma a uma};
   % coluna 4: decisão
-  \node[escolha, right=of fam, yshift=-9mm] (det) {Detector treinado\\só com humanos:\\uma nota por sessão\\(ou por conexão,\\juntada na sessão)};
+  \node[escolha, right=of fam, yshift=-9mm] (det) {Detector treinado só com humanos: uma nota por sessão (ou por conexão, combinadas numa nota da sessão)};
   \node[etapa, below=of det] (lim) {Limiar: no máximo\\5\% dos humanos\\acima};
   \node[etapa, below=of lim] (dec) {Sessão acusada\\ou não};
   \draw[seta] (cap) -- (rec);
