@@ -2,7 +2,7 @@ Verificação automática da monografia (gerado por Arquivos/monografia/verifica
 
 Resumo: números sem fonte 8; termos proibidos 2; siglas não usadas 0; termos antes da apresentação 0; citações e rótulos 0; pendentes 0; floats fora do lugar 2
 
-## 1. Números (307 verificados)
+## 1. Números (309 verificados)
 
 Não achados em nenhuma saída de experimentos/resultados/ (conferir a origem um a um; contagens da coleta e números da literatura são esperados aqui):
   C-detalhes.tex:34  [11.6 Pré-registro e execução da grade]  147920
@@ -32,7 +32,7 @@ repositório ou commit: 1
 git (pré-registro, 4.6: decisão aberta do repositório público): 1
   04-desenho.tex:135  ...ação final) foi registrado em controle de versão (git) em 16 de novembro de 2026. Esse registro, anteri...
 
-(Informativo, sem regra decidida: "pegar" e flexões aparecem 62 vezes.)
+(Informativo, sem regra decidida: "pegar" e flexões aparecem 63 vezes.)
 
 ## 3. Siglas
 
