@@ -205,7 +205,7 @@ Quem & Detector & Famílias & GL & HB-constante & HB-Poisson & HB-GL & BH & emba
 grupo das 23 & LOF, OCSVM, Gaussiano & com F3 & 100 & 4 a 8 & 4 a 8 & 4 a 8 & 100 & 2 \\
 mais simples (id 18) & Gaussiano & F4 & 97 & 32 & 36 & 28 & 97 & 8 \\
 melhor IF (id 30) & IF & todas menos F1 & 61 & 10 & 12 & 11 & 46 & 6 \\
-melhor RF (id 9) & RF & F2 & 100 & 4 & 4 & 5 & 100 & 2 \\
+melhor RF nos bots da coleta (id 9) & RF & F2 & 100 & 4 & 4 & 5 & 100 & 2 \\
 um atributo (id 60) & distância & bytes por página & 100 & 6 & 6 & 6 & 100 & 3 \\
 \bottomrule
 \end{tabular}}
@@ -221,7 +221,7 @@ O GL, lido como bot adversarial e fora do cenário realista, é pego quase sempr
 \section{Camadas de estrutura e ritmo (exploratória)}
 \label{sec:res-camadas}
 
-Combinar um detector de estrutura com um de ritmo recupera parte dos bots de navegador simulados sem perder os bots da coleta, mas o número é otimista, porque a análise foi desenhada depois de ver os resultados acima. Ela não troca a configuração final (Seção~\ref{sec:camadas-desenho}). Com 5\% de alarme falso no total, os 23 pares de estrutura e ritmo mantêm 100\% dos bots da coleta e pegam de 14\% a 35\% dos HB na média dos três tipos, contra 4\% a 8\% das finais sozinhas. No HB-GL, a faixa é de 35\% a 68\%. Os humanos acusados ficam entre 3,3\% e 4,8\%, abaixo dos 5\%, porque com 60 humanos cada limiar só pode ser ajustado de uma pessoa em uma pessoa. Se cada um dos dois detectores pudesse acusar 5\% dos humanos por conta própria, o par pegaria de 46\% a 64\% dos HB, mas acusaria de 8\% a 10\% dos honestos, por isso esse número não é comparável.
+Combinar um detector de estrutura com um de ritmo recupera parte dos bots de navegador simulados sem perder os bots da coleta, mas o número é otimista, porque a análise foi desenhada depois de ver os resultados acima. Ela não troca a configuração final (Seção~\ref{sec:camadas-desenho}). Com 5\% de alarme falso no total, os 23 pares de estrutura e ritmo mantêm 100\% dos bots da coleta e pegam de 14\% a 35\% dos HB na média dos três tipos, contra 4\% a 8\% das finais sozinhas. No HB-GL, a faixa é de 35\% a 68\%. Os humanos acusados ficam entre 3,3\% e 4,8\%, abaixo dos 5\%, porque com 60 humanos cada limiar só pode ser ajustado de uma sessão em uma sessão. Se cada um dos dois detectores pudesse acusar 5\% dos humanos por conta própria, o par pegaria de 46\% a 64\% dos HB, mas acusaria de 8\% a 10\% dos honestos, por isso esse número não é comparável.
 
 \section{Atalhos e sensibilidades}
 \label{sec:res-atalhos}
