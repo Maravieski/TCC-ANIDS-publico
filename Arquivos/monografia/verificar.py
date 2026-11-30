@@ -280,7 +280,9 @@ def verifica_termos(linhas, rel):
 
 NOMES_PROPRIOS = {"CICFlowMeter", "CIC-IDS2017", "UNSW-NB15", "NSL-KDD", "JavaScript", "GroupKFold", "LaTeX",
                   "abnTeX2", "PostgreSQL", "MariaDB", "SQLite", "WiFi", "Wi-Fi", "YouTube", "PyOD", "MacOS",
-                  "GitHub", "OpenAI", "ChatGPT", "TCPDump", "CICIDS2017"}
+                  "GitHub", "OpenAI", "ChatGPT", "TCPDump", "CICIDS2017",
+                  # decididos pelo autor como nomes, e não siglas (30/nov)
+                  "AdaBoost", "XGBoost", "Ledoit-Wolf", "Benjamini-Hochberg", "RNNoise", "ON", "OFF", "Poli-USP"}
 
 
 def verifica_siglas(linhas, rel):
