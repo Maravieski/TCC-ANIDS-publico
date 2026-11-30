@@ -27,10 +27,10 @@ Achados em alguma saída, mas não nas fontes das tabelas e figuras citadas no m
 
 ## 2. Termos proibidos pelas decisões de redação
 
-repositório ou commit: 1
-  08-uso-de-ia.tex:6  ...o que roda no terminal e lê e escreve arquivos do repositório. Ao longo do projeto foram usados os modelos Clau...
 git (pré-registro, 4.6: decisão aberta do repositório público): 1
-  04-desenho.tex:135  ...ação final) foi registrado em controle de versão (git) em 16 de novembro de 2026. Esse registro, anteri...
+  04-desenho.tex:135  ...ação final) foi registrado em controle de versão (git) em 16 de novembro de 2026. A data desse registro...
+"ferramenta real" no singular: 1
+  00-resumo.tex:4  ...amenta observado fora do laboratório, mas nenhuma ferramenta real foi testada; o resultado mostra ainda o limite do...
 
 (Informativo, sem regra decidida: "pegar" e flexões aparecem 63 vezes.)
 
