@@ -247,8 +247,8 @@ def dose2(c, det, real):
                cabecalho=["Detector", r"\shortstack{Configurações\\no núcleo}",
                           r"\shortstack{Detecção na\\configuração\\típica (\%)}",
                           r"\shortstack{Detecção\\na melhor\\(\%)}",
-                          r"\shortstack{Configurações\\que pegam\\todos os bots}",
-                          r"\shortstack{HB pegos\\pela melhor\\(\%)}"])
+                          r"\shortstack{Configurações\\que detectam\\todos os bots}",
+                          r"\shortstack{HB detectados\\pela melhor\\(\%)}"])
     contagem = dif.groupby("tabela")["difere"].agg(["sum", "size"]).reset_index()
     nome_t = {"familias": "famílias contra todas", "bruta_normalizada": "bruta contra normalizada",
               "detectores": "detectores entre si", "segmentacao": "oráculo contra silêncio",
@@ -323,7 +323,7 @@ def dose2_hb(c, det, auc, real):
     print(f"F1 e F3 juntas: {len(f1f3)} configurações one-class do núcleo, {len(f1f3_100)} com 100% nos reais")
     for quem, ids in (("melhor de uma classe", oc), ("melhor de uma classe sem F1", semf1),
                       ("F1 e F3 juntas, melhor contra o HB", f1f3),
-                      ("F1 e F3 juntas, com 100% nos bots da coleta", f1f3_100), ("melhor RF (referência)", rf)):
+                      ("F1 e F3 juntas, com 100% nos bots da coleta", f1f3_100), ("RF que mais detecta HB", rf)):
         i = int(media[ids].idxmax())
         lin.append({"Quem": quem, "id": i, "Detector": NOMES_DET[c.at[i, "detector"]], "Famílias": c.at[i, "rotulo"],
                     **{NOMES_V[v]: pct(det.at[i, v]) for v in hb},
