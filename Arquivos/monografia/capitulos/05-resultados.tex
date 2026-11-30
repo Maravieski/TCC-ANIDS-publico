@@ -31,10 +31,10 @@ As 23 usam a segmentação pelo oráculo e têm em comum a família F3. São as 
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lllrrrrrr}
 \toprule
-Final & Detector & Famílias & Colunas & constante & Poisson & GL & Realista & AUC \\
+Final & Detector & Famílias & Colunas & Constante & Poisson & GL & Realista & AUC \\
 \midrule
-grupo das 23 & LOF, OCSVM, Gaussiano & com F3 & 22 a 87 & 100 & 100 & 100 & 100 & 1,000 \\
-mais simples & Gaussiano & F4 bruta & 5 & 95 & 94 & 97 & 95 & 0,979 \\
+Grupo das 23 & LOF, OCSVM, Gaussiano & Com F3 & 22 a 87 & 100 & 100 & 100 & 100 & 1,000 \\
+Mais simples & Gaussiano & F4 bruta & 5 & 95 & 94 & 97 & 95 & 0,979 \\
 \bottomrule
 \end{tabular}}
 \fonte{Elaboração própria.}% dados: 62_leitura/dose1_finais.csv 62_leitura/dose1_empate_topo.csv
@@ -105,7 +105,7 @@ A Tabela~\ref{tab:quem-pega} resume o desenho dois por dois com o melhor detecto
 
 A estrutura da página não depende da forma como o bot abre conexões; a família de volume depende.
 
-A versão normalizada tira os pacotes sem conteúdo e a contagem de conexões, que carregam o \texttt{Connection: close} dos bots (atalho 6). A F3 não depende disso: os três detectores que a usam detectam todos os bots nas duas versões. A F4 depende: na versão normalizada, o OCSVM e o Gaussiano perdem cerca de dois terços da detecção, e o teste separa as duas quedas (Tabela~\ref{tab:versoes}). A final mais simples é justamente o Gaussiano com a F4 bruta. Em toda a grade, o teste separa 5 dos 110 pares bruta contra normalizada, quase todos da F4.
+A versão normalizada tira os pacotes sem conteúdo e a contagem de conexões, que carregam o \texttt{Connection: close} dos bots (\atalho{6}). A F3 não depende disso: os três detectores que a usam detectam todos os bots nas duas versões. A F4 depende: na versão normalizada, o OCSVM e o Gaussiano perdem cerca de dois terços da detecção, e o teste separa as duas quedas (Tabela~\ref{tab:versoes}). A final mais simples é justamente o Gaussiano com a F4 bruta. Em toda a grade, o teste separa 5 dos 110 pares bruta contra normalizada, quase todos da F4.
 
 \begin{table}[htb]
 \centering
@@ -200,13 +200,13 @@ A Figura~\ref{fig:notas} mostra como isso acontece numa das 23 (id 11: LOF com a
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lllrrrrrr}
 \toprule
-Quem & Detector & Famílias & GL & HB-constante & HB-Poisson & HB-GL & BH & embaralhado \\
+Quem & Detector & Famílias & GL & HB-constante & HB-Poisson & HB-GL & BH & Embaralhado \\
 \midrule
-grupo das 23 & LOF, OCSVM, Gaussiano & com F3 & 100 & 4 a 8 & 4 a 8 & 4 a 8 & 100 & 2 \\
-mais simples (id 18) & Gaussiano & F4 & 97 & 32 & 36 & 28 & 97 & 8 \\
-melhor IF (id 30) & IF & todas menos F1 & 61 & 10 & 12 & 11 & 46 & 6 \\
-melhor RF nos bots da coleta (id 9) & RF & F2 & 100 & 4 & 4 & 5 & 100 & 2 \\
-um atributo (id 60) & distância & bytes por página & 100 & 6 & 6 & 6 & 100 & 3 \\
+Grupo das 23 & LOF, OCSVM, Gaussiano & Com F3 & 100 & 4 a 8 & 4 a 8 & 4 a 8 & 100 & 2 \\
+Mais simples (id 18) & Gaussiano & F4 & 97 & 32 & 36 & 28 & 97 & 8 \\
+Melhor IF (id 30) & IF & Todas menos F1 & 61 & 10 & 12 & 11 & 46 & 6 \\
+Melhor RF nos bots da coleta (id 9) & RF & F2 & 100 & 4 & 4 & 5 & 100 & 2 \\
+Um atributo (id 60) & Distância & Bytes por página & 100 & 6 & 6 & 6 & 100 & 3 \\
 \bottomrule
 \end{tabular}}
 \fonte{Elaboração própria. Nota: no grupo das 23, a coluna do embaralhado é a da primeira configuração da lista (id 11).}% dados: 62_leitura/dose1_adversarial.csv 62_leitura/dose2_hb.csv
@@ -226,7 +226,7 @@ Combinar um detector de estrutura com um de ritmo recupera parte dos bots de nav
 \section{Atalhos e sensibilidades}
 \label{sec:res-atalhos}
 
-Os atalhos 2 e 5 existiam e teriam inflado a detecção, sobretudo a do IF, se não tivessem sido fechados. O atalho mais forte desta coleta não aparece nesta seção, porque não pode ser fechado no dado real: é a estrutura de cliente HTTP (atalho 7), medida pelos HB.
+Os atalhos \atalhoref{2} e \atalhoref{5} existiam e teriam inflado a detecção, sobretudo a do IF, se não tivessem sido fechados. O atalho mais forte desta coleta não aparece nesta seção, porque não pode ser fechado no dado real: é a estrutura de cliente HTTP (\atalho{7}), medida pelos HB.
 
 A Tabela~\ref{tab:atalhos-res} compara cada versão com atalho, e cada valor alternativo de limiar, com o núcleo. As colunas fixas mostram o IF com todas as famílias, a configuração em que os atalhos mais aparecem.
 
@@ -238,7 +238,7 @@ A Tabela~\ref{tab:atalhos-res} compara cada versão com atalho, e cada valor alt
 \fonte{Elaboração própria. Nota: ``Base'' é a segmentação do núcleo usada na comparação; ``Sobe'' e ``Desce'' contam os pares em que a detecção muda; ``Teste separa'' conta os pares separados pelo teste corrigido, com uma correção de Benjamini-Hochberg sobre as 310 versões.}% dados: 62_leitura/dose3_atalhos.csv 62_leitura/dose3_atalhos_pares.csv
 \end{table}
 
-O atalho 5 (segmentação contando os pacotes vazios) é o de maior efeito: com ele, o IF passa a detectar quase todos os bots nas duas versões, mesmo só com a F3 (de 1\% para 100\%), e todos os pares que o teste separa sobem. O atalho 2 (janela com o tráfego de antes da prova) muda a detecção nos dois sentidos: o IF sobe, e o OCSVM e o Gaussiano com a F4 caem (de 99\% para 61\% e de 95\% para 54\%). O atalho 3 (página de resumo) sobe o IF sem que o teste separe nenhum par, e os atalhos 9 (tráfego de fundo e pausa do último pacote), 10 e 11 mudam a detecção em até 13 pontos, também sem par separado.
+O \atalho{5} (segmentação contando os pacotes vazios) é o de maior efeito: com ele, o IF passa a detectar quase todos os bots nas duas versões, mesmo só com a F3 (de 1\% para 100\%), e todos os pares que o teste separa sobem. O \atalho{2} (janela com o tráfego de antes da prova) muda a detecção nos dois sentidos: o IF sobe, e o OCSVM e o Gaussiano com a F4 caem (de 99\% para 61\% e de 95\% para 54\%). O \atalho{3} (página de confirmação) sobe o IF sem que o teste separe nenhum par, e os atalhos \atalhoref{9} (tráfego de fundo e pausa do último pacote), \atalhoref{10} e \atalhoref{11} mudam a detecção em até 13 pontos, também sem par separado.
 
 Nas sensibilidades, $X$ = 2 e 5~s não mudam nenhum dos 40 pares. O limiar de silêncio $\tau = 0{,}5$~s derruba as configurações de 100\% para cerca de 20\%, e todos os pares que o teste separa descem; de 2 a 10~s, metade dos pares sobe um pouco. O $\tau$ só afeta a segmentação por silêncio, e o grupo das 23 usa o oráculo.
 
@@ -246,9 +246,9 @@ Nas sensibilidades, $X$ = 2 e 5~s não mudam nenhum dos 40 pares. O limiar de si
 
 Olhando as medidas uma a uma, humanos e bots não se misturam no tamanho de cada página e se misturam quase por completo no tempo entre páginas.
 
-Depois da grade, uma exploração descritiva comparou humanos e bots coluna a coluna, sem escolher nada. A Figura~\ref{fig:f3} mostra a família F3. A mediana de pacotes por página é 16 nos humanos e de 26 a 27 nos bots; a mediana de bytes por página é 21.426 nos humanos e de 41.538 a 41.552 nas três variantes de bot, sem sobreposição entre as classes. A maior AUC de uma coluna sozinha, por família, na versão bruta, é 1,0 na F3 (o percentil 10 de pacotes por página), 1,0 na F4 (a contagem de conexões, atalho 6), cerca de 1,0 na F5, 0,87 na F2 e 0,65 na F1. Isso não contradiz a Tabela~\ref{tab:familias-res}, em que a F5 inteira quase não detecta bot nos detectores por distância. Com a família inteira, esses detectores dão aos bots notas mais altas que as da maior parte dos humanos (AUC perto de 0,9), mas não mais altas que as dos poucos humanos mais incomuns, que definem o limiar de 5\%. Uma coluna sozinha separa porque os bots ficam todos do mesmo lado dela, com conexões curtas e um pedido por conexão (atalho 6); com as 27 colunas juntas, alguns humanos ficam mais longe do humano típico do que qualquer bot.% dados: 62_leitura/dose2_f5.csv
+Depois da grade, uma exploração descritiva comparou humanos e bots coluna a coluna, sem escolher nada. A Figura~\ref{fig:f3} mostra a família F3. A mediana de pacotes por página é 16 nos humanos e de 26 a 27 nos bots; a mediana de bytes por página é 21.426 nos humanos e de 41.538 a 41.552 nas três variantes de bot, sem sobreposição entre as classes. A maior AUC de uma coluna sozinha, por família, na versão bruta, é 1,0 na F3 (o percentil 10 de pacotes por página), 1,0 na F4 (a contagem de conexões, \atalho{6}), cerca de 1,0 na F5, 0,87 na F2 e 0,65 na F1. Isso não contradiz a Tabela~\ref{tab:familias-res}, em que a F5 inteira quase não detecta bot nos detectores por distância. Com a família inteira, esses detectores dão aos bots notas mais altas que as da maior parte dos humanos (AUC perto de 0,9), mas não mais altas que as dos poucos humanos mais incomuns, que definem o limiar de 5\%. Uma coluna sozinha separa porque os bots ficam todos do mesmo lado dela, com conexões curtas e um pedido por conexão (\atalho{6}); com as 27 colunas juntas, alguns humanos ficam mais longe do humano típico do que qualquer bot.% dados: 62_leitura/dose2_f5.csv
 
-A Figura~\ref{fig:linha-tempo} mostra de onde vem a diferença de estrutura, nas quatro primeiras páginas de uma sessão humana e de uma de bot, ambas da prova A. Nas duas, cada página é uma rajada curta de pacotes seguida de silêncio. O que muda é o tamanho da rajada: fora a primeira página, cada página humana tem de 8 a 10 pacotes e de 21 a 26~kB, e cada página do bot tem de 15 a 16 pacotes e 40~kB, porque o bot pede cada página de novo depois do redirecionamento (atalho 7).
+A Figura~\ref{fig:linha-tempo} mostra de onde vem a diferença de estrutura, nas quatro primeiras páginas de uma sessão humana e de uma de bot, ambas da prova A. Nas duas, cada página é uma rajada curta de pacotes seguida de silêncio. O que muda é o tamanho da rajada: fora a primeira página, cada página humana tem de 8 a 10 pacotes e de 21 a 26~kB, e cada página do bot tem de 15 a 16 pacotes e 40~kB, porque o bot pede cada página de novo depois do redirecionamento (\atalho{7}).
 
 \begin{figure}[htb]
 \centering
@@ -285,9 +285,9 @@ Das 43 configurações distintas escolhidas para leitura, 42 foram lidas; a conf
 
 \textbf{Grupo das 23.} A F3 fica no topo em todas as configurações e em 100\% das leituras. No LOF e no Gaussiano, uma coluna sozinha, o percentil 10 de bytes por página, leva de 48\% a 52\% do peso e se repete no topo em 100\% das leituras; a F3 leva de 93\% a 100\% do peso mesmo nas configurações com 87 colunas. No OCSVM, o topo alterna entre o percentil 10 e a mediana de bytes por página, que são quase iguais: a coluna se repete em 50\% a 58\% das leituras e a família em 100\%.
 
-A ligação provável com o atalho 7, não testada à parte, é a seguinte: o bot pede cada página de novo depois do redirecionamento (23 pedidos da página da prova para 12 páginas por sessão), e os bytes por página no bot são quase o dobro dos humanos. O grupo das 23 detectaria a forma como o cliente HTTP baixa cada página, o que explica o HB passar.
+A ligação provável com o \atalho{7}, não testada à parte, é a seguinte: o bot pede cada página de novo depois do redirecionamento (23 pedidos da página da prova para 12 páginas por sessão), e os bytes por página no bot são quase o dobro dos humanos. O grupo das 23 detectaria a forma como o cliente HTTP baixa cada página, o que explica o HB passar.
 
-\textbf{Final mais simples e OCSVM com F4.} Contra os bots da coleta e os híbridos juntos, a contagem de conexões fica no topo (49\% e 50\% do peso, repetindo em 82\% e 86\% das leituras): é o atalho 6 aparecendo na leitura por coluna. Só nos híbridos, o topo é a duração da sessão (34\% e 36\%), o que mostra de onde vem a parte dos HB que essas configurações detectam.
+\textbf{Final mais simples e OCSVM com F4.} Contra os bots da coleta e os híbridos juntos, a contagem de conexões fica no topo (49\% e 50\% do peso, repetindo em 82\% e 86\% das leituras): é o \atalho{6} aparecendo na leitura por coluna. Só nos híbridos, o topo é a duração da sessão (34\% e 36\%), o que mostra de onde vem a parte dos HB que essas configurações detectam.
 
 \textbf{Ritmo contra o HB.} Nas configurações que detectam o HB pela F1, o topo é o mínimo da pausa (IF e LOF, com 10\% e 17\% do peso) ou o desvio do logaritmo da pausa (OCSVM e RF, com 13\% e 21\%), repetindo em 25\% a 86\% das leituras. O sinal é difuso, sem coluna dominante.
 
