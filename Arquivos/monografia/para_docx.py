@@ -174,6 +174,9 @@ class Monografia:
         t = troca_macro(t, "shortstack", lambda a: a.replace(r"\\", " "))
         t = troca_macro(t, "fonte", lambda a: "\n\nFONTEINI Fonte: " + a + " FONTEFIM\n\n")
         t = troca_macro(t, "pendente", lambda a: "\n\nPENDENTEINI Pendente" + (": " + a if a.strip() else "") + " PENDENTEFIM\n\n")
+        t = troca_macro(t, "atalhoref", lambda a: a)
+        t = troca_macro(t, "atalho", lambda a: "atalho " + a)
+        t = troca_macro(t, "hypertarget", lambda a, b: b, nargs=2)
         t = troca_macro(t, "ref", lambda a: self.rotulos.get(a, "??"))
         t = troca_macro(t, "citeonline", lambda a: self.cita(a, True))
         t = troca_macro(t, "cite", lambda a: self.cita(a, False))
@@ -286,6 +289,12 @@ def resumo_tex():
     return t.replace(r"\end{resumo}", "").replace(r"\vspace{\onelineskip}", "").replace(r"\noindent", "")
 
 
+def agradecimentos_tex():
+    principal = (AQUI / "monografia.tex").read_text()
+    t = re.search(r"\\begin\{agradecimentos\}(.*?)\\end\{agradecimentos\}", principal, re.S).group(1)
+    return r"\chapter*{Agradecimentos}" + "\n" + t
+
+
 def siglas_md():
     principal = (AQUI / "monografia.tex").read_text()
     bloco_s = re.search(r"\\begin\{siglas\}(.*?)\\end\{siglas\}", principal, re.S).group(1)
@@ -304,7 +313,7 @@ def monta(tmp, mono):
     md_apend = para_md("\n\n".join(apend_tex), tmp, "apendices")
     partes = [
         pre_textual(mono),
-        "\n# Agradecimentos\n\nPENDENTEINI Pendente PENDENTEFIM\n",
+        para_md(agradecimentos_tex(), tmp, "agradecimentos"),
         md_res,
         lista_pre("Lista de ilustrações", mono.listas["Figura"]),
         lista_pre("Lista de quadros", mono.listas["Quadro"]),
