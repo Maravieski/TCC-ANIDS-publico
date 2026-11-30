@@ -35,10 +35,10 @@ O registro das regras em controle de versão foi feito em 16 de novembro de 2026
 
 \section{Desempate pela ordem da lista}
 
-Antes da decisão de tomar o grupo das 23 como final de maior AUC (Seção~\ref{sec:final}), o script que lê os resultados da grade tinha pegado a primeira configuração da lista entre as empatadas, ou seja, a ordem da lista desempatou.
+Antes da decisão de tomar o grupo das 23 como final de maior AUC (Seção~\ref{sec:final}), o script que lê os resultados da grade tinha escolhido a primeira configuração da lista entre as empatadas, ou seja, a ordem da lista desempatou.
 
 \section{Conferências da leitura por atributo e das camadas}
 
-Com a leitura de todas as configurações empatadas no primeiro lugar (Seção~\ref{sec:shap-desenho}), foram 150 leituras em 52 configurações, 43 sem cópias exatas. A que ficou sem leitura é a melhor LOF no pior caso com híbridos (A2 por página, máximo, versão normalizada): ela pega 6\% com AUC 0,51, e a leitura custaria cerca de 33~h de processador. Nas 42 lidas, a soma das contribuições confere com a nota (erro relativo máximo de $10^{-2}$, num RF, e de até $6 \times 10^{-5}$ nas demais), e a detecção recalculada confere com a da grade.
+Com a leitura de todas as configurações empatadas no primeiro lugar (Seção~\ref{sec:shap-desenho}), foram 150 leituras em 52 configurações, 43 sem cópias exatas. A que ficou sem leitura é a melhor LOF no pior caso com híbridos (A2 por página, máximo, versão normalizada): ela detecta 6\% com AUC 0,51, e a leitura custaria cerca de 33~h de processador. Nas 42 lidas, a soma das contribuições confere com a nota (erro relativo máximo de $10^{-2}$, num RF, e de até $6 \times 10^{-5}$ nas demais), e a detecção recalculada confere com a da grade.
 
 As notas da análise em camadas (Seção~\ref{sec:res-camadas}) foram refeitas com o mesmo código da grade e conferidas contra ela, com diferença máxima de $4{,}9 \times 10^{-7}$ na detecção.
