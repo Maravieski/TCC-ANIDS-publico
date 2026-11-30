@@ -8,7 +8,7 @@ Salvo indicação em contrário, os números deste capítulo são do cenário re
 \section{A configuração final}
 \label{sec:res-final}
 
-Das 200 candidatas à configuração final (os quatro detectores de uma classe nas 50 configurações do núcleo de cada um), 60 pegam 100\% dos bots da coleta no cenário realista, e 84 empatam com a primeira colocada pelo teste corrigido (Tabela~\ref{tab:candidatas}). O IF nunca chega a 100\%: sua melhor configuração pega 59\%. Entre as empatadas, 23 têm detecção 1,0 e AUC 1,0 em todas as \textit{seeds} e partições, oito do LOF, sete do OCSVM e oito do Gaussiano.
+A Tabela~\ref{tab:candidatas} conta as 200 candidatas à configuração final (os quatro detectores de uma classe nas 50 configurações do núcleo de cada um). LOF, OCSVM e Gaussiano têm configurações que pegam todos os bots da coleta; o IF nunca chega a 100\%, e sua melhor configuração pega 59\%. Entre as configurações que empatam com a primeira colocada pelo teste corrigido, 23 têm detecção e AUC iguais a 1,0 em todas as \textit{seeds} e partições.
 
 \begin{table}[htb]
 \centering
@@ -46,9 +46,9 @@ O teste corrigido é exigente com este tamanho de dado: ele não separa a melhor
 
 As configurações fora da disputa servem de régua para as candidatas. O Random Forest mostra o que muda quando o treino tem exemplos de bots, e os detectores de atributo único mostram quanto do resultado já está numa medida só (Tabela~\ref{tab:fora}).
 
-O Random Forest pega 100\% dos bots da coleta em 42 das suas 50 configurações, o mesmo teto dos detectores treinados só com humanos. Contra estes bots, ter exemplos de fraude no treino não acrescenta detecção.
+O Random Forest pega todos os bots da coleta na maior parte das suas configurações, o mesmo teto dos detectores treinados só com humanos. Contra estes bots, ter exemplos de fraude no treino não acrescenta detecção.
 
-Entre os detectores de atributo único, o que chega a 100\% usa uma coluna de estrutura, a mediana de bytes por página (família F3); das sete colunas da lista fixada antes, é a única. O detector que escolhe a coluna pelo próprio dado também chega a 100\% nas 12 configurações, escolhendo colunas da mesma família (pacotes ou bytes por página). Isso localiza o sinal: contra os bots da coleta desta coleta, a separação está concentrada na estrutura de cada página e é forte o bastante para uma coluna sozinha capturá-la. Essa estrutura é a de um cliente HTTP sem navegador. Quando a estrutura é a de um navegador, como no HB, a mesma coluna pega 6\%, no nível do alarme falso, e a melhor configuração do Random Forest, de 4\% a 5\% (Seção~\ref{sec:res-hb}).
+Entre os detectores de atributo único, o que chega a 100\% usa uma coluna de estrutura, a mediana de bytes por página (família F3); das sete colunas da lista fixada antes, é a única. O detector que escolhe a coluna pelo próprio dado também chega a 100\% em todas as suas configurações, escolhendo colunas da mesma família (pacotes ou bytes por página). Isso localiza o sinal: contra os bots da coleta desta coleta, a separação está concentrada na estrutura de cada página e é forte o bastante para uma coluna sozinha capturá-la. Essa estrutura é a de um cliente HTTP sem navegador. Quando a estrutura é a de um navegador, como no HB, a mesma coluna pega 6\%, no nível do alarme falso, e a melhor configuração do Random Forest, de 4\% a 5\% (Seção~\ref{sec:res-hb}).
 
 \begin{table}[htb]
 \centering
@@ -63,7 +63,7 @@ Entre os detectores de atributo único, o que chega a 100\% usa uma coluna de es
 
 \subsection{Famílias de medidas}
 
-A Tabela~\ref{tab:familias-res} mostra a detecção de cada combinação de famílias por detector, com o oráculo e a versão bruta. Com a F3 sozinha, LOF, OCSVM, Gaussiano e RF pegam 100\%. Retirar F1, F2, F4 ou F5 do conjunto completo mantém 100\% nesses três detectores; retirar a F3 é a única retirada que derruba a detecção, e o teste separa essa queda nos três (LOF 19\%, OCSVM 20\%, Gaussiano 0\%). A F5 sozinha, as estatísticas de fluxo do CICFlowMeter, dá de 0\% a 1\% nos três. O IF não acompanha: com a F3 sozinha pega 8\%, e nenhuma das suas combinações se separa do IF com todas as famílias (51\%).
+A Tabela~\ref{tab:familias-res} mostra a detecção de cada combinação de famílias por detector, com o oráculo e a versão bruta. A F3 sozinha basta para LOF, OCSVM, Gaussiano e RF pegarem todos os bots da coleta. Nos três detectores de uma classe, retirar a F3 do conjunto completo é a única retirada que derruba a detecção, e o teste separa essa queda nos três. A F5 sozinha, com as estatísticas de fluxo do CICFlowMeter, quase não pega bot nesses três. O IF não acompanha: com a F3 sozinha pega 8\%, e nenhuma das suas combinações se separa do IF com todas as famílias.
 
 \begin{table}[htb]
 \centering
@@ -97,7 +97,7 @@ A Tabela~\ref{tab:quem-pega} resume o desenho dois por dois com o melhor detecto
 
 \subsection{Versão bruta e normalizada}
 
-A versão normalizada tira os pacotes sem conteúdo e a contagem de conexões, que carregam o \texttt{Connection: close} dos bots (atalho 6). A F3 não depende disso: os três detectores que a usam pegam 100\% nas duas versões. A F4 depende: na versão normalizada, o OCSVM cai de 99\% para 33\% e o Gaussiano de 95\% para 30\%, e o teste separa as duas quedas (Tabela~\ref{tab:versoes}). A final mais simples é justamente o Gaussiano com a F4 bruta. Em toda a grade, o teste separa 5 dos 110 pares bruta contra normalizada, quase todos da F4.
+A versão normalizada tira os pacotes sem conteúdo e a contagem de conexões, que carregam o \texttt{Connection: close} dos bots (atalho 6). A F3 não depende disso: os três detectores que a usam pegam todos os bots nas duas versões. A F4 depende: na versão normalizada, o OCSVM e o Gaussiano perdem cerca de dois terços da detecção, e o teste separa as duas quedas (Tabela~\ref{tab:versoes}). A final mais simples é justamente o Gaussiano com a F4 bruta. Em toda a grade, o teste separa 5 dos 110 pares bruta contra normalizada, quase todos da F4.
 
 \begin{table}[htb]
 \centering
@@ -110,7 +110,7 @@ A versão normalizada tira os pacotes sem conteúdo e a contagem de conexões, q
 
 \subsection{Detectores}
 
-Cada detector roda em 50 configurações do núcleo, que variam as famílias, o eixo, a segmentação e a versão (Seção~\ref{sec:eixos}). A Tabela~\ref{tab:detectores} resume, para cada um, quanto ele pega dos bots da coleta no cenário realista ao longo dessas 50 configurações: numa configuração típica (a mediana das 50), na melhor delas, e em quantas ele pega todos os bots. LOF, OCSVM e Gaussiano se comportam do mesmo jeito: pegam 70\% dos bots numa configuração típica, e 20 das 50 configurações de cada um pegam todos. O IF fica bem abaixo: pega 14\% numa configuração típica e 59\% na melhor, e nenhuma configuração dele pega todos.
+Cada detector roda em 50 configurações do núcleo, que variam as famílias, o eixo, a segmentação e a versão (Seção~\ref{sec:eixos}). A Tabela~\ref{tab:detectores} resume, para cada um, quanto ele pega dos bots da coleta no cenário realista ao longo dessas 50 configurações: numa configuração típica (a mediana das 50), na melhor delas, e em quantas ele pega todos os bots. LOF, OCSVM e Gaussiano se comportam do mesmo jeito, e o IF fica bem abaixo dos três, tanto na configuração típica quanto na melhor.
 
 O teste corrigido compara os detectores dois a dois na mesma configuração. Decidindo pela sessão, com o oráculo e a versão bruta, ele separa o IF dos outros três quando todos usam só a F3 ou todas as famílias; só com a F4, separa o IF do OCSVM e do Gaussiano, mas não do LOF. LOF, OCSVM e Gaussiano não se separam entre si em nenhuma dessas três combinações. Em todo o núcleo, o teste separa 182 dos 500 pares de detectores comparados.
 
@@ -125,7 +125,7 @@ O teste corrigido compara os detectores dois a dois na mesma configuração. Dec
 
 \subsection{Segmentação}
 
-Trocar o oráculo pela segmentação por silêncio ($\tau = 1$~s) não muda o resultado de forma que o teste separe: nenhum dos 120 pares se separa (Tabela~\ref{tab:segmentacao}). O detector não precisa ler o conteúdo das páginas para funcionar, o que é a condição para operar sob HTTPS. Esse resultado tem duas ressalvas. As 23 configurações do grupo final usam o oráculo, então nenhuma configuração com silêncio foi escolhida. E o empate vale para $\tau = 1$~s: com $\tau = 0{,}5$~s, as configurações caem de 100\% para cerca de 20\% (Seção~\ref{sec:res-atalhos}).
+Trocar o oráculo pela segmentação por silêncio ($\tau = 1$~s) não muda o resultado de forma que o teste separe: nenhum dos 120 pares se separa (Tabela~\ref{tab:segmentacao}). O detector não precisa ler o conteúdo das páginas para funcionar, o que é a condição para operar sob HTTPS. Esse resultado tem duas ressalvas. As 23 configurações do grupo final usam o oráculo, então nenhuma configuração com silêncio foi escolhida. E o empate vale para $\tau = 1$~s: com $\tau = 0{,}5$~s, a detecção cai muito (Seção~\ref{sec:res-atalhos}).
 
 \begin{table}[htb]
 \centering
@@ -138,7 +138,7 @@ Trocar o oráculo pela segmentação por silêncio ($\tau = 1$~s) não muda o re
 
 \subsection{Sessão contra conexão}
 
-Decidir por conexão ou por página e juntar as notas na sessão (eixo A2) fica abaixo de decidir pela sessão inteira (eixo A1) na maior parte dos detectores de uma classe (Tabela~\ref{tab:a2}). O teste separa 21 dos 40 pares A1 contra A2. A exceção é o LOF pela média das páginas, com 96\% no oráculo e 88\% no silêncio, empatado com o A1. Pelo máximo, quase tudo cai, e o teste separa quase todos esses pares. Uma explicação provável, não medida à parte, é que uma única página humana incomum sobe a nota daquela sessão humana e, com ela, o limiar. O RF pega 100\% em todas as formas.
+Decidir por conexão ou por página e juntar as notas na sessão (eixo A2) fica abaixo de decidir pela sessão inteira (eixo A1) na maior parte dos detectores de uma classe (Tabela~\ref{tab:a2}). O teste separa 21 dos 40 pares A1 contra A2. A exceção é o LOF pela média das páginas, empatado com o A1 no oráculo e no silêncio. Pelo máximo, quase tudo cai, e o teste separa quase todos esses pares. Uma explicação provável, não medida à parte, é que uma única página humana incomum sobe a nota daquela sessão humana e, com ela, o limiar. O RF pega 100\% em todas as formas.
 
 Essa comparação, porém, troca a unidade de decisão e as colunas ao mesmo tempo. O A1 da tabela usa todas as famílias, 87 colunas, entre elas as de estrutura da página (F3); o A2 usa só as 14 colunas de fluxo do CICFlowMeter. A comparação mais próxima com as mesmas colunas é o A1 só com a F5, que resume na sessão essas colunas de fluxo pela média e pelo desvio: nele, LOF, OCSVM e Gaussiano pegam de 0\% a 1\% (Tabela~\ref{tab:familias-res}), contra 47\%, 32\% e 1\% na conexão pela média. Com colunas de fluxo dos dois lados, decidir por conexão não fica abaixo de decidir pela sessão; o que põe o A1 à frente na Tabela~\ref{tab:a2} é a F3, que o A2 não tem. Esta segunda comparação não estava entre as pré-registradas e não passou pelo teste corrigido.
 
@@ -154,7 +154,7 @@ Essa comparação, porém, troca a unidade de decisão e as colunas ao mesmo tem
 \section{Bot de navegador e bot adversarial}
 \label{sec:res-hb}
 
-O grupo das 23 pega de 4\% a 8\% de cada tipo de HB, no nível do próprio alarme falso (Tabela~\ref{tab:hb}). A AUC das 23 nos HB vai de 0,48 a 0,89, mas essa ordenação não vira detecção no limiar de 5\%. A final mais simples pega de 28\% a 36\% dos HB. Os resultados completos das finais nas variantes difíceis estão na Tabela~\ref{tab:adversarial}.
+O grupo das 23 pega de 4\% a 8\% de cada tipo de HB, no nível do próprio alarme falso (Tabela~\ref{tab:hb}). A AUC delas nos HB chega a 0,89 em algumas configurações, mas essa ordenação não vira detecção no limiar de 5\%. A final mais simples pega cerca de um terço dos HB. Os resultados completos das finais nas variantes difíceis estão na Tabela~\ref{tab:adversarial}.
 
 A Figura~\ref{fig:notas} mostra como isso acontece numa das 23 (id 11: LOF com a F3, versão bruta, oráculo), na primeira \textit{seed}. Todos os bots da coleta recebem notas muito acima do limiar, e os HB ficam misturados com os humanos: 4 de 98 de cada tipo passam do limiar. Os três humanos acima do limiar são de um mesmo participante, e os HB acusados foram todos montados com a estrutura de sessões dele. O HB herda a estrutura do humano que a cedeu e, com ela, a nota.
 
@@ -195,11 +195,11 @@ um atributo (id 60) & distância & bytes por página & 100 & 6 & 6 & 6 & 100 & 3
 \fonte{Elaboração própria. Nota: no grupo das 23, a coluna do embaralhado é a da primeira configuração da lista (id 11).}% dados: 62_leitura/dose1_adversarial.csv 62_leitura/dose2_hb.csv
 \end{table}
 
-Contra o HB, o único sinal que funciona é o ritmo entre páginas. O melhor detector de uma classe do núcleo contra o HB é o OCSVM só com a F1, que pega 61\%, 38\% e 87\% dos HB constante, Poisson e GL, mas só 45\% dos bots da coleta. Sem a F1, o melhor é o OCSVM com a F4: 36\%, 41\% e 31\% dos HB, com 99\% dos bots da coleta. O melhor RF contra o HB pega 100\%, 56\% e 93\% dos HB e 41\% dos bots da coleta.
+Contra o HB, o único sinal que funciona é o ritmo entre páginas (Tabela~\ref{tab:hb}). O melhor detector de uma classe do núcleo contra o HB é o OCSVM só com a F1, que pega boa parte dos HB, mas menos da metade dos bots da coleta. Sem a F1, o melhor é o OCSVM com a F4, que pega cerca de um terço dos HB e quase todos os bots da coleta. O melhor RF contra o HB também usa só a F1 e faz a mesma troca: pega a maior parte dos HB e menos da metade dos bots da coleta.
 
-Juntar a F1 e a F3 num detector só não resolve. Das 64 configurações de uma classe do núcleo que têm as duas famílias, 39 pegam 100\% dos bots da coleta, e a melhor delas contra o HB pega 7\% na média dos três HB. A melhor das 64 contra o HB pega 21\% na média, com 34\% dos bots da coleta. Uma explicação provável, não testada à parte, é que as 14 colunas de ritmo ficam diluídas entre as 29 de estrutura.
+Juntar a F1 e a F3 num detector só não resolve. Das 64 configurações de uma classe do núcleo que têm as duas famílias, 39 pegam todos os bots da coleta, e a melhor dessas contra o HB fica no nível do alarme falso; a que mais pega HB entre as 64 perde dois terços dos bots da coleta. Uma explicação provável, não testada à parte, é que as 14 colunas de ritmo ficam diluídas entre as 29 de estrutura.
 
-O GL, lido como bot adversarial e fora do cenário realista, é pego em 100\% pelo grupo das 23 e em 97\% pela final mais simples. O BH é pego como os bots da coleta, e o embaralhado fica perto de zero em todas as configurações.
+O GL, lido como bot adversarial e fora do cenário realista, é pego quase sempre pelas duas finais, o BH é pego como os bots da coleta, e o embaralhado fica perto de zero em todas as configurações (Tabela~\ref{tab:adversarial}).
 
 A frase que resume esta seção não se separa em duas: as configurações finais pegam 100\% dos bots que são clientes HTTP puros e de 4\% a 8\% do bot de navegador simulado.
 
@@ -221,9 +221,9 @@ A Tabela~\ref{tab:atalhos-res} compara cada versão com atalho, e cada valor alt
 \fonte{Elaboração própria. Nota: ``Base'' é a segmentação do núcleo usada na comparação; ``Sobe'' e ``Desce'' contam os pares em que a detecção muda; ``Teste separa'' conta os pares separados pelo teste corrigido, com uma correção de Benjamini-Hochberg sobre as 310 versões.}% dados: 62_leitura/dose3_atalhos.csv 62_leitura/dose3_atalhos_pares.csv
 \end{table}
 
-O atalho 5 (segmentação contando os pacotes vazios) é o de maior efeito: o IF com todas as famílias passa de 44\% para 99\% na versão bruta e de 3\% para 98\% na normalizada, e o IF só com a F3 vai de 1\% para 100\%. O teste separa seis pares, todos para cima. O atalho 2 (janela com o tráfego de antes da prova) muda a detecção nos dois sentidos: o IF com todas as famílias sobe (de 3\% para 85\% na normalizada), e o OCSVM e o Gaussiano com a F4 caem (de 99\% para 61\% e de 95\% para 54\%); o teste separa um par para cima e dois para baixo. O atalho 3 (página de resumo) sobe o IF com todas as famílias de 51\% para 72\% sem que o teste separe nenhum par. Os atalhos 9 (tráfego de fundo e pausa do último pacote), 10 e 11 mudam a detecção em até 13 pontos, e o teste não separa nenhum par.
+O atalho 5 (segmentação contando os pacotes vazios) é o de maior efeito: com ele, o IF passa a pegar quase todos os bots nas duas versões, mesmo só com a F3 (de 1\% para 100\%), e todos os pares que o teste separa sobem. O atalho 2 (janela com o tráfego de antes da prova) muda a detecção nos dois sentidos: o IF sobe, e o OCSVM e o Gaussiano com a F4 caem (de 99\% para 61\% e de 95\% para 54\%). O atalho 3 (página de resumo) sobe o IF sem que o teste separe nenhum par, e os atalhos 9 (tráfego de fundo e pausa do último pacote), 10 e 11 mudam a detecção em até 13 pontos, também sem par separado.
 
-Nas sensibilidades, $X$ = 2 e 5~s não mudam nenhum dos 40 pares. O limiar de silêncio $\tau = 0{,}5$~s derruba as configurações de 100\% para cerca de 20\% (nove pares separados, todos para baixo); de 2 a 10~s, metade dos pares sobe um pouco, e um é separado. O $\tau$ só afeta a segmentação por silêncio, e o grupo das 23 usa o oráculo.
+Nas sensibilidades, $X$ = 2 e 5~s não mudam nenhum dos 40 pares. O limiar de silêncio $\tau = 0{,}5$~s derruba as configurações de 100\% para cerca de 20\%, e todos os pares que o teste separa descem; de 2 a 10~s, metade dos pares sobe um pouco. O $\tau$ só afeta a segmentação por silêncio, e o grupo das 23 usa o oráculo.
 
 O resultado tem duas leituras. A primeira confirma o catálogo: os atalhos 2 e 5 existiam e inflariam a detecção se não tivessem sido fechados. A segunda é que o atalho mais forte desta coleta não está nesta tabela, porque não pode ser fechado no dado real: é a estrutura de cliente HTTP (atalho 7), medida pelos HB.
 
