@@ -1,6 +1,6 @@
 Verificação automática da monografia (gerado por Arquivos/monografia/verificar.py; não editar à mão)
 
-Resumo: números sem fonte 8; termos proibidos 0; siglas não usadas 0; termos antes da apresentação 0; citações e rótulos 0; pendentes 0; floats fora do lugar 1
+Resumo: números sem fonte 8; termos proibidos 0; siglas não usadas 0; termos antes da apresentação 0; citações e rótulos 0; pendentes 0; floats fora do lugar 2
 
 ## 1. Números (310 verificados)
 
@@ -29,7 +29,7 @@ Achados em alguma saída, mas não nas fontes das tabelas e figuras citadas no m
 
 nenhum
 
-(Informativo, sem regra decidida: "pegar" e flexões aparecem 65 vezes.)
+(Informativo, sem regra decidida: "pegar" e flexões aparecem 2 vezes.)
 
 ## 3. Siglas
 
@@ -74,5 +74,6 @@ No .bib e não citadas: nenhuma
 
 ## 7. Posição de quadros, tabelas e figuras
 
-  fig:f3: na página 52, 2 páginas depois da primeira menção (página 50)
+  fig:pausas: na página 52, 2 páginas depois da primeira menção (página 50)
+  fig:f3: na página 53, 3 páginas depois da primeira menção (página 50)
 Avisos de referência ou citação indefinida no LaTeX: 0
