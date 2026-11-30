@@ -42,7 +42,7 @@ mais simples & Gaussiano & F4 bruta & 5 & 95 & 94 & 97 & 95 & 0,979 \\
 
 As finais não mudam quando o GL volta ao cenário realista com peso 0,1. A ordem das configurações quase não muda entre os cenários (correlação de Spearman de 0,984 a 0,997 entre pares de cenários) e a melhor configuração é a mesma nos três, de modo que a conclusão não depende da prevalência suposta de cada bot.
 
-O teste corrigido é exigente com este tamanho de dado: ele não separa a melhor configuração do IF (59\%) da primeira colocada (100\%). A diferença média é de 41 pontos, mas varia muito de uma partição para outra, porque cada partição tem só seis bots de cada tipo e cerca de 12 humanos. Como as 100 rodadas reusam as mesmas pessoas, a correção de \citeonline{nadeau2003} trata o conjunto como se valesse por cerca de quatro medidas independentes, e a diferença dá $p = 0{,}041$. Com a correção de Benjamini-Hochberg sobre as 199 comparações da tabela, esse valor não basta. Pela regra do estudo, as duas estão empatadas: o teste não as separa, o que não quer dizer que sejam iguais.
+O teste corrigido é exigente com este tamanho de dado: ele não separa a melhor configuração do IF (59\%) da primeira colocada (100\%). A diferença média é de 41 pontos, mas varia muito de uma partição para outra, porque cada partição tem só seis bots de cada tipo e cerca de 12 humanos. Como as 100 rodadas reusam as mesmas pessoas, a correção de \citeonline{nadeau2003} trata o conjunto como se valesse por cerca de quatro medidas independentes, e a diferença resulta em $p = 0{,}041$. Com a correção de Benjamini-Hochberg sobre as 199 comparações da tabela, esse valor não basta. Pela regra do estudo, as duas estão empatadas: o teste não as separa, o que não quer dizer que sejam iguais.
 
 \section{Fora da disputa: Random Forest e atributo único}
 
@@ -103,7 +103,7 @@ A Tabela~\ref{tab:quem-pega} resume o desenho dois por dois com o melhor detecto
 
 \subsection{Versão bruta e normalizada}
 
-A estrutura da página não depende do jeito como o bot abre conexões; a família de volume depende.
+A estrutura da página não depende da forma como o bot abre conexões; a família de volume depende.
 
 A versão normalizada tira os pacotes sem conteúdo e a contagem de conexões, que carregam o \texttt{Connection: close} dos bots (atalho 6). A F3 não depende disso: os três detectores que a usam pegam todos os bots nas duas versões. A F4 depende: na versão normalizada, o OCSVM e o Gaussiano perdem cerca de dois terços da detecção, e o teste separa as duas quedas (Tabela~\ref{tab:versoes}). A final mais simples é justamente o Gaussiano com a F4 bruta. Em toda a grade, o teste separa 5 dos 110 pares bruta contra normalizada, quase todos da F4.
 
@@ -169,7 +169,7 @@ Essa comparação, porém, troca a unidade de decisão e as colunas ao mesmo tem
 \section{Bot de navegador e bot adversarial}
 \label{sec:res-hb}
 
-As configurações finais pegam todos os bots que são clientes HTTP puros e quase nenhum bot de navegador simulado. Os dois resultados valem juntos, e nenhum deve ser citado sem o outro.
+As configurações finais pegam todos os bots que são clientes HTTP puros e quase nenhum bot de navegador simulado.
 
 O grupo das 23 pega de 4\% a 8\% de cada tipo de HB, no nível do próprio alarme falso (Tabela~\ref{tab:hb}). A AUC delas nos HB chega a 0,89 em algumas configurações, mas essa ordenação não vira detecção no limiar de 5\%. A final mais simples pega cerca de um terço dos HB. Os resultados completos das finais nas variantes difíceis estão na Tabela~\ref{tab:adversarial}.
 
@@ -285,7 +285,7 @@ Das 43 configurações distintas escolhidas para leitura, 42 foram lidas; a conf
 
 \textbf{Grupo das 23.} A F3 fica no topo em todas as configurações e em 100\% das leituras. No LOF e no Gaussiano, uma coluna sozinha, o percentil 10 de bytes por página, leva de 48\% a 52\% do peso e se repete no topo em 100\% das leituras; a F3 leva de 93\% a 100\% do peso mesmo nas configurações com 87 colunas. No OCSVM, o topo alterna entre o percentil 10 e a mediana de bytes por página, que são quase iguais: a coluna se repete em 50\% a 58\% das leituras e a família em 100\%.
 
-A ligação provável com o atalho 7, não testada à parte, é a seguinte: o bot pede cada página de novo depois do redirecionamento (23 pedidos da página da prova para 12 páginas por sessão), e os bytes por página no bot são quase o dobro dos humanos. O grupo das 23 detectaria o jeito como o cliente HTTP baixa cada página, o que explica o HB passar.
+A ligação provável com o atalho 7, não testada à parte, é a seguinte: o bot pede cada página de novo depois do redirecionamento (23 pedidos da página da prova para 12 páginas por sessão), e os bytes por página no bot são quase o dobro dos humanos. O grupo das 23 detectaria a forma como o cliente HTTP baixa cada página, o que explica o HB passar.
 
 \textbf{Final mais simples e OCSVM com F4.} Contra os bots da coleta e os híbridos juntos, a contagem de conexões fica no topo (49\% e 50\% do peso, repetindo em 82\% e 86\% das leituras): é o atalho 6 aparecendo na leitura por coluna. Só nos híbridos, o topo é a duração da sessão (34\% e 36\%), o que mostra de onde vem a parte dos HB que essas configurações pegam.
 
