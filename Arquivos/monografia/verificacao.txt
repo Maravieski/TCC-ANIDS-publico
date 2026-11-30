@@ -1,6 +1,6 @@
 Verificação automática da monografia (gerado por Arquivos/monografia/verificar.py; não editar à mão)
 
-Resumo: números sem fonte 9; termos proibidos 2; siglas não usadas 0; termos antes da apresentação 0; citações e rótulos 0; pendentes 1; floats fora do lugar 3
+Resumo: números sem fonte 9; termos proibidos 2; siglas não usadas 0; termos antes da apresentação 0; citações e rótulos 0; pendentes 0; floats fora do lugar 3
 
 ## 1. Números (301 verificados)
 
@@ -70,7 +70,7 @@ No .bib e não citadas: arp2022, axelsson2000, chicco2020, he2009, sokolova2009
 
 ## 6. Caixas de pendente
 
-1: monografia.tex (agradecimentos)
+0: nenhuma
 
 ## 7. Posição de quadros, tabelas e figuras
 
