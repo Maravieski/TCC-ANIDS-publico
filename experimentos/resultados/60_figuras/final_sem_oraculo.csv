@@ -1,0 +1,105 @@
+id,realista,auc_realista,n_colunas,empatada,final_auc,final_simples,eixo,detector,rotulo,segmentacao,tratamento,agreg
+142,1.0000,0.9934,29,True,True,False,A1,ocsvm,F3 estrutura,gap,bruta,-
+207,1.0000,0.9934,22,True,False,False,A1,ocsvm,F3 estrutura,gap,normalizada,-
+182,1.0000,0.9929,60,True,False,False,A1,ocsvm,todas menos F5,gap,bruta,-
+157,1.0000,0.9928,87,True,False,False,A1,ocsvm,todas,gap,bruta,-
+162,1.0000,0.9928,73,True,False,False,A1,ocsvm,todas menos F1,gap,bruta,-
+167,1.0000,0.9928,75,True,False,False,A1,ocsvm,todas menos F2,gap,bruta,-
+177,1.0000,0.9928,82,True,False,False,A1,ocsvm,todas menos F4,gap,bruta,-
+232,1.0000,0.9928,67,True,False,False,A1,ocsvm,todas menos F2,gap,normalizada,-
+141,1.0000,0.9907,29,True,False,False,A1,lof,F3 estrutura,gap,bruta,-
+156,1.0000,0.9907,87,True,False,False,A1,lof,todas,gap,bruta,-
+161,1.0000,0.9907,73,True,False,False,A1,lof,todas menos F1,gap,bruta,-
+166,1.0000,0.9907,75,True,False,False,A1,lof,todas menos F2,gap,bruta,-
+176,1.0000,0.9907,82,True,False,False,A1,lof,todas menos F4,gap,bruta,-
+181,1.0000,0.9907,60,True,False,False,A1,lof,todas menos F5,gap,bruta,-
+206,1.0000,0.9907,22,True,False,False,A1,lof,F3 estrutura,gap,normalizada,-
+231,1.0000,0.9907,67,True,False,False,A1,lof,todas menos F2,gap,normalizada,-
+143,1.0000,0.9867,29,True,False,False,A1,gauss,F3 estrutura,gap,bruta,-
+158,1.0000,0.9867,87,True,False,False,A1,gauss,todas,gap,bruta,-
+163,1.0000,0.9867,73,True,False,False,A1,gauss,todas menos F1,gap,bruta,-
+168,1.0000,0.9867,75,True,False,False,A1,gauss,todas menos F2,gap,bruta,-
+178,1.0000,0.9867,82,True,False,False,A1,gauss,todas menos F4,gap,bruta,-
+183,1.0000,0.9867,60,True,False,False,A1,gauss,todas menos F5,gap,bruta,-
+208,1.0000,0.9867,22,True,False,False,A1,gauss,F3 estrutura,gap,normalizada,-
+233,1.0000,0.9867,67,True,False,False,A1,gauss,todas menos F2,gap,normalizada,-
+147,0.9875,0.9789,5,True,False,False,A1,ocsvm,F4 volume,gap,bruta,-
+148,0.9454,0.9791,5,True,False,True,A1,gauss,F4 volume,gap,bruta,-
+281,0.8771,0.9487,14,True,False,False,A2,lof,A2,gap,normalizada,media
+146,0.7362,0.9710,5,True,False,False,A1,lof,F4 volume,gap,bruta,-
+247,0.7000,0.9661,52,True,False,False,A1,ocsvm,todas menos F5,gap,normalizada,-
+222,0.7000,0.9623,79,True,False,False,A1,ocsvm,todas,gap,normalizada,-
+227,0.7000,0.9623,65,True,False,False,A1,ocsvm,todas menos F1,gap,normalizada,-
+242,0.7000,0.9623,75,True,False,False,A1,ocsvm,todas menos F4,gap,normalizada,-
+221,0.7000,0.9603,79,True,False,False,A1,lof,todas,gap,normalizada,-
+226,0.7000,0.9603,65,True,False,False,A1,lof,todas menos F1,gap,normalizada,-
+241,0.7000,0.9603,75,True,False,False,A1,lof,todas menos F4,gap,normalizada,-
+246,0.7000,0.9603,52,True,False,False,A1,lof,todas menos F5,gap,normalizada,-
+223,0.7000,0.9563,79,True,False,False,A1,gauss,todas,gap,normalizada,-
+228,0.7000,0.9563,65,True,False,False,A1,gauss,todas menos F1,gap,normalizada,-
+243,0.7000,0.9563,75,True,False,False,A1,gauss,todas menos F4,gap,normalizada,-
+248,0.7000,0.9563,52,True,False,False,A1,gauss,todas menos F5,gap,normalizada,-
+170,0.5471,0.9290,58,False,False,False,A1,if,todas menos F3,gap,bruta,-
+260,0.4721,0.9401,14,True,False,False,A2,if,A2,flow,bruta,media
+261,0.4700,0.8396,14,True,False,False,A2,lof,A2,flow,bruta,media
+150,0.4500,0.9254,27,False,False,False,A1,if,F5 CICFlowMeter,gap,bruta,-
+155,0.4396,0.9170,87,False,False,False,A1,if,todas,gap,bruta,-
+175,0.4221,0.9212,82,False,False,False,A1,if,todas menos F4,gap,bruta,-
+160,0.4213,0.9326,73,False,False,False,A1,if,todas menos F1,gap,bruta,-
+165,0.3821,0.9174,75,False,False,False,A1,if,todas menos F2,gap,bruta,-
+211,0.3629,0.7084,4,False,False,False,A1,lof,F4 volume,gap,normalizada,-
+266,0.3600,0.8182,14,False,False,False,A2,lof,A2,flow,bruta,maximo
+145,0.3367,0.8628,5,False,False,False,A1,if,F4 volume,gap,bruta,-
+212,0.3300,0.5992,4,False,False,False,A1,ocsvm,F4 volume,gap,normalizada,-
+131,0.3296,0.8007,14,False,False,False,A1,lof,F1 página,gap,bruta,-
+196,0.3296,0.8007,14,False,False,False,A1,lof,F1 página,gap,normalizada,-
+262,0.3229,0.9763,14,False,False,False,A2,ocsvm,A2,flow,bruta,media
+132,0.3150,0.7987,14,False,False,False,A1,ocsvm,F1 página,gap,bruta,-
+197,0.3150,0.7987,14,False,False,False,A1,ocsvm,F1 página,gap,normalizada,-
+213,0.3008,0.5585,4,False,False,False,A1,gauss,F4 volume,gap,normalizada,-
+130,0.2675,0.7950,14,False,False,False,A1,if,F1 página,gap,bruta,-
+195,0.2675,0.7950,14,False,False,False,A1,if,F1 página,gap,normalizada,-
+137,0.2067,0.7827,12,False,False,False,A1,ocsvm,F2 pacote,gap,bruta,-
+172,0.2054,0.8935,58,False,False,False,A1,ocsvm,todas menos F3,gap,bruta,-
+171,0.1783,0.8896,58,False,False,False,A1,lof,todas menos F3,gap,bruta,-
+180,0.1750,0.8220,60,False,False,False,A1,if,todas menos F5,gap,bruta,-
+210,0.1629,0.7085,4,False,False,False,A1,if,F4 volume,gap,normalizada,-
+201,0.1521,0.6120,12,False,False,False,A1,lof,F2 pacote,gap,normalizada,-
+135,0.1354,0.7811,12,False,False,False,A1,if,F2 pacote,gap,bruta,-
+136,0.1175,0.6696,12,False,False,False,A1,lof,F2 pacote,gap,bruta,-
+203,0.1033,0.6982,12,False,False,False,A1,gauss,F2 pacote,gap,normalizada,-
+138,0.0954,0.7267,12,False,False,False,A1,gauss,F2 pacote,gap,bruta,-
+133,0.0846,0.7766,14,False,False,False,A1,gauss,F1 página,gap,bruta,-
+198,0.0846,0.7766,14,False,False,False,A1,gauss,F1 página,gap,normalizada,-
+245,0.0487,0.7309,52,False,False,False,A1,if,todas menos F5,gap,normalizada,-
+202,0.0467,0.6654,12,False,False,False,A1,ocsvm,F2 pacote,gap,normalizada,-
+140,0.0392,0.7569,29,False,False,False,A1,if,F3 estrutura,gap,bruta,-
+220,0.0312,0.6827,79,False,False,False,A1,if,todas,gap,normalizada,-
+235,0.0275,0.6062,57,False,False,False,A1,if,todas menos F3,gap,normalizada,-
+230,0.0267,0.6783,67,False,False,False,A1,if,todas menos F2,gap,normalizada,-
+286,0.0212,0.8934,14,False,False,False,A2,lof,A2,gap,normalizada,maximo
+240,0.0154,0.6678,75,False,False,False,A1,if,todas menos F4,gap,normalizada,-
+200,0.0154,0.6434,12,False,False,False,A1,if,F2 pacote,gap,normalizada,-
+205,0.0129,0.7789,22,False,False,False,A1,if,F3 estrutura,gap,normalizada,-
+263,0.0100,0.8879,14,False,False,False,A2,gauss,A2,flow,bruta,media
+151,0.0088,0.9051,27,False,False,False,A1,lof,F5 CICFlowMeter,gap,bruta,-
+287,0.0062,0.2330,14,False,False,False,A2,ocsvm,A2,gap,normalizada,maximo
+288,0.0050,0.1963,14,False,False,False,A2,gauss,A2,gap,normalizada,maximo
+225,0.0025,0.6535,65,False,False,False,A1,if,todas menos F1,gap,normalizada,-
+285,0.0012,0.2675,14,False,False,False,A2,if,A2,gap,normalizada,maximo
+153,0.0000,0.8970,27,False,False,False,A1,gauss,F5 CICFlowMeter,gap,bruta,-
+152,0.0000,0.8946,27,False,False,False,A1,ocsvm,F5 CICFlowMeter,gap,bruta,-
+173,0.0000,0.8641,58,False,False,False,A1,gauss,todas menos F3,gap,bruta,-
+280,0.0000,0.7986,14,False,False,False,A2,if,A2,gap,normalizada,media
+238,0.0000,0.7946,57,False,False,False,A1,gauss,todas menos F3,gap,normalizada,-
+218,0.0000,0.7777,27,False,False,False,A1,gauss,F5 CICFlowMeter,gap,normalizada,-
+217,0.0000,0.7694,27,False,False,False,A1,ocsvm,F5 CICFlowMeter,gap,normalizada,-
+237,0.0000,0.7646,57,False,False,False,A1,ocsvm,todas menos F3,gap,normalizada,-
+267,0.0000,0.6480,14,False,False,False,A2,ocsvm,A2,flow,bruta,maximo
+236,0.0000,0.6373,57,False,False,False,A1,lof,todas menos F3,gap,normalizada,-
+216,0.0000,0.6208,27,False,False,False,A1,lof,F5 CICFlowMeter,gap,normalizada,-
+265,0.0000,0.6060,14,False,False,False,A2,if,A2,flow,bruta,maximo
+282,0.0000,0.5353,14,False,False,False,A2,ocsvm,A2,gap,normalizada,media
+215,0.0000,0.4947,27,False,False,False,A1,if,F5 CICFlowMeter,gap,normalizada,-
+268,0.0000,0.4885,14,False,False,False,A2,gauss,A2,flow,bruta,maximo
+283,0.0000,0.3374,14,False,False,False,A2,gauss,A2,gap,normalizada,media

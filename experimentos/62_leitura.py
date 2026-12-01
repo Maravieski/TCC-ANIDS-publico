@@ -7,8 +7,8 @@ Nenhuma conta nova de escolha: as tabelas reorganizam o que os scripts anteriore
 já calcularam, para leitura. Todo número citado no texto das leituras sai daqui ou
 dos CSVs dos scripts anteriores.
 
-Dose 1: a configuração final (decisão "final", §6), o empate no topo, a sensibilidade
-com o GL, o bot adversarial e os híbridos (decisão "pesogl", §2) e as referências
+Dose 1: a configuração final (decisão "final", §6), o empate no topo, a mesma regra
+sem o oráculo (decisão "semoraculo", §6), a sensibilidade com o GL, o bot adversarial e os híbridos (decisão "pesogl", §2) e as referências
 fora da disputa (RF e baselines).
 
 Dose 2: o que faz funcionar (famílias, 2×2, versões, detectores, segmentação, A2) e o
@@ -127,6 +127,23 @@ def main():
                     "Realista": pct(real[i]), "AUC realista": dec(final.loc[final["id"] == i, "auc_realista"].iloc[0]),
                     "Muda com GL?": "não" if j == i else f"sim (id {j})"})
     tabela_tex(pd.DataFrame(lin), "dose1_finais", "lrllrrrrrrr")
+
+    # 3b. a mesma regra sem o oráculo (leitura pós-resultado, decisão "semoraculo", §6):
+    # as finais e as configurações empatadas com a mesma AUC da final de maior AUC
+    so = pd.read_csv(DIR_60 / "final_sem_oraculo.csv")
+    lin = []
+    for papel, col in (("maior AUC, sem oráculo", "final_auc"), ("mais simples, sem oráculo", "final_simples")):
+        i = int(so.loc[so[col], "id"].iloc[0])
+        x = so.loc[so["id"] == i].iloc[0]
+        mesma_auc = so[so["empatada"] & (so["auc_realista"] == x["auc_realista"])]["id"].tolist()
+        lin.append({"Final": papel, "id": i, "Detector": NOMES_DET[c.at[i, "detector"]],
+                    "Famílias": c.at[i, "rotulo"], "Versão": c.at[i, "tratamento"], "Colunas": int(x["n_colunas"]),
+                    **{NOMES_V[v]: pct(det.at[i, v]) for v in comum.VARIANTES},
+                    "Realista": pct(real[i]), "AUC realista": dec(x["auc_realista"]),
+                    "Mesma AUC (ids)": " ".join(str(k) for k in mesma_auc)})
+    pd.DataFrame(lin).to_csv(DIR_SAIDA / "dose1_finais_sem_oraculo.csv", index=False)
+    print(f"sem oráculo: {int(so['empatada'].sum())} empatadas de {len(so)}, "
+          f"{int((so['empatada'] & (so['realista'] == 1)).sum())} com 100% no realista")
 
     # 4. bot adversarial e híbridos: finais, a melhor de cada detector e as referências
     adv = pd.read_csv(DIR_60 / "adversarial.csv")
@@ -267,9 +284,9 @@ def dose2(c, det, real):
                              "Pares": contagem["size"], "O teste separa": contagem["sum"]})
     tabela_tex(contagem, "dose2_testes", "lrr")
 
-    # 5. oráculo contra silêncio (τ = 1 s), bruta; * = o teste separa
+    # 5. oráculo contra silêncio (τ = 1 s), bruta, nas 11 combinações; * = o teste separa
     lin = []
-    for fam in ["F1", "F3", "todas"]:
+    for fam in conjuntos:
         linha = {"Famílias": fam}
         for d in dets:
             a = int(ids_a1("oraculo", "bruta", fam, d)["id"].iloc[0])

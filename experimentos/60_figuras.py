@@ -12,6 +12,8 @@ Saídas em experimentos/resultados/60_figuras/:
   final.csv            candidatas à configuração final em ordem, com empate e as duas finais
   final_comparacoes.csv  teste corrigido da primeira contra cada candidata (BH)
   final_sensibilidade_gl.csv  a mesma escolha com o realista de antes (GL a 0,1)
+  final_sem_oraculo.csv  a mesma regra só com as candidatas que não usam o oráculo (leitura
+                       pós-resultado, decisão "semoraculo", §6), e final_sem_oraculo_comparacoes.csv
   adversarial.csv      detecção por variante (GL, HB e os demais) das finais e da melhor de cada detector
   diferencas.csv       teste corrigido com BH por tabela de leitura e cenário
   leitura_2x2.csv      detecção por família e detector em bots, HB, BH e embaralhado
@@ -100,14 +102,21 @@ def comparar(serie, pares, tabela, cenario):
     return df
 
 
-def escolher_final(media, pf, c, n_col, pesos):
+def escolher_final(media, pf, c, n_col, pesos, sem_oraculo=False):
     """Decisão "final" (§6): realista, só variantes reais, núcleo com os 4 one-class.
+
+    `sem_oraculo` tira das candidatas as que segmentam pelo oráculo, que só existe com
+    a coleta em HTTP (leitura pós-resultado, decisão "semoraculo", §6); ficam o silêncio
+    e as conexões do A2.
 
     A primeira é a de maior detecção média no realista (empate pela AUC no realista).
     Empatadas com ela = as que o teste corrigido com BH não separa. Entre as empatadas,
     duas finais: a de maior AUC no realista e a mais simples (menos colunas, empate
     pela AUC). A AUC no realista usa os mesmos pesos das variantes."""
-    cand = c.loc[(c["nome"] == "nucleo") & c["detector"].isin(comum.DETECTORES), "id"]
+    m_cand = (c["nome"] == "nucleo") & c["detector"].isin(comum.DETECTORES)
+    if sem_oraculo:
+        m_cand &= c["segmentacao"] != "oraculo"
+    cand = c.loc[m_cand, "id"]
     m = media[media["id"].isin(cand) & media["variante"].isin(comum.VARIANTES)]
     total = sum(pesos.values())
     r = pd.DataFrame([dict(id=i, realista=sum(pesos[v] / total * d for v, d in zip(g["variante"], g["deteccao"])),
@@ -261,6 +270,11 @@ def main():
     comp.to_csv(saida / "final_comparacoes.csv", index=False, float_format="%.4g")
     sens, _ = escolher_final(media, pf, c, n_col, comum.PESOS_REALISTA_COM_GL)
     sens.to_csv(saida / "final_sensibilidade_gl.csv", index=False, float_format="%.4f")
+    so, so_comp = escolher_final(media, pf, c, n_col, comum.PESOS_CENARIOS["realista"], sem_oraculo=True)
+    so.to_csv(saida / "final_sem_oraculo.csv", index=False, float_format="%.4f")
+    so_comp.to_csv(saida / "final_sem_oraculo_comparacoes.csv", index=False, float_format="%.4g")
+    print(f"sem oráculo: final_auc {int(so.loc[so['final_auc'], 'id'].iloc[0])}, final_simples "
+          f"{int(so.loc[so['final_simples'], 'id'].iloc[0])} ({int(so['empatada'].sum())} empatadas de {len(so)})")
     ids_final = {"final_auc": int(final.loc[final["final_auc"], "id"].iloc[0]),
                  "final_simples": int(final.loc[final["final_simples"], "id"].iloc[0])}
     ids_sens = {k: int(sens.loc[sens[k], "id"].iloc[0]) for k in ids_final}

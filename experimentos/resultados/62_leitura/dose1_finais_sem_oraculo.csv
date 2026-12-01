@@ -1,0 +1,3 @@
+Final,id,Detector,Famílias,Versão,Colunas,constante,Poisson,GL,Realista,AUC realista,Mesma AUC (ids)
+"maior AUC, sem oráculo",142,OCSVM,F3,bruta,29,100,100,100,100,"0,993",142 207
+"mais simples, sem oráculo",148,Gaussiano,F4,bruta,5,95,94,97,95,"0,979",148
