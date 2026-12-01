@@ -1,0 +1,38 @@
+% kfold.tex: entrega, esquema da validação cruzada agrupada em cinco partições (Figura do capítulo 4)
+% Gerar o PNG usado pela monografia e pelo para_docx.py (rodar dentro de Arquivos/monografia/figuras/):
+%   pdflatex kfold.tex && pdftoppm -png -r 300 -singlefile kfold.pdf kfold && rm -f kfold.aux kfold.log kfold.pdf
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usetikzlibrary{positioning,arrows.meta,calc,decorations.pathreplacing}
+\begin{document}
+\sffamily\small
+\begin{tikzpicture}[
+  bloco/.style={draw=black!55, rounded corners=2pt, fill=black!4, minimum width=17mm, minimum height=6.5mm},
+  teste/.style={bloco, fill=blue!15, draw=blue!45!black},
+  caixa/.style={draw=black!55, rounded corners=2pt, fill=black!4, align=center, text width=40mm, inner sep=4pt},
+  seta/.style={-{Latex[length=2mm]}, black!65, line width=0.6pt}]
+  \def\passo{19mm}
+  \def\linha{8.5mm}
+  % grade: 5 rodadas x 5 partições
+  \foreach \r in {1,...,5} {
+    \node[anchor=east, black!70] at (-3mm, -\r*\linha) {rodada \r};
+    \foreach \p in {1,...,5} {
+      \ifnum\p=\r
+        \node[teste] (b\r\p) at ({(\p-1)*\passo + 8.5mm}, -\r*\linha) {teste};
+      \else
+        \node[bloco] (b\r\p) at ({(\p-1)*\passo + 8.5mm}, -\r*\linha) {treino};
+      \fi
+    }
+  }
+  % rótulos das partições
+  \foreach \p in {1,...,5}
+    \node[black!70] at ({(\p-1)*\passo + 8.5mm}, -0.35*\linha) {partição \p};
+  % chave sobre as cinco rodadas e limiar
+  \draw[decorate, decoration={brace, amplitude=5pt}, black!65, line width=0.6pt]
+    ($(b15.north east)+(2.5mm,0)$) -- ($(b55.south east)+(2.5mm,0)$) coordinate[midway] (meio);
+  \node[caixa, fill=blue!7, draw=blue!45!black, anchor=west, text width=27mm] (lim) at ($(meio)+(9mm,0)$) {limiar calculado com as notas de teste dos humanos};
+  \draw[seta] ($(meio)+(1.5mm,0)$) -- (lim.west);
+\end{tikzpicture}
+\end{document}
