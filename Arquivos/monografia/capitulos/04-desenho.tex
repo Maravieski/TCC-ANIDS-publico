@@ -176,6 +176,8 @@ A regra de escolha foi fixada no pré-registro. Concorrem só as configurações
 
 \textbf{Alterado depois dos resultados.} A regra não previu um empate exato: 23 configurações tiveram detecção e AUC iguais a 1,0 em todas as \textit{seeds} e partições (Seção~\ref{sec:res-final}), e ``a de maior AUC'' deixou de existir; antes desta decisão, a ordem da lista de configurações tinha desempatado (Apêndice~\ref{ap:detalhes}). A final de maior AUC passou a ser o \textit{grupo das 23}. A final mais simples não mudou. Usar a detecção nos HB para desempatar foi descartado, porque o pré-registro excluía esse critério.
 
+\textbf{Leitura sem o oráculo, depois dos resultados.} A regra deixou concorrer a segmentação pelo oráculo, que lê o conteúdo das páginas e só existe porque a coleta é em HTTP. Ela continua sendo o resultado principal; ao lado, a mesma regra é aplicada de novo, deixando concorrer só as candidatas que não usam o oráculo, que são as que um sistema sob HTTPS teria (Seção~\ref{sec:res-final}).
+
 \section{Leitura por atributo}
 \label{sec:shap-desenho}
 
@@ -188,7 +190,7 @@ O SHAP \cite{lundberg2017} entra só como leitura, depois da grade, nas configur
 
 \textbf{Alterado depois dos resultados, exploratória.} Depois de ver os resultados, ficou claro que as configurações finais quase não detectam o HB: elas se apoiam na estrutura, e o HB tem estrutura humana. O único sinal contra ele é o ritmo entre as páginas. Daí veio uma análise em camadas, que junta os dois sinais, uma camada para a estrutura e outra para o ritmo. Na prática, cada configuração do grupo das 23 ganha uma parceira com o mesmo detector, a mesma segmentação e a mesma versão, mas só com a família F1 (ritmo das páginas), e a sessão é acusada se qualquer uma das duas acusar. Os dois limiares recebem a mesma exigência, ajustada para que o conjunto acuse no máximo 3 dos 60 humanos (5\% no total). Como foi desenhada olhando os HB, qualquer número dela é otimista por construção. Ela não troca a configuração final e nenhum número dela é resultado do sistema.
 
-O Quadro~\ref{qua:depois} reúne as três decisões tomadas depois de ver os resultados.
+O Quadro~\ref{qua:depois} reúne as quatro decisões tomadas depois de ver os resultados.
 
 \begin{quadro}[htb]
 \caption{Decisões tomadas depois de ver os resultados da grade.}
@@ -200,6 +202,7 @@ O Quadro~\ref{qua:depois} reúne as três decisões tomadas depois de ver os res
 A final de maior AUC passa a ser o grupo das 23 empatadas & 23 configurações com detecção e AUC 1,0; qualquer desempate seria arbitrário & Nenhuma configuração única; quem for usar o detector escolhe uma do grupo, com motivo declarado \\ \hline
 O SHAP lê todas as configurações empatadas no primeiro lugar, menos uma & Mesma lógica do grupo das 23; a que ficou de fora detecta no nível do acaso & 150 leituras em vez de até 45; leitura descritiva, não decide nada \\ \hline
 Análise em camadas (estrutura e ritmo) & O grupo das 23 detecta de 4\% a 8\% dos HB & Exploratória; não troca a final \\ \hline
+A mesma regra de escolha só sem o oráculo & O oráculo não existiria sob HTTPS e não deveria ter concorrido & Não troca as finais; mostra que sem o oráculo a final também detecta todos os bots da coleta \\ \hline
 \end{tabular}
 \fonte{Elaboração própria.}
 \end{quadro}

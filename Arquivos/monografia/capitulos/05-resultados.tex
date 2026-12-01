@@ -3,12 +3,12 @@
 \chapter{Resultados}
 \label{cap:resultados}
 
-Salvo indicação em contrário, os números deste capítulo são do cenário realista (constante 0,25, Poisson 0,75), do núcleo da grade, na média das 20 \textit{seeds} e 5 partições, com o alarme falso travado em 5\% dos 60 humanos. Detecções aparecem em porcentagem. Cada configuração tem um número de identificação (id), o mesmo das tabelas geradas pelos scripts do estudo; ele aparece em algumas tabelas para ligar o texto a essas saídas.
+Salvo indicação em contrário, os números deste capítulo são do cenário realista (constante 0,25, Poisson 0,75), do núcleo da grade, na média das 20 \textit{seeds} e 5 partições, com o alarme falso travado em 5\% dos 60 humanos. Detecções aparecem em porcentagem. Cada configuração tem um número de identificação (id), o mesmo das tabelas geradas pelos scripts do estudo; ele aparece em algumas tabelas para ligar o texto a essas saídas. Várias tabelas usam a segmentação pelo oráculo, que só existe porque a coleta é em HTTP; a Tabela~\ref{tab:segmentacao} dá o equivalente com o silêncio, a única segmentação disponível sob HTTPS.
 
 \section{A configuração final}
 \label{sec:res-final}
 
-Dos quatro detectores de uma classe (IF, LOF, OCSVM e Gaussiano), três conseguem detectar todos os bots da coleta acusando no máximo 5\% dos humanos: só o IF não chega lá. As configurações que fazem isso sem nenhuma falha têm em comum as medidas de estrutura das páginas.
+Dos quatro detectores de uma classe (IF, LOF, OCSVM e Gaussiano), três conseguem detectar todos os bots da coleta acusando no máximo 5\% dos humanos: só o IF não chega lá. As configurações que fazem isso sem nenhuma falha têm em comum as medidas de estrutura das páginas. A regra de escolha deixou concorrer a segmentação pelo oráculo, que lê o conteúdo das páginas e não existiria sob HTTPS; quando só as configurações sem oráculo concorrem, a regra chega à mesma conclusão.
 
 A Tabela~\ref{tab:candidatas} conta as 200 candidatas à configuração final (os quatro detectores nas 50 configurações do núcleo de cada um). A melhor configuração do IF detecta 59\% dos bots da coleta. Entre as configurações que empatam com a primeira colocada pelo teste corrigido, 23 têm detecção e AUC iguais a 1,0 em todas as \textit{seeds} e partições.
 
@@ -23,6 +23,8 @@ A Tabela~\ref{tab:candidatas} conta as 200 candidatas à configuração final (o
 
 As 23 usam a segmentação pelo oráculo e têm em comum a família F3. São as combinações F3 sozinha (versões bruta e normalizada), todas as famílias, e todas menos F1, menos F2, menos F4 ou menos F5, com 22 a 87 colunas. Como nenhuma tem AUC maior que as outras, a final de maior AUC é o grupo inteiro (decisão tomada depois dos resultados, Seção~\ref{sec:final}). A final mais simples é o Gaussiano com a F4 bruta, cinco colunas de volume e duração da sessão (Tabela~\ref{tab:finais}). Outras empatadas também têm cinco colunas, entre elas o OCSVM com a mesma F4, que detecta 99\% dos bots da coleta. Pela regra fixada antes, o empate em número de colunas é desfeito pela AUC, e o Gaussiano fica à frente por 0,0002 (0,9791 contra 0,9789).
 
+\textbf{Sem o oráculo.} A regra de escolha deixou concorrer as configurações que segmentam pelo oráculo, que só existe porque a coleta é em HTTP; num sistema sob HTTPS, só o silêncio estaria disponível. Por isso a mesma regra foi aplicada de novo, depois dos resultados, deixando concorrer só as 104 candidatas que não usam o oráculo (Seção~\ref{sec:final}). A final de maior AUC passa a ser o OCSVM com a F3, nas versões bruta e normalizada, que empatam: detecta todos os bots da coleta, com AUC de 0,993 em vez de 1,0 (Tabela~\ref{tab:finais}). A AUC abaixo de 1 vem de humanos que já estão entre os acusados e, em algumas partições, recebem nota acima de algum bot. A final mais simples não muda, porque as colunas de volume e duração da F4 não dependem das fronteiras de página.
+
 \begin{table}[htb]
 \centering
 \caption{Configurações finais no cenário realista e por variante.}
@@ -35,9 +37,10 @@ Final & Detector & Famílias & Colunas & Constante & Poisson & GL & Realista & A
 \midrule
 Grupo das 23 & LOF, OCSVM, Gaussiano & Com F3 & 22 a 87 & 100 & 100 & 100 & 100 & 1,000 \\
 Mais simples & Gaussiano & F4 bruta & 5 & 95 & 94 & 97 & 95 & 0,979 \\
+Sem oráculo, maior AUC & OCSVM & F3 & 22 e 29 & 100 & 100 & 100 & 100 & 0,993 \\
 \bottomrule
 \end{tabular}}
-\fonte{Elaboração própria.}% dados: 62_leitura/dose1_finais.csv 62_leitura/dose1_empate_topo.csv
+\fonte{Elaboração própria. Nota: sem o oráculo, a final mais simples é a mesma; a de maior AUC são as versões bruta e normalizada da F3, empatadas.}% dados: 62_leitura/dose1_finais.csv 62_leitura/dose1_empate_topo.csv 62_leitura/dose1_finais_sem_oraculo.csv
 \end{table}
 
 As finais não mudam quando o GL volta ao cenário realista com peso 0,1. A ordem das configurações quase não muda entre os cenários (correlação de Spearman de 0,984 a 0,997 entre pares de cenários) e a melhor configuração é a mesma nos três, de modo que a conclusão não depende da prevalência suposta de cada bot.
@@ -137,7 +140,7 @@ O teste corrigido compara os detectores dois a dois na mesma configuração. Dec
 
 O detector não precisa ler o conteúdo das páginas para funcionar, o que é a condição para operar sob HTTPS: separar as páginas pelos silêncios do tráfego funciona tão bem quanto saber pelo conteúdo onde cada página começa.
 
-Trocar o oráculo pela segmentação por silêncio ($\tau = 1$~s) não muda o resultado de forma que o teste separe: nenhum dos 120 pares se separa (Tabela~\ref{tab:segmentacao}). Esse resultado tem duas ressalvas. As 23 configurações do grupo final usam o oráculo, então nenhuma configuração com silêncio foi escolhida. E o empate vale para $\tau = 1$~s: com $\tau = 0{,}5$~s, a detecção cai muito (Seção~\ref{sec:res-atalhos}).
+Trocar o oráculo pela segmentação por silêncio ($\tau = 1$~s) não muda o resultado de forma que o teste separe: nenhum dos 120 pares se separa (Tabela~\ref{tab:segmentacao}). As famílias F2, F4 e F5 não usam as fronteiras de página e dão o mesmo número nas duas. Nas combinações com a F3, o silêncio também detecta todos os bots da coleta; nas outras, quase sempre fica abaixo, em até 22 pontos (Gaussiano com a F1), sem que o teste separe. Com a regra de escolha restrita ao silêncio, a final também detecta todos os bots da coleta (Seção~\ref{sec:res-final}). O empate vale para $\tau = 1$~s: com $\tau = 0{,}5$~s, a detecção cai muito (Seção~\ref{sec:res-atalhos}).
 
 \begin{table}[htb]
 \centering
@@ -240,7 +243,7 @@ A Tabela~\ref{tab:atalhos-res} compara cada versão com atalho, e cada valor alt
 
 O \atalho{5} (segmentação contando os pacotes vazios) é o de maior efeito: com ele, o IF passa a detectar quase todos os bots nas duas versões, mesmo só com a F3 (de 1\% para 100\%), e todos os pares que o teste separa sobem. O \atalho{2} (janela com o tráfego de antes da prova) muda a detecção nos dois sentidos: o IF sobe, e o OCSVM e o Gaussiano com a F4 caem (de 99\% para 61\% e de 95\% para 54\%). O \atalho{3} (página de confirmação) sobe o IF sem que o teste separe nenhum par, e os atalhos \atalhoref{9} (tráfego de fundo e pausa do último pacote), \atalhoref{10} e \atalhoref{11} mudam a detecção em até 13 pontos, também sem par separado.
 
-Nas sensibilidades, $X$ = 2 e 5~s não mudam nenhum dos 40 pares. O limiar de silêncio $\tau = 0{,}5$~s derruba as configurações de 100\% para cerca de 20\%, e todos os pares que o teste separa descem; de 2 a 10~s, metade dos pares sobe um pouco. O $\tau$ só afeta a segmentação por silêncio, e o grupo das 23 usa o oráculo.
+Nas sensibilidades, $X$ = 2 e 5~s não mudam nenhum dos 40 pares. O limiar de silêncio $\tau = 0{,}5$~s derruba as configurações de 100\% para cerca de 20\%, e todos os pares que o teste separa descem; de 2 a 10~s, metade dos pares sobe um pouco. O $\tau$ só afeta a segmentação por silêncio: o grupo das 23 usa o oráculo, mas a final sem oráculo depende dessa escolha.
 
 \section{Comparação descritiva entre humanos e bots}
 
