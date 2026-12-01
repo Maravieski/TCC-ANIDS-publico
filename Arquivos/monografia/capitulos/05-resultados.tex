@@ -8,9 +8,9 @@ Salvo indicação em contrário, os números deste capítulo são do cenário re
 \section{A configuração final}
 \label{sec:res-final}
 
-Três dos quatro detectores de uma classe conseguem detectar todos os bots da coleta acusando no máximo 5\% dos humanos, e as configurações que fazem isso sem nenhuma falha têm em comum as medidas de estrutura das páginas.
+Dos quatro detectores de uma classe (IF, LOF, OCSVM e Gaussiano), três conseguem detectar todos os bots da coleta acusando no máximo 5\% dos humanos: só o IF não chega lá. As configurações que fazem isso sem nenhuma falha têm em comum as medidas de estrutura das páginas.
 
-A Tabela~\ref{tab:candidatas} conta as 200 candidatas à configuração final (os quatro detectores de uma classe nas 50 configurações do núcleo de cada um). LOF, OCSVM e Gaussiano têm configurações que detectam todos os bots da coleta; o IF nunca chega a 100\%, e sua melhor configuração detecta 59\%. Entre as configurações que empatam com a primeira colocada pelo teste corrigido, 23 têm detecção e AUC iguais a 1,0 em todas as \textit{seeds} e partições.
+A Tabela~\ref{tab:candidatas} conta as 200 candidatas à configuração final (os quatro detectores nas 50 configurações do núcleo de cada um). A melhor configuração do IF detecta 59\% dos bots da coleta. Entre as configurações que empatam com a primeira colocada pelo teste corrigido, 23 têm detecção e AUC iguais a 1,0 em todas as \textit{seeds} e partições.
 
 \begin{table}[htb]
 \centering
