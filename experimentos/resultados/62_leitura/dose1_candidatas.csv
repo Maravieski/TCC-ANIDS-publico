@@ -1,4 +1,4 @@
-Detector,Candidatas,100\% no realista,Empatadas com a 1ª,"Detecção e AUC 1,0"
+Detector,Candidatas,100\% no realista,Sem diferença da 1ª no teste t,"Detecção e AUC 1,0"
 IF,50,0,2,0
 LOF,50,20,30,8
 OCSVM,50,20,26,7

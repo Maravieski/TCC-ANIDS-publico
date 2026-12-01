@@ -96,11 +96,25 @@ def main():
     for d in comum.DETECTORES:
         f = final[final["detector"] == d]
         lin.append(dict(Detector=NOMES_DET[d], Candidatas=len(f), **{"100\\% no realista": int((f["realista"] == 1).sum()),
-                        "Empatadas com a 1ª": int(f["empatada"].sum()),
+                        "Sem diferença da 1ª no teste t": int(f["empatada"].sum()),
                         "Detecção e AUC 1,0": int(((f["realista"] == 1) & (f["auc_realista"] == 1)).sum())}))
     t = pd.DataFrame(lin)
     t.loc[len(t)] = ["Total"] + [int(t[k].sum()) for k in t.columns[1:]]
     tabela_tex(t, "dose1_candidatas", "lrrrr")
+
+    # 1b. as configurações do IF sem diferença da 1ª no teste t (texto da 5.1 e da 6.4):
+    # detecção média no realista e quanto ela varia entre as 100 rodadas (seed × partição)
+    pf = pd.read_csv(comum.DIR_RESULTADOS / "50_grade" / "por_fold.csv.gz")
+    x = pf[pf["variante"].isin(pr)].pivot_table(index=["id", "seed", "fold"], columns="variante", values="deteccao")
+    total = sum(pr.values())
+    rodada = sum(x[v] * w / total for v, w in pr.items() if w)
+    lin = []
+    for _, f in final[(final["detector"] == "if") & final["empatada"]].iterrows():
+        r = rodada.loc[int(f["id"])]
+        lin.append({"id": int(f["id"]), "Famílias": c.at[int(f["id"]), "rotulo"], "Realista": pct(f["realista"]),
+                    "Rodadas": len(r), "Rodadas com 100%": int((r >= 1 - 1e-9).sum()),
+                    "Rodadas com 20% ou menos": int((r <= 0.2 + 1e-9).sum())})
+    pd.DataFrame(lin).to_csv(DIR_SAIDA / "dose1_if_sem_diferenca.csv", index=False)
 
     # 2. o empate exato no topo: detecção 1,0 e AUC 1,0 no realista
     # (sim = a configuração com esse detector tem detecção 1,0 e AUC 1,0; ids no CSV)
