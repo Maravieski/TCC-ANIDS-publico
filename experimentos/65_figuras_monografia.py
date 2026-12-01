@@ -27,6 +27,10 @@ mediram ou, nas notas, refazem uma rodada da grade com o mesmo código.
                           23: LOF, F3, versão bruta, oráculo) na seed 0, com o limiar; sessões da
                           coleta e os três HB. As notas vêm do grade.uma_rodada, e o script confere
                           a detecção contra a metricas.csv da grade.
+  fig_f3_resumo.png       as três colunas da F3 que o capítulo 5 cita (mediana e percentil 10 de
+                          pacotes por página, mediana de bytes por página), versão bruta, oráculo;
+                          mesmo dado do 64_eda_bots.py, cuja figura com as 29 colunas foi para o
+                          apêndice por ser ilegível no corpo do texto (autor, DC62)
 
 Saídas em experimentos/resultados/65_figuras_monografia/: as três figuras e os CSVs com os
 pontos desenhados (linha_do_tempo.csv e linha_do_tempo_paginas.csv, pausas.csv, notas.csv, hurst.csv; a fig_pausas_humanas usa o pausas.csv) e resumo.csv com os números que
@@ -248,9 +252,41 @@ def notas():
     return res
 
 
+F3_PAINEIS = (("f3_pacotes_mediana", "Pacotes por página (mediana)"),
+              ("f3_pacotes_p10", "Pacotes por página (percentil 10)"),
+              ("f3_bytes_mediana", "Bytes por página (mediana, mil)"))
+
+
+def f3_resumo():
+    """As três colunas da F3 que o texto do capítulo 5 cita, legíveis; as 29 ficam no apêndice (64_eda_bots.py)."""
+    tab = pd.read_csv(comum.DIR_RESULTADOS / "23_features" / "features.csv.gz", low_memory=False)
+    t = tab[(tab["dado"] == "corte") & (tab["segmentacao"] == "oraculo") & tab["tau"].isna()
+            & (tab["tratamento"] == "bruta")].reset_index(drop=True)
+    assert len(t) == 150 and (t["tipo"] == "humano").sum() == 60, len(t)
+    g = np.where(t["tipo"] == "humano", "humano", t["variante"])
+    grupos = ("humano", "constante", "poisson", "gamma_lognormal")
+    rotulos = {"humano": "humanos", "constante": "bot\nconstante", "poisson": "bot\nPoisson", "gamma_lognormal": "bot\nGL"}
+    fig, axs = plt.subplots(1, len(F3_PAINEIS), figsize=(7.8, 2.9))
+    rng = np.random.default_rng(0)  # tremor horizontal dos pontos, só visual
+    for ax, (col, titulo) in zip(axs, F3_PAINEIS):
+        x = t[col].to_numpy(dtype=float) / (1000 if "bytes" in col else 1)
+        for i, k in enumerate(grupos):
+            v = x[(g == k) & ~np.isnan(x)]
+            ax.scatter(i + rng.uniform(-0.18, 0.18, len(v)), v, s=11, color=CORES[k], alpha=0.6, linewidths=0, zorder=2)
+            ax.hlines(np.median(v), i - 0.3, i + 0.3, color="#1f2328", linewidth=2, zorder=3)
+        ax.set_title(titulo, fontsize=9)
+        ax.set_xticks(range(len(grupos)), [rotulos[k] for k in grupos], fontsize=7)
+        ax.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
+        ax.grid(axis="y", color="#e6e8eb", linewidth=0.6, zorder=0)
+    fig.tight_layout()
+    fig.savefig(DIR_SAIDA / "fig_f3_resumo.png", bbox_inches="tight", facecolor="white", dpi=300)
+    plt.close(fig)
+    return {}
+
+
 def main():
     DIR_SAIDA.mkdir(parents=True, exist_ok=True)
-    res = {**linha_do_tempo(), **pausas(), **pausas_humanas(), **hurst(), **notas()}
+    res = {**linha_do_tempo(), **pausas(), **pausas_humanas(), **hurst(), **notas(), **f3_resumo()}
     pd.Series(res, name="valor").rename_axis("medida").to_csv(DIR_SAIDA / "resumo.csv")
     for k, v in res.items():
         print(f"{k}: {v}")
