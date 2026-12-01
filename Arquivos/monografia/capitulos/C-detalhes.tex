@@ -42,3 +42,15 @@ Antes da decisão de tomar o grupo das 23 como final de maior AUC (Seção~\ref{
 Com a leitura de todas as configurações empatadas no primeiro lugar (Seção~\ref{sec:shap-desenho}), foram 150 leituras em 52 configurações, 43 sem cópias exatas. A que ficou sem leitura é a melhor LOF no pior caso com híbridos (A2 por página, máximo, versão normalizada): ela detecta 6\% com AUC 0,51, e a leitura custaria cerca de 33~h de processador. Nas 42 lidas, a soma das contribuições confere com a nota (erro relativo máximo de $10^{-2}$, num RF, e de até $6 \times 10^{-5}$ nas demais), e a detecção recalculada confere com a da grade.
 
 As notas da análise em camadas (Seção~\ref{sec:res-camadas}) foram refeitas com o mesmo código da grade e conferidas contra ela, com diferença máxima de $4{,}9 \times 10^{-7}$ na detecção.
+
+\section{Medidas da F3 por sessão}
+
+A Figura~\ref{fig:f3-completa} mostra as 29 colunas da família F3 na versão bruta, das quais o Capítulo~\ref{cap:resultados} destaca três (Figura~\ref{fig:f3}).
+
+\begin{figure}[htbp]
+\centering
+\caption{Família F3, versão bruta, todas as colunas: cada ponto é uma sessão e o traço é a mediana.}
+\label{fig:f3-completa}
+\includegraphics[width=\textwidth]{64_eda_bots/fig_f3_bruta.png}
+\fonte{Elaboração própria.}% gerada por experimentos/64_eda_bots.py
+\end{figure}
