@@ -31,7 +31,7 @@ RAIZ = AQUI.parents[1]
 FIGS = [RAIZ / "experimentos" / "resultados", AQUI / "figuras"]
 CAPS = ["01-introducao", "02-fundamentacao", "03-dados", "04-desenho", "05-resultados",
         "06-discussao", "07-conclusao", "08-uso-de-ia"]
-APENDICES = ["A-video", "B-atalhos"]
+APENDICES = ["A-video", "B-atalhos", "C-detalhes"]
 SERIFA, SEM_SERIFA = "Times New Roman", "Arial"
 TRAVESSAO = "\u2013"  # meia-risca da ABNT entre número e título ("Tabela 1 – ...")
 
