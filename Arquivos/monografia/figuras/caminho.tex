@@ -18,13 +18,13 @@
   \node[etapa] (cap) {Captura na rede\\do servidor};
   \node[etapa, below=of cap] (rec) {Recorte: só a tentativa, sem a página de confirmação e sem tráfego de fundo};
   % coluna 2: os dois caminhos de medida
-  \node[escolha, right=of rec, yshift=9mm] (seg) {Divisão em páginas: pelo conteúdo ou pelas pausas do tráfego};
-  \node[escolha, right=of rec, yshift=-9mm] (cic) {CICFlowMeter: estatísticas de cada conexão};
+  \node[escolha, right=of rec, yshift=19mm] (seg) {Divisão em páginas\\[2pt]{\scriptsize\itshape lendo o conteúdo $\times$ pelo silêncio entre pacotes}};
+  \node[etapa, right=of rec, yshift=-19mm] (cic) {CICFlowMeter: estatísticas de cada conexão};
   % coluna 3: medidas
-  \node[escolha, right=of seg] (fam) {Medidas da sessão: ritmo, estrutura e volume das páginas};
-  \node[escolha, right=of cic] (f5) {Medidas das conexões: resumidas na sessão ou uma a uma};
+  \node[escolha, right=of seg] (fam) {Medidas da sessão\\[2pt]{\scriptsize\itshape famílias F1 a F4; todos os pacotes $\times$ sem os pacotes vazios}};
+  \node[escolha, right=of cic] (f5) {Medidas das conexões\\[2pt]{\scriptsize\itshape F5 resumida na sessão $\times$ cada conexão julgada sozinha (nota da sessão pela média $\times$ pelo máximo)}};
   % coluna 4: decisão
-  \node[escolha, right=of fam, yshift=-9mm] (det) {Detector treinado só com humanos: uma nota por sessão (ou por conexão, combinadas numa nota da sessão)};
+  \node[escolha, right=of fam, yshift=-9mm] (det) {Detector treinado só com humanos\\[2pt]{\scriptsize\itshape quais famílias entram; IF $\times$ LOF $\times$ OCSVM $\times$ Gaussiano; um supervisionado como referência}};
   \node[etapa, below=of det] (lim) {Limiar: no máximo\\5\% dos humanos\\acima};
   \node[etapa, below=of lim] (dec) {Sessão acusada\\ou não};
   \draw[seta] (cap) -- (rec);
