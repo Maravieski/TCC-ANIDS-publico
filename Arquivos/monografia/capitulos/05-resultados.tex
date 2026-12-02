@@ -27,7 +27,7 @@ As 23 usam a segmentação pelo oráculo e têm em comum a família F3. São as 
 
 \begin{table}[htb]
 \centering
-\caption{Configurações finais no cenário realista e por variante.}
+\caption{Configurações finais no cenário realista e por variante, com e sem o oráculo.}
 \label{tab:finais}
 \small
 \resizebox{\textwidth}{!}{%
@@ -35,12 +35,16 @@ As 23 usam a segmentação pelo oráculo e têm em comum a família F3. São as 
 \toprule
 Final & Detector & Famílias & Colunas & Constante & Poisson & GL & Realista & AUC \\
 \midrule
-Grupo das 23 & LOF, OCSVM, Gaussiano & Com F3 & 22 a 87 & 100 & 100 & 100 & 100 & 1,000 \\
+\multicolumn{9}{l}{\textit{Com oráculo (regra pré-registrada)}} \\
+Maior AUC & LOF, OCSVM, Gaussiano & Com F3 (grupo das 23) & 22 a 87 & 100 & 100 & 100 & 100 & 1,000 \\
 Mais simples & Gaussiano & F4 bruta & 5 & 95 & 94 & 97 & 95 & 0,979 \\
-Sem oráculo, maior AUC & OCSVM & F3 & 22 e 29 & 100 & 100 & 100 & 100 & 0,993 \\
+\midrule
+\multicolumn{9}{l}{\textit{Sem oráculo (leitura depois dos resultados)}} \\
+Maior AUC & OCSVM & F3 & 22 e 29 & 100 & 100 & 100 & 100 & 0,993 \\
+Mais simples & Gaussiano & F4 bruta & 5 & 95 & 94 & 97 & 95 & 0,979 \\
 \bottomrule
 \end{tabular}}
-\fonte{Elaboração própria. Nota: sem o oráculo, a final mais simples é a mesma; a de maior AUC são as versões bruta e normalizada da F3, empatadas.}% dados: 62_leitura/dose1_finais.csv 62_leitura/dose1_empate_topo.csv 62_leitura/dose1_finais_sem_oraculo.csv
+\fonte{Elaboração própria. Nota: sem o oráculo, a de maior AUC são as versões bruta (29 colunas) e normalizada (22 colunas) da F3, com a mesma AUC.}% dados: 62_leitura/dose1_finais.csv 62_leitura/dose1_empate_topo.csv 62_leitura/dose1_finais_sem_oraculo.csv
 \end{table}
 
 As finais não mudam quando o GL volta ao cenário realista com peso 0,1. A ordem das configurações quase não muda entre os cenários (correlação de Spearman de 0,984 a 0,997 entre pares de cenários) e a melhor configuração é a mesma nos três, de modo que a conclusão não depende da prevalência suposta de cada bot.
