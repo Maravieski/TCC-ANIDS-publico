@@ -1,8 +1,8 @@
 Verificação automática da monografia (gerado por Arquivos/monografia/verificar.py; não editar à mão)
 
-Resumo: números sem fonte 8; termos proibidos 0; siglas não usadas 0; termos antes da apresentação 0; citações e rótulos 0; pendentes 0; floats fora do lugar 4
+Resumo: números sem fonte 8; termos proibidos 0; siglas não usadas 0; termos antes da apresentação 0; citações e rótulos 0; pendentes 0; floats fora do lugar 6
 
-## 1. Números (346 verificados)
+## 1. Números (352 verificados)
 
 Não achados em nenhuma saída de experimentos/resultados/ (conferir a origem um a um; contagens da coleta e números da literatura são esperados aqui):
   C-detalhes.tex:34  [11.6 Pré-registro e execução da grade]  147920
@@ -14,19 +14,14 @@ Não achados em nenhuma saída de experimentos/resultados/ (conferir a origem um
   02-fundamentacao.tex:81  [[qua:correlatos]]  2591287
   B-atalhos.tex:8  [[qua:atalhos]]  6070
 
-Achados em alguma saída, mas não nas fontes das tabelas e figuras citadas no mesmo parágrafo (12; podem estar certos, vindo de outra tabela):
-  05-resultados.tex:6  [5 Resultados]  0,25
-  05-resultados.tex:6  [5 Resultados]  0,75
+Achados em alguma saída, mas não nas fontes das tabelas e figuras citadas no mesmo parágrafo (7; podem estar certos, vindo de outra tabela):
   05-resultados.tex:24  [5.1 A configuração final]  0,0002
   05-resultados.tex:24  [5.1 A configuração final]  0,9791
   05-resultados.tex:24  [5.1 A configuração final]  0,9789
   05-resultados.tex:26  [5.1 A configuração final]  104
   05-resultados.tex:56  [5.2 Fora da disputa: Random Forest e atributo único]  10 %
   05-resultados.tex:56  [5.2 Fora da disputa: Random Forest e atributo único]  21 %
-  05-resultados.tex:94  [5.3.2 Versão bruta e normalizada]  110
-  05-resultados.tex:126  [5.3.4 Segmentação]  120
-  05-resultados.tex:126  [5.3.4 Segmentação]  0,5
-  05-resultados.tex:219  [[tab:atalhos-res]]  310
+  05-resultados.tex:226  [[tab:atalhos-res]]  310
 
 ## 2. Termos proibidos pelas decisões de redação
 
@@ -77,8 +72,10 @@ No .bib e não citadas: nenhuma
 
 ## 7. Posição de quadros, tabelas e figuras
 
-  tab:segmentacao: na página 49, 5 páginas depois da primeira menção (página 44)
-  fig:f3: na página 55, 2 páginas depois da primeira menção (página 53)
-  fig:f3-completa: na página 78, 25 páginas depois da primeira menção (página 53)
-  tab:testes: na página 78, 37 páginas depois da primeira menção (página 41)
+  fig:segmentacao: na página 50, 6 páginas depois da primeira menção (página 44)
+  fig:a2: na página 51, 2 páginas depois da primeira menção (página 49)
+  fig:notas: na página 53, 2 páginas depois da primeira menção (página 51)
+  fig:f3: na página 56, 2 páginas depois da primeira menção (página 54)
+  fig:f3-completa: na página 79, 25 páginas depois da primeira menção (página 54)
+  tab:testes: na página 79, 38 páginas depois da primeira menção (página 41)
 Avisos de referência ou citação indefinida no LaTeX: 0

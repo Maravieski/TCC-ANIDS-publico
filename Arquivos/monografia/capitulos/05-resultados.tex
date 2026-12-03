@@ -156,6 +156,16 @@ As configurações finais detectam todos os bots que são clientes HTTP puros e 
 
 O grupo das 23 detecta de 4\% a 8\% de cada tipo de HB, no nível do próprio alarme falso (Tabela~\ref{tab:hb}). A AUC delas nos HB chega a 0,89 em algumas configurações, mas essa ordenação não vira detecção no limiar de 5\%. A final mais simples detecta cerca de um terço dos HB. Os resultados completos das finais nas variantes difíceis estão na Tabela~\ref{tab:adversarial}.
 
+A Figura~\ref{fig:roc-hb} mostra por quê, na configuração de maior AUC nos HB (id 53: Gaussiano com todas as famílias menos a F5, versão bruta, oráculo), na primeira \textit{seed}. Até 5\% de humanos acusados, a curva fica sobre a diagonal, a de um sorteio, e só sobe depois. Os HB recebem notas acima da maioria dos humanos, mas abaixo dos poucos humanos mais anômalos, que são os que fixam o limiar.% dados: 65_figuras_monografia/resumo.csv
+
+\begin{figure}[htb]
+\centering
+\caption{Curva ROC da configuração id 53 nos três tipos de HB, na primeira \textit{seed}, com o limiar de 5\% de alarme falso.}
+\label{fig:roc-hb}
+\includegraphics[width=0.62\textwidth]{65_figuras_monografia/fig_roc_hb.png}
+\fonte{Elaboração própria. Nota: com 60 humanos, os humanos acusados andam de 1,7\% em 1,7\%, por isso a curva é em degraus; a AUC é a desta rodada, e a citada no texto é a média das 100.}% gerada por experimentos/65_figuras_monografia.py; dados: 65_figuras_monografia/roc_hb.csv
+\end{figure}
+
 A Figura~\ref{fig:notas} mostra como isso acontece numa das 23 (id 11: LOF com a F3, versão bruta, oráculo), na primeira \textit{seed}. Todos os bots da coleta recebem notas muito acima do limiar, e os HB ficam misturados com os humanos: 4 de 98 de cada tipo passam do limiar. Os três humanos acima do limiar são de um mesmo participante, e os HB acusados foram todos montados com a estrutura de sessões dele. O HB herda a estrutura do humano que a cedeu e, com ela, a nota.
 
 \begin{figure}[htb]
