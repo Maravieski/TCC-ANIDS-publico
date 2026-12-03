@@ -339,14 +339,15 @@ def dose2(c, det, real):
                     "BH": pct(det.at[i, "BH"]), "Embaralhado": pct(det.at[i, "embaralhado"])})
     tabela_tex(pd.DataFrame(lin), "dose2_quem_pega", "llrrrr")
 
-    # 3. bruta contra normalizada (oráculo); * = o teste separa as duas
+    # 3. bruta contra normalizada (oráculo); sem o * do teste, como na figura das famílias
+    # (autor, DC64): a contagem de pares com diferença está na dose2_testes
     lin = []
     for fam in ["F1", "F2", "F3", "F4", "F5", "todas"]:
         linha = {"Famílias": fam}
         for d in dets:
             a = int(ids_a1("oraculo", "bruta", fam, d)["id"].iloc[0])
             b = int(ids_a1("oraculo", "normalizada", fam, d)["id"].iloc[0])
-            linha[NOMES_DET[d]] = f"{pct(real[a])} / {marca(a, b, real[b])}"
+            linha[NOMES_DET[d]] = f"{pct(real[a])} / {pct(real[b])}"
         lin.append(linha)
     tabela_tex(pd.DataFrame(lin), "dose2_versoes", "lccccc")
 
