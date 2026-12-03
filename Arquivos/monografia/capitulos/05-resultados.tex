@@ -241,6 +241,14 @@ Olhando as medidas uma a uma, humanos e bots não se misturam no tamanho de cada
 
 Depois da grade, uma exploração descritiva comparou humanos e bots coluna a coluna, sem escolher nada. A Figura~\ref{fig:f3} mostra três colunas da família F3, e as 29 estão na Figura~\ref{fig:f3-completa}, no Apêndice~\ref{ap:detalhes}. No tamanho da página, as classes não se sobrepõem: cada página do bot tem mais pacotes e quase o dobro dos bytes de uma página humana. Em quase toda família há uma coluna que, sozinha, separa humanos e bots quase por completo, inclusive na F5; a exceção é a F1, a do ritmo, em que a melhor coluna separa pouco. Isso não contradiz a Figura~\ref{fig:familias}, em que a F5 inteira quase não detecta bot nos detectores por distância. Com a família inteira, esses detectores dão aos bots notas mais altas que as da maior parte dos humanos (AUC perto de 0,9), mas não mais altas que as dos poucos humanos mais incomuns, que definem o limiar de 5\%. Uma coluna sozinha separa porque os bots ficam todos do mesmo lado dela, com conexões curtas e um pedido por conexão (\atalho{6}); com as 27 colunas juntas, alguns humanos ficam mais longe do humano típico do que qualquer bot.% dados: 62_leitura/dose2_f5.csv
 
+\begin{figure}[htbp]
+\centering
+\caption{Três colunas da família F3, versão bruta: cada ponto é uma sessão e o traço é a mediana.}
+\label{fig:f3}
+\includegraphics[width=\textwidth]{65_figuras_monografia/fig_f3_resumo.png}
+\fonte{Elaboração própria.}% gerada por experimentos/65_figuras_monografia.py
+\end{figure}
+
 A Figura~\ref{fig:linha-tempo} mostra de onde vem a diferença de estrutura, nas quatro primeiras páginas de uma sessão humana e de uma de bot, ambas da prova A. Nas duas, cada página é uma rajada curta de pacotes seguida de silêncio. O que muda é o tamanho da rajada: a do bot tem quase o dobro de pacotes e de bytes, porque o bot pede cada página de novo depois do redirecionamento (\atalho{7}).
 
 \begin{figure}[htb]
@@ -259,14 +267,6 @@ O ritmo entre páginas separa pouco por outro motivo (Figura~\ref{fig:pausas}): 
 \label{fig:pausas}
 \includegraphics[width=\textwidth]{65_figuras_monografia/fig_pausas.png}
 \fonte{Elaboração própria. Nota: a pausa vai do fim da carga até o pedido da página seguinte (Seção~\ref{sec:pacote-pagina}).}% gerada por experimentos/65_figuras_monografia.py
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\caption{Três colunas da família F3, versão bruta: cada ponto é uma sessão e o traço é a mediana.}
-\label{fig:f3}
-\includegraphics[width=\textwidth]{65_figuras_monografia/fig_f3_resumo.png}
-\fonte{Elaboração própria.}% gerada por experimentos/65_figuras_monografia.py
 \end{figure}
 
 \section{Leitura por atributo}
