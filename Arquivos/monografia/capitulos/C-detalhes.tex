@@ -39,9 +39,11 @@ Antes da decisão de tomar o grupo das 23 como final de maior AUC (Seção~\ref{
 
 \section{Conferências da leitura por atributo e das camadas}
 
-Com a leitura de todas as configurações empatadas no primeiro lugar (Seção~\ref{sec:shap-desenho}), foram 150 leituras em 52 configurações, 43 sem cópias exatas. A que ficou sem leitura é a melhor LOF no pior caso com híbridos (A2 por página, máximo, versão normalizada): ela detecta 6\% com AUC 0,51, e a leitura custaria cerca de 33~h de processador. Nas 42 lidas, a soma das contribuições confere com a nota (erro relativo máximo de $10^{-2}$, num RF, e de até $6 \times 10^{-5}$ nas demais), e a detecção recalculada confere com a da grade.
+A leitura por atributo foi feita em todas as configurações empatadas no primeiro lugar (Seção~\ref{sec:shap-desenho}): 150 leituras, em 52 configurações. Algumas são cópias exatas umas das outras; sem elas, sobram 43 configurações distintas, das quais 42 foram lidas. A que ficou de fora, a melhor LOF no pior caso com híbridos, detecta só 6\%, com AUC de 0,51 (perto do acaso), e a leitura dela levaria cerca de 33~h de processador, pela estimativa feita antes de rodar. Ela foi deixada de fora porque ler um detector que quase não separa diria pouco, e o tempo não compensava.
 
-As notas da análise em camadas (Seção~\ref{sec:res-camadas}) foram refeitas com o mesmo código da grade e conferidas contra ela, com diferença máxima de $4{,}9 \times 10^{-7}$ na detecção.
+Duas conferências garantem que as leituras descrevem o mesmo modelo da grade. Na primeira, em cada sessão, a soma das contribuições das colunas tem de dar a nota que o detector deu: o maior erro foi de 1\%, num RF, e nos outros detectores ficou abaixo de 0,01\%. Na segunda, a detecção recalculada a partir dessas notas é a mesma da grade.
+
+As notas da análise em camadas (Seção~\ref{sec:res-camadas}) também foram refeitas com o mesmo código da grade e conferidas contra ela: a detecção difere em menos de um milionésimo.
 
 \section{Medidas da F3 por sessão}
 
