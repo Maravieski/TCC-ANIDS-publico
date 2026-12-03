@@ -75,26 +75,17 @@ Os dois resultados apontam para o mesmo lugar. Contra estes bots, a separação 
 
 O que separa humanos de bots é a estrutura de cada página: com ela, LOF, OCSVM e Gaussiano detectam todos os bots da coleta; sem ela, no máximo um em cada cinco.
 
-A Tabela~\ref{tab:familias-res} mostra a detecção de cada combinação de famílias por detector, com o oráculo e a versão bruta. A F3 sozinha basta para LOF, OCSVM, Gaussiano e RF detectarem todos os bots da coleta. Nos três detectores de uma classe, retirar a F3 do conjunto completo é a única retirada que derruba a detecção, e o teste separa essa queda nos três. A F5 sozinha, com as estatísticas de fluxo do CICFlowMeter, quase não detecta bot nesses três. O IF não acompanha: com a F3 sozinha detecta 8\%, e nenhuma das suas combinações se separa do IF com todas as famílias.
-
-\begin{table}[htb]
-\centering
-\caption{Detecção nos bots da coleta por família e detector (A1, oráculo, versão bruta).}
-\label{tab:familias-res}
-\small
-\tabgerada{dose2_familias}
-\fonte{Elaboração própria. Nota: * indica que o teste corrigido separa a combinação da linha ``todas'' do mesmo detector.}% dados: 62_leitura/dose2_familias.csv
-\end{table}
-
-A Figura~\ref{fig:familias} mostra a mesma comparação por variante, incluindo os híbridos. O padrão do desenho dois por dois aparece nas colunas: as combinações com estrutura (F3, F4, todas) detectam os bots da coleta e o BH e não detectam os HB; a F1 detecta os HB e não detecta o BH; nenhuma combinação detecta o embaralhado, o que indica que nenhum detector usa a ordem das pausas.
+A Figura~\ref{fig:familias} mostra a detecção de cada combinação de famílias por detector, com o oráculo e a versão bruta: na primeira coluna de cada painel, a dos bots da coleta no cenário realista, e nas outras, a dos híbridos. A F3 sozinha basta para LOF, OCSVM, Gaussiano e RF detectarem todos os bots da coleta. Nos três detectores de uma classe, retirar a F3 do conjunto completo é a única retirada que derruba a detecção, e o teste separa essa queda nos três. A F5 sozinha, com as estatísticas de fluxo do CICFlowMeter, quase não detecta bot nesses três. O IF não acompanha: com a F3 sozinha detecta 8\%, e nenhuma das suas combinações se separa do IF com todas as famílias.
 
 \begin{figure}[htb]
 \centering
-\caption{Detecção a 5\% de alarme falso por família, variante e detector (A1, oráculo, versão bruta).}
+\caption{Detecção por família e detector, nos bots da coleta e nos híbridos (A1, oráculo, versão bruta).}
 \label{fig:familias}
-\includegraphics[width=\textwidth]{60_figuras/fig_familias.png}
-\fonte{Elaboração própria.}% gerada por experimentos/60_figuras.py
+\includegraphics[width=\textwidth]{62_leitura/fig_familias.png}
+\fonte{Elaboração própria.}% dados: 62_leitura/dose2_familias_figura.csv 62_leitura/dose2_familias.csv; gerada por experimentos/62_leitura.py
 \end{figure}
+
+O padrão do desenho dois por dois aparece nas colunas dos híbridos: as combinações com estrutura (F3, F4, todas) detectam o BH e não detectam os HB; a F1 detecta os HB e não detecta o BH; nenhuma combinação detecta o embaralhado, o que indica que nenhum detector usa a ordem das pausas.
 
 A Tabela~\ref{tab:quem-pega} resume o desenho dois por dois com o melhor detector de uma classe de cada família.
 
@@ -161,7 +152,7 @@ Decidir pela sessão inteira fica à frente de decidir por conexão, mas a vanta
 
 Decidir por conexão ou por página e juntar as notas na sessão (eixo A2) fica abaixo de decidir pela sessão inteira (eixo A1) na maior parte dos detectores de uma classe (Tabela~\ref{tab:a2}). O teste separa 21 dos 40 pares A1 contra A2. A exceção é o LOF pela média das páginas, sem diferença no teste t para o A1 no oráculo e no silêncio. Pelo máximo, quase tudo cai, e o teste separa quase todos esses pares. Uma explicação provável, não medida à parte, é que uma única página humana incomum sobe a nota daquela sessão humana e, com ela, o limiar. O RF detecta 100\% em todas as formas.
 
-Essa comparação, porém, troca a unidade de decisão e as colunas ao mesmo tempo. O A1 da tabela usa todas as famílias, 87 colunas, entre elas as de estrutura da página (F3); o A2 usa só as 14 colunas de fluxo do CICFlowMeter. Para comparar com as mesmas colunas, o par mais próximo é o A1 só com a F5, que resume essas colunas de fluxo na sessão pela média e pelo desvio. Nele, LOF, OCSVM e Gaussiano detectam de 0\% a 1\% (Tabela~\ref{tab:familias-res}), contra 47\%, 32\% e 1\% decidindo por conexão e juntando pela média. Com colunas de fluxo dos dois lados, decidir por conexão não fica abaixo de decidir pela sessão; o que põe o A1 à frente na Tabela~\ref{tab:a2} é a F3, que o A2 não tem. Esta segunda comparação não estava entre as pré-registradas e não passou pelo teste corrigido.
+Essa comparação, porém, troca a unidade de decisão e as colunas ao mesmo tempo. O A1 da tabela usa todas as famílias, 87 colunas, entre elas as de estrutura da página (F3); o A2 usa só as 14 colunas de fluxo do CICFlowMeter. Para comparar com as mesmas colunas, o par mais próximo é o A1 só com a F5, que resume essas colunas de fluxo na sessão pela média e pelo desvio. Nele, LOF, OCSVM e Gaussiano detectam de 0\% a 1\% (Figura~\ref{fig:familias}), contra 47\%, 32\% e 1\% decidindo por conexão e juntando pela média. Com colunas de fluxo dos dois lados, decidir por conexão não fica abaixo de decidir pela sessão; o que põe o A1 à frente na Tabela~\ref{tab:a2} é a F3, que o A2 não tem. Esta segunda comparação não estava entre as pré-registradas e não passou pelo teste corrigido.
 
 \begin{table}[htb]
 \centering
@@ -252,7 +243,7 @@ Nas sensibilidades, $X$ = 2 e 5~s não mudam nenhum dos 40 pares. O limiar de si
 
 Olhando as medidas uma a uma, humanos e bots não se misturam no tamanho de cada página e se misturam quase por completo no tempo entre páginas.
 
-Depois da grade, uma exploração descritiva comparou humanos e bots coluna a coluna, sem escolher nada. A Figura~\ref{fig:f3} mostra três colunas da família F3, e as 29 estão na Figura~\ref{fig:f3-completa}, no Apêndice~\ref{ap:detalhes}. A mediana de pacotes por página é 16 nos humanos e de 26 a 27 nos bots; a mediana de bytes por página é 21.426 nos humanos e de 41.538 a 41.552 nas três variantes de bot, sem sobreposição entre as classes. A maior AUC de uma coluna sozinha, por família, na versão bruta, é 1,0 na F3 (o percentil 10 de pacotes por página), 1,0 na F4 (a contagem de conexões, \atalho{6}), cerca de 1,0 na F5, 0,87 na F2 e 0,65 na F1. Isso não contradiz a Tabela~\ref{tab:familias-res}, em que a F5 inteira quase não detecta bot nos detectores por distância. Com a família inteira, esses detectores dão aos bots notas mais altas que as da maior parte dos humanos (AUC perto de 0,9), mas não mais altas que as dos poucos humanos mais incomuns, que definem o limiar de 5\%. Uma coluna sozinha separa porque os bots ficam todos do mesmo lado dela, com conexões curtas e um pedido por conexão (\atalho{6}); com as 27 colunas juntas, alguns humanos ficam mais longe do humano típico do que qualquer bot.% dados: 62_leitura/dose2_f5.csv
+Depois da grade, uma exploração descritiva comparou humanos e bots coluna a coluna, sem escolher nada. A Figura~\ref{fig:f3} mostra três colunas da família F3, e as 29 estão na Figura~\ref{fig:f3-completa}, no Apêndice~\ref{ap:detalhes}. A mediana de pacotes por página é 16 nos humanos e de 26 a 27 nos bots; a mediana de bytes por página é 21.426 nos humanos e de 41.538 a 41.552 nas três variantes de bot, sem sobreposição entre as classes. A maior AUC de uma coluna sozinha, por família, na versão bruta, é 1,0 na F3 (o percentil 10 de pacotes por página), 1,0 na F4 (a contagem de conexões, \atalho{6}), cerca de 1,0 na F5, 0,87 na F2 e 0,65 na F1. Isso não contradiz a Figura~\ref{fig:familias}, em que a F5 inteira quase não detecta bot nos detectores por distância. Com a família inteira, esses detectores dão aos bots notas mais altas que as da maior parte dos humanos (AUC perto de 0,9), mas não mais altas que as dos poucos humanos mais incomuns, que definem o limiar de 5\%. Uma coluna sozinha separa porque os bots ficam todos do mesmo lado dela, com conexões curtas e um pedido por conexão (\atalho{6}); com as 27 colunas juntas, alguns humanos ficam mais longe do humano típico do que qualquer bot.% dados: 62_leitura/dose2_f5.csv
 
 A Figura~\ref{fig:linha-tempo} mostra de onde vem a diferença de estrutura, nas quatro primeiras páginas de uma sessão humana e de uma de bot, ambas da prova A. Nas duas, cada página é uma rajada curta de pacotes seguida de silêncio. O que muda é o tamanho da rajada: fora a primeira página, cada página humana tem de 8 a 10 pacotes e de 21 a 26~kB, e cada página do bot tem de 15 a 16 pacotes e 40~kB, porque o bot pede cada página de novo depois do redirecionamento (\atalho{7}).
 
