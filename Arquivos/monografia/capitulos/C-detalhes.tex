@@ -17,9 +17,9 @@ Há quatro formas de estimar a covariância no Gaussiano: Ledoit-Wolf, descrita 
 
 As fronteiras de página vêm do oráculo. Os pacotes de cada página são deslocados no tempo pela diferença acumulada entre as esperas novas e as originais. Em cada par, uma sessão cede as esperas e a outra cede a estrutura das páginas, que é mantida. Só os 49 humanos que têm exatamente as doze páginas, sem revisita, entram nos pares, porque somar as visitas de quem revisita regularizaria o tempo dessas pessoas e as aproximaria de um bot. Esses 49 humanos são levemente mais regulares que a população.
 
-\section{Checagens do gerador de híbridos}
+\section{Checagens da montagem dos híbridos}
 
-Antes da comparação, e sem olhar resultado de detecção, o gerador passou por quatro checagens: identidade (reconstruir uma sessão com as próprias esperas devolve o arquivo igual byte a byte, nas 139 sessões que podem ceder a estrutura); fidelidade (a espera medida no híbrido é a da sessão que a cedeu, com erro de 0~µs, e a carga de cada página é a da sessão que cedeu a estrutura); emenda (quantas conexões o deslocamento estica); e ordem (nenhum pacote passa o seguinte da própria conexão). A quarta checagem foi criada depois que a primeira versão do gerador produziu intervalos negativos de até $-60$~s em 4 a 5 dos 21 fluxos de cada HB, um defeito que daria aos detectores um atalho criado pelo próprio gerador. Corrigido o defeito, a checagem dá zero inversões nos 3812 pares.
+Antes da comparação, e sem olhar resultado de detecção, o programa que monta os pares híbridos descritos na seção anterior (o gerador) passou por quatro checagens: identidade (reconstruir uma sessão com as próprias esperas devolve o arquivo igual byte a byte, nas 139 sessões que podem ceder a estrutura); fidelidade (a espera medida no híbrido é a da sessão que a cedeu, com erro de 0~µs, e a carga de cada página é a da sessão que cedeu a estrutura); emenda (quantas conexões o deslocamento estica); e ordem (nenhum pacote passa o seguinte da própria conexão). A quarta checagem foi criada depois que a primeira versão do gerador produziu intervalos negativos de até $-60$~s em 4 a 5 dos 21 fluxos de cada HB, um defeito que daria aos detectores um atalho criado pelo próprio gerador. Corrigido o defeito, a checagem dá zero inversões nos 3812 pares.
 
 \section{Três detalhes de construção}
 
