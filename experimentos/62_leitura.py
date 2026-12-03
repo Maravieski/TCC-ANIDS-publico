@@ -16,6 +16,8 @@ bot de navegador (dose2_hb: o grupo das 23 e quem pega mais HB).
 
 Saídas em experimentos/resultados/62_leitura/ (dose1_*.tex e dose1_*.csv; dose1_baseline_melhor.csv
 conta as colunas escolhidas pelo seletor do melhor atributo único, citado na 5.2).
+fig_familias.png (com dose2_familias_figura.csv) é a figura das famílias da 5.3.1, que no DC64
+substituiu a tabela das famílias e o mapa por variante do 60_figuras.py.
 
 Rodar: python experimentos/62_leitura.py
 """
@@ -76,6 +78,72 @@ def tabela_tex(df, nome, alinhamento, cabecalho=None):
     linhas += [r"\bottomrule", r"\end{tabular}"]
     (DIR_SAIDA / f"{nome}.tex").write_text("\n".join(linhas) + "\n")
     df.to_csv(DIR_SAIDA / f"{nome}.csv", index=False)
+
+
+ROTULOS_FAM = {"F1": "F1 página", "F2": "F2 pacote", "F3": "F3 estrutura", "F4": "F4 volume",
+               "F5": "F5 CICFlowMeter"}
+COLUNAS_FIG = [("realista", "Coleta (realista)"), ("HB-constante", "HB-constante"),
+               ("HB-poisson", "HB-Poisson"), ("HB-gamma_lognormal", "HB-GL"), ("BH", "BH"),
+               ("embaralhado", "Embaralhado")]
+
+
+def figura_familias(conjuntos, dets, id_de, real, det, separa):
+    """Figura única da 5.3.1 (revisão do autor, DC64): troca a tabela das famílias e o mapa
+    por variante do 60_figuras.py. Por detector, cada combinação de famílias (oráculo, bruta)
+    com a detecção nos bots da coleta resumida no cenário realista (o número da
+    dose2_familias, com o * do teste contra "todas") e nos híbridos. O GL sozinho fica fora
+    (autor, DC64): pesa zero no realista e é tratado na 5.4."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    linhas = conjuntos[:5] + [None] + conjuntos[5:]          # espaço entre sozinhas e "todas"
+    lin = []
+    for d in dets:
+        ref = id_de("todas", d)
+        for fam in conjuntos:
+            i = id_de(fam, d)
+            vals = {"realista": real[i], **{v: det.at[i, v] for v, _ in COLUNAS_FIG[1:]}}
+            lin.append({"detector": NOMES_DET[d], "familias": fam, "id": i,
+                        "separa_de_todas": fam != "todas" and bool(separa.get((ref, i)) or separa.get((i, ref))),
+                        **{k: round(100 * v, 1) for k, v in vals.items()}})
+    df = pd.DataFrame(lin)
+    df.to_csv(DIR_SAIDA / "dose2_familias_figura.csv", index=False)
+
+    plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.right": False,
+                         "axes.spines.left": False, "axes.spines.bottom": False})
+    cmap = matplotlib.colormaps["Blues"].copy()
+    cmap.set_bad("white")
+    fig, axs = plt.subplots(2, 3, figsize=(6.6, 7.6), sharey=True)
+    # só a cor, sem o número em cada célula e sem o * do teste (autor, DC64); o teste fica no
+    # texto e na coluna separa_de_todas do CSV
+    legenda = None
+    for k, ax in enumerate(axs.flat):
+        if k >= len(dets):
+            ax.axis("off")
+            legenda = ax
+            continue
+        g = df[df["detector"] == NOMES_DET[dets[k]]].set_index("familias")
+        m = np.array([[np.nan] * len(COLUNAS_FIG) if f is None else
+                      [g.at[f, c] / 100 for c, _ in COLUNAS_FIG] for f in linhas])
+        im = ax.imshow(np.ma.masked_invalid(m), cmap=cmap, vmin=0, vmax=1, aspect="auto")
+        ax.axvline(0.5, color="white", lw=3)                    # coleta | híbridos
+        ax.set_title(NOMES_DET[dets[k]], fontsize=9, pad=50)
+        ax.set_xticks(range(len(COLUNAS_FIG)), [r for _, r in COLUNAS_FIG], fontsize=6.5, rotation=45,
+                      ha="left", rotation_mode="anchor")
+        ax.xaxis.tick_top()
+        ax.tick_params(length=0)
+        ax.set_yticks(range(len(linhas)), ["" if f is None else ROTULOS_FAM.get(f, f) for f in linhas])
+    cax = legenda.inset_axes([0.06, 0.62, 0.85, 0.06])
+    cb = fig.colorbar(im, cax=cax, orientation="horizontal", ticks=[0, .25, .5, .75, 1])
+    cb.ax.set_xticklabels(["0%", "25%", "50%", "75%", "100%"], fontsize=7)
+    cb.outline.set_visible(False)
+    cb.ax.set_title("Detecção a 5% de alarme falso", fontsize=7.5, pad=4)
+    legenda.text(0.06, 0.45, "Coleta: bots da coleta no\ncenário realista.",
+                 transform=legenda.transAxes, va="top", fontsize=7.5, color="#202124")
+    fig.tight_layout(h_pad=0.2, w_pad=0.6)
+    fig.savefig(DIR_SAIDA / "fig_familias.png", bbox_inches="tight", facecolor="white", dpi=300)
+    plt.close(fig)
 
 
 def main():
@@ -256,6 +324,8 @@ def dose2(c, det, real):
             linha[NOMES_DET[d]] = pct(real[i]) if fam == "todas" else marca(ref, i, real[i])
         lin.append(linha)
     tabela_tex(pd.DataFrame(lin), "dose2_familias", "lrrrrr")
+    figura_familias(conjuntos, dets, lambda fam, d: int(ids_a1("oraculo", "bruta", fam, d)["id"].iloc[0]),
+                    real, det, separa)
 
     # 2. quem pega o quê: para cada família sozinha e "todas", o one-class de maior
     # detecção no realista (oráculo, bruta), e o que ele faz nos híbridos

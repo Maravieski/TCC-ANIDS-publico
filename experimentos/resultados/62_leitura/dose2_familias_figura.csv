@@ -1,0 +1,56 @@
+detector,familias,id,separa_de_todas,realista,HB-constante,HB-poisson,HB-gamma_lognormal,BH,embaralhado
+IF,F1,0,False,40.7,35.4,42.0,74.7,1.9,2.4
+IF,F2,5,False,13.5,21.1,17.2,15.3,4.3,7.8
+IF,F3,10,False,7.9,4.5,6.5,9.3,9.7,3.7
+IF,F4,15,False,33.7,11.2,12.3,8.4,4.9,2.4
+IF,F5,20,False,45.0,12.0,11.8,9.4,46.4,9.5
+IF,todas,25,False,51.1,11.6,17.9,24.9,20.4,4.2
+IF,todas menos F1,30,False,59.2,9.9,11.9,10.9,46.3,6.1
+IF,todas menos F2,35,False,47.2,11.7,15.4,23.1,18.8,4.6
+IF,todas menos F3,40,False,51.5,22.6,23.9,30.7,13.1,5.5
+IF,todas menos F4,45,False,50.8,11.3,14.5,23.2,18.0,4.4
+IF,todas menos F5,50,False,34.0,11.6,21.0,31.7,4.9,2.0
+LOF,F1,1,True,39.8,45.8,37.0,83.8,1.8,1.5
+LOF,F2,6,True,11.7,32.8,19.3,18.8,2.2,6.5
+LOF,F3,11,False,100.0,4.1,4.1,4.1,100.0,2.4
+LOF,F4,16,False,73.6,31.5,36.0,27.9,46.9,4.6
+LOF,F5,21,True,0.9,6.9,6.3,6.3,1.0,6.5
+LOF,todas,26,False,100.0,6.2,5.3,5.4,100.0,2.5
+LOF,todas menos F1,31,False,100.0,7.7,6.5,5.7,100.0,2.8
+LOF,todas menos F2,36,False,100.0,5.4,5.0,5.4,100.0,2.4
+LOF,todas menos F3,41,True,19.5,20.3,17.8,28.2,0.2,4.8
+LOF,todas menos F4,46,False,100.0,6.2,5.4,5.4,100.0,2.4
+LOF,todas menos F5,51,False,100.0,4.1,4.1,4.1,100.0,2.4
+OCSVM,F1,2,True,45.3,60.9,38.2,86.5,1.6,1.6
+OCSVM,F2,7,True,20.7,37.9,21.3,20.2,3.6,8.3
+OCSVM,F3,12,False,100.0,4.1,4.1,4.1,100.0,2.4
+OCSVM,F4,17,False,98.8,36.4,40.7,30.8,98.6,6.8
+OCSVM,F5,22,True,0.0,6.8,6.7,7.1,0.0,7.0
+OCSVM,todas,27,False,100.0,6.0,4.9,5.6,100.0,2.4
+OCSVM,todas menos F1,32,False,100.0,7.6,6.4,5.6,100.0,2.8
+OCSVM,todas menos F2,37,False,100.0,5.3,4.8,5.4,100.0,2.4
+OCSVM,todas menos F3,42,True,20.0,19.7,17.4,26.0,0.0,4.5
+OCSVM,todas menos F4,47,False,100.0,6.1,4.8,5.5,100.0,2.4
+OCSVM,todas menos F5,52,False,100.0,4.1,4.1,4.1,100.0,2.4
+Gaussiano,F1,3,True,30.0,20.3,30.7,80.3,1.1,1.3
+Gaussiano,F2,8,True,9.5,29.2,11.4,12.7,2.9,6.4
+Gaussiano,F3,13,False,100.0,4.1,4.1,4.1,100.0,2.4
+Gaussiano,F4,18,False,94.5,32.1,36.0,27.8,96.8,7.9
+Gaussiano,F5,23,True,0.0,6.4,6.3,6.3,0.0,6.3
+Gaussiano,todas,28,False,100.0,7.6,7.1,7.1,100.0,4.5
+Gaussiano,todas menos F1,33,False,100.0,8.0,7.9,7.7,100.0,5.1
+Gaussiano,todas menos F2,38,False,100.0,7.4,7.1,6.9,100.0,4.4
+Gaussiano,todas menos F3,43,True,0.0,6.8,6.2,7.8,0.0,5.8
+Gaussiano,todas menos F4,48,False,100.0,7.6,7.1,7.1,100.0,4.6
+Gaussiano,todas menos F5,53,False,100.0,4.1,4.1,4.2,100.0,2.4
+RF,F1,4,True,40.7,100.0,55.6,93.2,0.3,0.3
+RF,F2,9,False,100.0,3.6,4.2,5.2,100.0,1.9
+RF,F3,14,False,100.0,3.4,3.4,3.3,100.0,2.2
+RF,F4,19,False,100.0,21.1,22.9,16.8,100.0,2.0
+RF,F5,24,False,99.9,3.1,2.8,2.6,99.8,1.6
+RF,todas,29,False,100.0,3.4,3.2,4.1,100.0,1.0
+RF,todas menos F1,34,False,100.0,2.6,2.2,2.4,100.0,1.2
+RF,todas menos F2,39,False,100.0,3.9,4.1,4.0,100.0,0.9
+RF,todas menos F3,44,False,100.0,5.5,7.5,7.1,100.0,1.3
+RF,todas menos F4,49,False,100.0,3.3,3.9,3.4,100.0,0.7
+RF,todas menos F5,54,False,100.0,3.1,2.0,1.7,100.0,1.6
