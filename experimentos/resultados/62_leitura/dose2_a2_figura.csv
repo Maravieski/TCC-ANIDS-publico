@@ -1,0 +1,41 @@
+detector,forma,marca,id,deteccao
+IF,todas as famílias,barra,25,51.1
+LOF,todas as famílias,barra,26,100.0
+OCSVM,todas as famílias,barra,27,100.0
+Gaussiano,todas as famílias,barra,28,100.0
+RF,todas as famílias,barra,29,100.0
+IF,só colunas de fluxo (F5),barra,20,45.0
+LOF,só colunas de fluxo (F5),barra,21,0.9
+OCSVM,só colunas de fluxo (F5),barra,22,0.0
+Gaussiano,só colunas de fluxo (F5),barra,23,0.0
+RF,só colunas de fluxo (F5),barra,24,99.9
+IF,conexão,barra,260,47.2
+LOF,conexão,barra,261,47.0
+OCSVM,conexão,barra,262,32.3
+Gaussiano,conexão,barra,263,1.0
+RF,conexão,barra,264,100.0
+IF,conexão,traço (máximo),265,0.0
+LOF,conexão,traço (máximo),266,36.0
+OCSVM,conexão,traço (máximo),267,0.0
+Gaussiano,conexão,traço (máximo),268,0.0
+RF,conexão,traço (máximo),269,100.0
+IF,página (oráculo),barra,270,0.0
+LOF,página (oráculo),barra,271,96.3
+OCSVM,página (oráculo),barra,272,0.0
+Gaussiano,página (oráculo),barra,273,0.0
+RF,página (oráculo),barra,274,100.0
+IF,página (oráculo),traço (máximo),275,0.0
+LOF,página (oráculo),traço (máximo),276,69.0
+OCSVM,página (oráculo),traço (máximo),277,0.0
+Gaussiano,página (oráculo),traço (máximo),278,0.0
+RF,página (oráculo),traço (máximo),279,100.0
+IF,página (silêncio),barra,280,0.0
+LOF,página (silêncio),barra,281,87.7
+OCSVM,página (silêncio),barra,282,0.0
+Gaussiano,página (silêncio),barra,283,0.0
+RF,página (silêncio),barra,284,100.0
+IF,página (silêncio),traço (máximo),285,0.1
+LOF,página (silêncio),traço (máximo),286,2.1
+OCSVM,página (silêncio),traço (máximo),287,0.6
+Gaussiano,página (silêncio),traço (máximo),288,0.5
+RF,página (silêncio),traço (máximo),289,100.0

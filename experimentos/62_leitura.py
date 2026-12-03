@@ -17,7 +17,11 @@ bot de navegador (dose2_hb: o grupo das 23 e quem pega mais HB).
 Saídas em experimentos/resultados/62_leitura/ (dose1_*.tex e dose1_*.csv; dose1_baseline_melhor.csv
 conta as colunas escolhidas pelo seletor do melhor atributo único, citado na 5.2).
 fig_familias.png (com dose2_familias_figura.csv) é a figura das famílias da 5.3.1, que no DC64
-substituiu a tabela das famílias e o mapa por variante do 60_figuras.py.
+substituiu a tabela das famílias e o mapa por variante do 60_figuras.py. fig_versoes.png (com
+dose2_versoes_figura.csv) é o gráfico de halteres da 5.3.2, que no DC65 substituiu a tabela
+bruta / normalizada na monografia; fig_segmentacao.png (com dose2_segmentacao_figura.csv),
+o mesmo gráfico para oráculo contra silêncio na 5.3.4, e fig_a2.png (com dose2_a2_figura.csv),
+as barras da sessão contra conexão na 5.3.5, também no DC65.
 
 Rodar: python experimentos/62_leitura.py
 """
@@ -143,6 +147,119 @@ def figura_familias(conjuntos, dets, id_de, real, det, separa):
                  transform=legenda.transAxes, va="top", fontsize=7.5, color="#202124")
     fig.tight_layout(h_pad=0.2, w_pad=0.6)
     fig.savefig(DIR_SAIDA / "fig_familias.png", bbox_inches="tight", facecolor="white", dpi=300)
+    plt.close(fig)
+
+
+def figura_halteres(pares, dets, real, rotulos, nome, csv):
+    """Gráfico de halteres (revisão do autor, DC65): troca as tabelas "a / b" da 5.3, porque o
+    que importa é a mudança entre duas condições. Por detector e combinação de famílias (A1),
+    a detecção nos bots da coleta no cenário realista nas duas condições; um ponto só quando
+    coincidem. pares[(fam, d)] = (id da condição A, id da condição B), na ordem das linhas;
+    rotulos = (nome de A, nome de B). Usado na fig_versoes (bruta contra normalizada, 5.3.2)
+    e na fig_segmentacao (oráculo contra silêncio, 5.3.4)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fams = list(dict.fromkeys(f for f, _ in pares))
+    ka, kb = rotulos
+    df = pd.DataFrame([{"detector": NOMES_DET[d], "familias": f, f"id_{ka}": a, f"id_{kb}": b,
+                        ka: round(100 * real[a], 1), kb: round(100 * real[b], 1)}
+                       for (f, d), (a, b) in pares.items()])
+    df.to_csv(DIR_SAIDA / csv, index=False)
+
+    # espaço entre as famílias sozinhas e as combinações com "todas", como na fig_familias
+    linhas = fams[:5] + ([None] + fams[5:] if len(fams) > 6 else fams[5:])
+    linhas = linhas[::-1]                                        # F1 no alto
+    plt.rcParams.update({"font.size": 8})
+    fig, axs = plt.subplots(1, len(dets), figsize=(6.6, 0.9 + 0.25 * len(linhas)), sharey=True)
+    azul, laranja = "#08306b", "#e6550d"
+    for ax, d in zip(axs, dets):
+        g = df[df["detector"] == NOMES_DET[d]].set_index("familias")
+        for y, f in enumerate(linhas):
+            if f is None:
+                continue
+            a, b = g.at[f, ka], g.at[f, kb]
+            ax.plot([a, b], [y, y], color="#bdbdbd", lw=2, zorder=1)
+            ax.scatter(a, y, s=22, color=azul, zorder=3, label=ka)
+            ax.scatter(b, y, s=22, facecolor="white", edgecolor=laranja, lw=1.3, zorder=2, label=kb)
+        ax.set_title(NOMES_DET[d], fontsize=9)
+        ax.set_facecolor("#f3f4f6")                              # fundo cinza: onde cada painel começa e acaba (DC65)
+        ax.set_xlim(-8, 108)
+        ax.set_xticks([0, 50, 100], ["0", "50", "100"], fontsize=7)
+        ax.grid(axis="x", color="white", lw=1)
+        ax.set_axisbelow(True)
+        for s in ax.spines.values():
+            s.set_visible(False)
+        ax.tick_params(length=0)
+    axs[0].set_yticks(range(len(linhas)), ["" if f is None else ROTULOS_FAM.get(f, f) for f in linhas])
+    fig.supxlabel("Detecção nos bots da coleta, cenário realista (%)", fontsize=7.5, y=0.02)
+    h, l = axs[0].get_legend_handles_labels()
+    fig.legend(h[:2], l[:2], loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.55, 1.08))
+    fig.tight_layout(rect=(0, 0.03, 1, 1), w_pad=1.2)
+    fig.savefig(DIR_SAIDA / nome, bbox_inches="tight", facecolor="white", dpi=300)
+    plt.close(fig)
+
+
+def figura_a2(barras, dets, real):
+    """Figura da 5.3.5 (revisão do autor, DC65): troca a tabela do A2. Barras horizontais por
+    detector, em dois grupos: a sessão inteira (A1, oráculo, bruta) com todas as famílias e só
+    com a F5, e as três unidades do A2 (conexão, página pelo oráculo e pelo silêncio), com a
+    nota da sessão pela média na barra e pelo máximo num traço na mesma linha (autor, DC65).
+    A1 só com a F5 entra porque usa as mesmas colunas de fluxo do A2: separa o efeito das
+    colunas do efeito da unidade de decisão (segundo parágrafo da 5.3.5).
+    barras = [(rótulo, cor, {detector: id da barra}, {detector: id do traço} ou None);
+    título de grupo com cor e ids None]."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+
+    lin = []
+    for r, _, ids, ids_max in barras:
+        for marca, x in (("barra", ids), ("traço (máximo)", ids_max)):
+            if x:
+                lin += [{"detector": NOMES_DET[d], "forma": r, "marca": marca, "id": x[d],
+                         "deteccao": round(100 * real[x[d]], 1)} for d in dets]
+    pd.DataFrame(lin).to_csv(DIR_SAIDA / "dose2_a2_figura.csv", index=False)
+
+    ys = list(range(len(barras)))[::-1]
+    plt.rcParams.update({"font.size": 8})
+    fig, axs = plt.subplots(1, len(dets), figsize=(6.6, 2.6), sharey=True)
+    laranja = None
+    for ax, d in zip(axs, dets):
+        ax.set_facecolor("#f3f4f6")
+        for y, (r, cor, ids, ids_max) in zip(ys, barras):
+            if ids:
+                ax.barh(y, 100 * real[ids[d]], height=0.7, color=cor, zorder=2)
+            if ids_max:
+                laranja = cor
+                v = 100 * real[ids_max[d]]
+                ax.plot([v, v], [y - 0.42, y + 0.42], color="black", lw=1.6, zorder=3, solid_capstyle="butt")
+        ax.set_title(NOMES_DET[d], fontsize=9)
+        ax.set_xlim(-2, 102)
+        ax.set_xticks([0, 50, 100], ["0", "50", "100"], fontsize=7)
+        ax.grid(axis="x", color="white", lw=1)
+        ax.set_axisbelow(True)
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        ax.tick_params(length=0)
+    axs[0].set_yticks(ys, [b[0] for b in barras])
+    for t, b in zip(axs[0].get_yticklabels(), barras):
+        if not b[2]:
+            t.set_fontweight("bold")
+    # legenda com as quatro marcas (autor, DC65: sem as azuis não dava para saber o que era cada barra)
+    # (o matplotlib preenche por coluna: a sessão inteira na 1ª, conexão ou página na 2ª)
+    fig.legend([Patch(color=barras[1][1]), Patch(color=barras[2][1]),
+                Patch(color=laranja), Line2D([], [], color="black", ls="none", marker="|", markersize=11, mew=1.6)],
+               ["sessão inteira, todas as famílias", "sessão inteira, só colunas de fluxo (F5)",
+                "por conexão ou página, nota da sessão pela média", "por conexão ou página, nota da sessão pelo máximo"],
+               loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.55, 1.16), fontsize=7,
+               handlelength=1.6, columnspacing=1.8)
+    fig.supxlabel("Detecção nos bots da coleta, cenário realista (%)", fontsize=7.5, y=0.02)
+    fig.tight_layout(rect=(0, 0.03, 1, 1), w_pad=0.8)
+    fig.savefig(DIR_SAIDA / "fig_a2.png", bbox_inches="tight", facecolor="white", dpi=300)
     plt.close(fig)
 
 
@@ -341,15 +458,19 @@ def dose2(c, det, real):
 
     # 3. bruta contra normalizada (oráculo); sem o * do teste, como na figura das famílias
     # (autor, DC64): a contagem de pares com diferença está na dose2_testes
-    lin = []
+    # Na monografia, a tabela deu lugar à fig_versoes.png (halteres, DC65); a tabela segue
+    # para as leituras em docs/leituras/
+    lin, pares = [], {}
     for fam in ["F1", "F2", "F3", "F4", "F5", "todas"]:
         linha = {"Famílias": fam}
         for d in dets:
             a = int(ids_a1("oraculo", "bruta", fam, d)["id"].iloc[0])
             b = int(ids_a1("oraculo", "normalizada", fam, d)["id"].iloc[0])
             linha[NOMES_DET[d]] = f"{pct(real[a])} / {pct(real[b])}"
+            pares[(fam, d)] = (a, b)
         lin.append(linha)
     tabela_tex(pd.DataFrame(lin), "dose2_versoes", "lccccc")
+    figura_halteres(pares, dets, real, ("bruta", "normalizada"), "fig_versoes.png", "dose2_versoes_figura.csv")
 
     # 4. detectores: distribuição no realista nas 50 configurações de cada um
     lin = []
@@ -374,15 +495,19 @@ def dose2(c, det, real):
     tabela_tex(contagem, "dose2_testes", "lrr")
 
     # 5. oráculo contra silêncio (τ = 1 s), bruta, nas 11 combinações; * = o teste separa
-    lin = []
+    lin, pares = [], {}
     for fam in conjuntos:
         linha = {"Famílias": fam}
         for d in dets:
             a = int(ids_a1("oraculo", "bruta", fam, d)["id"].iloc[0])
             b = int(ids_a1("gap", "bruta", fam, d)["id"].iloc[0])
             linha[NOMES_DET[d]] = f"{pct(real[a])} / {marca(a, b, real[b])}"
+            pares[(fam, d)] = (a, b)
         lin.append(linha)
     tabela_tex(pd.DataFrame(lin), "dose2_segmentacao", "lccccc")
+    # na monografia, a tabela deu lugar à fig_segmentacao.png (halteres, DC65)
+    figura_halteres(pares, dets, real, ("oráculo", "silêncio de 1 s"), "fig_segmentacao.png",
+                    "dose2_segmentacao_figura.csv")
 
     # 6. A2 (nota por conexão ou página, agregada na sessão) contra A1 com todas as famílias
     nome_a2 = {("flow", "media"): "conexão, média", ("flow", "maximo"): "conexão, máximo",
@@ -395,6 +520,17 @@ def dose2(c, det, real):
         x = a2[(a2["segmentacao"] == seg) & (a2["agreg"] == ag)]
         lin.append({"Unidade": nome, **{NOMES_DET[d]: pct(real[int(x.loc[x["detector"] == d, "id"].iloc[0])]) for d in dets}})
     tabela_tex(pd.DataFrame(lin), "dose2_a2", "lrrrrr")
+    # na monografia, a tabela deu lugar à fig_a2.png (barras, DC65)
+    a1 = lambda fam: {d: int(ids_a1("oraculo", "bruta", fam, d)["id"].iloc[0]) for d in dets}
+    ids_a2 = lambda seg, ag: {d: int(a2.loc[(a2["segmentacao"] == seg) & (a2["agreg"] == ag)
+                                            & (a2["detector"] == d), "id"].iloc[0]) for d in dets}
+    barras = [("Sessão inteira (A1)", None, None, None),
+              ("todas as famílias", "#08306b", a1("todas"), None),
+              ("só colunas de fluxo (F5)", "#9ecae1", a1("F5"), None),
+              ("Por conexão ou página (A2)", None, None, None)]
+    for seg, nome in (("flow", "conexão"), ("oraculo", "página (oráculo)"), ("gap", "página (silêncio)")):
+        barras.append((nome, "#e6550d", ids_a2(seg, "media"), ids_a2(seg, "maximo")))
+    figura_a2(barras, dets, real)
     print(f"tabelas da dose 2 em {DIR_SAIDA.relative_to(comum.RAIZ)}/")
 
 
