@@ -23,6 +23,10 @@ dose2_versoes_figura.csv) é o gráfico de halteres da 5.3.2, que no DC65 substi
 bruta / normalizada na monografia; fig_segmentacao.png (com dose2_segmentacao_figura.csv),
 o mesmo gráfico para oráculo contra silêncio na 5.3.4, e fig_a2.png (com dose2_a2_figura.csv),
 as barras da sessão contra conexão na 5.3.5, também no DC65.
+fig_atalhos.png (com dose3_atalhos_figura.csv) substituiu no DC66 a tabela dos atalhos da 5.6:
+para cada versão com atalho e cada sensibilidade, quantos pares (a mesma configuração com e sem a
+mudança) sobem ou descem, separando os que o teste t corrigido confirma. A tabela dose3_atalhos
+segue gerada para consulta.
 
 Rodar: python experimentos/62_leitura.py
 """
@@ -635,8 +639,71 @@ def dose3(c, real):
                  "realista_nucleo": real[int(x.a)], "realista_versao": real[int(x.b)], "sobe": x.sobe,
                  "p": x.p, "difere": x.difere} for x in g.itertuples()]
     tabela_tex(pd.DataFrame(lin), "dose3_atalhos", "llrrrrcc")
+    figura_atalhos(d)
     pd.DataFrame(det).to_csv(DIR_SAIDA / "dose3_atalhos_pares.csv", index=False, float_format="%.4f")
     print(f"tabelas da dose 3 em {DIR_SAIDA.relative_to(comum.RAIZ)}/")
+
+
+ROTULOS_ATALHO = {"atalho5": "pacotes vazios na segmentação (atalho 5)", "atalho2": "tráfego de antes da prova (atalho 2)",
+                  "atalho3": "página de confirmação (atalho 3)", "fundo": "tráfego de fundo (atalho 9)",
+                  "atalho9": "pausa do último pacote (atalho 9)",
+                  "atalho10": "primeiro pacote contado duas vezes (atalho 10)",
+                  "atalho11": r"colunas de $\mathit{bulk}$ (atalho 11)", "x2": "X = 2 s", "x5": "X = 5 s",
+                  "tau0.5": "τ = 0,5 s", "tau2": "τ = 2 s", "tau3": "τ = 3 s", "tau5": "τ = 5 s", "tau10": "τ = 10 s"}
+
+
+def figura_atalhos(d):
+    """Barras divergentes (DC66, escolhida pelo autor entre três rascunhos): por versão, os pares que
+    descem à esquerda e os que sobem à direita, em tom escuro os que o teste t corrigido confirma.
+    Mesmo critério da tabela dose3_atalhos (mudança de mais de 0,5 ponto conta como subir ou descer)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Patch
+    grupos = (("Versões com atalho", ["atalho5", "atalho2", "atalho3", "fundo", "atalho9", "atalho10", "atalho11"]),
+              ("Sensibilidades do limiar", ["x2", "x5", "tau0.5", "tau2", "tau3", "tau5", "tau10"]))
+    linhas = [x for t, vs in grupos for x in [(t, None)] + [(ROTULOS_ATALHO[v], v) for v in vs]]
+    assert set(d["versao"]) == {v for _, v in linhas if v}, set(d["versao"])
+    sobe_c, sobe, desce_c, desce = "#e6550d", "#fdae6b", "#08306b", "#9ecae1"
+    plt.rcParams.update({"font.size": 8, "axes.edgecolor": "#9aa0a6", "xtick.color": "#4a4f55", "ytick.color": "#4a4f55"})
+    fig, ax = plt.subplots(figsize=(6.6, 4.2))
+    lin = []
+    for y, (_, v) in enumerate(linhas):
+        if v is None:
+            continue
+        g = d[d["versao"] == v]
+        up, dn = g["sobe"] > 0.005, g["sobe"] < -0.005
+        n = {"sobe_confirmado": int((up & g["difere"]).sum()), "sobe_nao_confirmado": int((up & ~g["difere"]).sum()),
+             "desce_confirmado": int((dn & g["difere"]).sum()), "desce_nao_confirmado": int((dn & ~g["difere"]).sum())}
+        ax.barh(y, n["sobe_confirmado"], color=sobe_c, height=0.62)
+        ax.barh(y, n["sobe_nao_confirmado"], left=n["sobe_confirmado"], color=sobe, height=0.62)
+        ax.barh(y, -n["desce_confirmado"], color=desce_c, height=0.62)
+        ax.barh(y, -n["desce_nao_confirmado"], left=-n["desce_confirmado"], color=desce, height=0.62)
+        ax.text(33, y, str(len(g)), va="center", ha="center", fontsize=7, color="#6b7076")
+        lin.append({"versao": v, "rotulo": ROTULOS_ATALHO[v], "pares": len(g), **n})
+    ax.text(33, 0, "pares\ncomparados", va="center", ha="center", fontsize=7, color="#6b7076")
+    ax.axvline(0, color="#202124", lw=0.8)
+    ax.set_yticks(range(len(linhas)), [r for r, _ in linhas])
+    for t, (_, v) in zip(ax.get_yticklabels(), linhas):
+        if v is None:
+            t.set_fontweight("bold")
+            t.set_color("#202124")
+    ax.tick_params(axis="y", length=0)
+    ax.invert_yaxis()
+    for s in ax.spines.values():
+        s.set_visible(False)
+    ax.set_xlim(-30, 36)
+    ax.set_xticks([-30, -20, -10, 0, 10, 20, 30], ["30", "20", "10", "0", "10", "20", "30"])
+    ax.grid(axis="x", color="#e6e8eb", lw=0.6)
+    ax.set_axisbelow(True)
+    ax.set_xlabel("Pares em que a detecção nos bots da coleta desce (esquerda) ou sobe (direita)")
+    fig.legend([Patch(color=sobe_c), Patch(color=sobe), Patch(color=desce_c), Patch(color=desce)],
+               ["sobe, teste t confirma", "sobe, teste t não confirma", "desce, teste t confirma", "desce, teste t não confirma"],
+               loc="upper center", ncol=2, frameon=False, fontsize=7, bbox_to_anchor=(0.62, 1.02))
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.savefig(DIR_SAIDA / "fig_atalhos.png", bbox_inches="tight", facecolor="white", dpi=300)
+    plt.close(fig)
+    pd.DataFrame(lin).to_csv(DIR_SAIDA / "dose3_atalhos_figura.csv", index=False)
 
 
 if __name__ == "__main__":

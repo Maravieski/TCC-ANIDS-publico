@@ -1,0 +1,15 @@
+versao,rotulo,pares,sobe_confirmado,sobe_nao_confirmado,desce_confirmado,desce_nao_confirmado
+atalho5,pacotes vazios na segmentação (atalho 5),30,6,10,0,4
+atalho2,tráfego de antes da prova (atalho 2),20,1,8,2,2
+atalho3,página de confirmação (atalho 3),10,0,2,0,0
+fundo,tráfego de fundo (atalho 9),10,0,0,0,1
+atalho9,pausa do último pacote (atalho 9),20,0,8,0,1
+atalho10,primeiro pacote contado duas vezes (atalho 10),10,0,1,0,1
+atalho11,colunas de $\mathit{bulk}$ (atalho 11),20,0,1,0,1
+x2,X = 2 s,20,0,0,0,0
+x5,X = 5 s,20,0,0,0,0
+tau0.5,"τ = 0,5 s",30,0,0,9,17
+tau2,τ = 2 s,30,0,15,0,2
+tau3,τ = 3 s,30,0,17,0,0
+tau5,τ = 5 s,30,0,15,0,2
+tau10,τ = 10 s,30,1,14,0,2
