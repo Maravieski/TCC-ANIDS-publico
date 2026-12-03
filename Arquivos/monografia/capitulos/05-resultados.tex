@@ -73,7 +73,7 @@ Os dois resultados apontam para o mesmo lugar. Contra estes bots, a separação 
 \subsection{Famílias de medidas}
 \label{sec:res-familias}
 
-O que separa humanos de bots é a estrutura de cada página: com ela, LOF, OCSVM e Gaussiano detectam todos os bots da coleta; sem ela, no máximo um em cada cinco.
+O que separa humanos de bots é a estrutura de cada página: com ela, LOF, OCSVM e Gaussiano detectam todos os bots da coleta; tirando-a do conjunto completo, no máximo um em cada cinco.
 
 A Figura~\ref{fig:familias} mostra a detecção de cada combinação de famílias por detector, com o oráculo e a versão bruta: na primeira coluna de cada painel, a dos bots da coleta no cenário realista, e nas outras, a dos híbridos. A F3 sozinha basta para LOF, OCSVM, Gaussiano e RF detectarem todos os bots da coleta. Nos três detectores de uma classe, retirar a F3 do conjunto completo é a única retirada que derruba a detecção. A F5 sozinha, com as estatísticas de fluxo do CICFlowMeter, quase não detecta bot nesses três. O IF não acompanha: com a F3 sozinha detecta 8\%, e oscila tanto entre as rodadas que nem a distância para os 51\% com todas as famílias tem diferença no teste t.
 
@@ -103,7 +103,7 @@ A versão normalizada tira os pacotes sem conteúdo e a contagem de conexões, q
 
 \subsection{Detectores}
 
-LOF, OCSVM e Gaussiano não têm diferença entre si no teste t, e o IF fica bem atrás dos três.
+LOF, OCSVM e Gaussiano só têm diferença entre si no teste t na decisão por página, em que o LOF fica à frente (Seção~\ref{sec:sessao-conexao}), e o IF fica bem atrás dos três.
 
 Cada detector roda em 50 configurações do núcleo, que variam as famílias, o eixo, a segmentação e a versão (Seção~\ref{sec:eixos}). A Tabela~\ref{tab:detectores} resume, para cada um, quanto ele detecta dos bots da coleta no cenário realista ao longo dessas 50 configurações: numa configuração típica (a mediana das 50), na melhor delas, e em quantas ele detecta todos os bots. LOF, OCSVM e Gaussiano se comportam do mesmo jeito, e o IF fica bem abaixo dos três, tanto na configuração típica quanto na melhor.
 
@@ -140,7 +140,7 @@ Decidir pela sessão inteira fica à frente de decidir por conexão, mas a vanta
 
 Decidir por conexão ou por página e juntar as notas na sessão (eixo A2) fica abaixo de decidir pela sessão inteira (eixo A1) na maior parte dos detectores de uma classe (Figura~\ref{fig:a2}), com diferença no teste t em metade dos pares (21 de 40). A exceção é o LOF pela média das páginas, sem diferença no teste t para o A1 no oráculo e no silêncio. Pelo máximo, quase tudo cai. Uma explicação provável, não medida à parte, é que uma única página humana incomum sobe a nota daquela sessão humana e, com ela, o limiar. O RF detecta 100\% em todas as formas.
 
-Essa comparação, porém, troca a unidade de decisão e as colunas ao mesmo tempo. O A1 com todas as famílias usa 87 colunas, entre elas as de estrutura da página (F3); o A2 usa só as 14 colunas de fluxo do CICFlowMeter. Para comparar com as mesmas colunas, o par mais próximo é o A1 só com a F5, que resume essas colunas de fluxo na sessão pela média e pelo desvio. Nele, LOF, OCSVM e Gaussiano detectam de 0\% a 1\% (Figura~\ref{fig:a2}), contra 47\%, 32\% e 1\% decidindo por conexão e juntando pela média. Com colunas de fluxo dos dois lados, decidir por conexão não fica abaixo de decidir pela sessão; o que põe o A1 com todas as famílias à frente é a F3, que o A2 não tem. Esta segunda comparação não estava entre as pré-registradas e não passou pelo teste t.
+Essa comparação, porém, troca a unidade de decisão e as colunas ao mesmo tempo. O A1 com todas as famílias usa 87 colunas, entre elas as de estrutura da página (F3); o A2 usa só as 14 colunas de fluxo do CICFlowMeter. Para comparar com as mesmas colunas, o par mais próximo é o A1 só com a F5, que resume essas colunas de fluxo na sessão pela média e pelo desvio. Nele, LOF, OCSVM e Gaussiano quase não detectam bot, e decidir por conexão, juntando pela média, detecta o mesmo ou mais (Figura~\ref{fig:a2}). Com colunas de fluxo dos dois lados, decidir por conexão não fica abaixo de decidir pela sessão; o que põe o A1 com todas as famílias à frente é a F3, que o A2 não tem. Esta segunda comparação não estava entre as pré-registradas e não passou pelo teste t.
 
 \begin{figure}[htb]
 \centering
@@ -220,7 +220,7 @@ Combinar um detector de estrutura com um de ritmo recupera parte dos bots de nav
 \section{Atalhos e sensibilidades}
 \label{sec:res-atalhos}
 
-Dois atalhos existiam e teriam inflado a detecção, sobretudo a do IF, se não tivessem sido fechados: o tráfego de antes da prova (\atalho{2}) e os pacotes vazios na segmentação (\atalho{5}). O atalho mais forte desta coleta não aparece nesta seção, porque não pode ser fechado no dado real: é a estrutura de cliente HTTP sem navegador (\atalho{7}), medida pelos HB.
+Dois atalhos existiam e teriam mudado a conclusão se não tivessem sido fechados: o tráfego de antes da prova (\atalho{2}) e os pacotes vazios na segmentação (\atalho{5}). O atalho mais forte desta coleta não aparece nesta seção, porque não pode ser fechado no dado real: é a estrutura de cliente HTTP sem navegador (\atalho{7}), medida pelos HB.
 
 A Figura~\ref{fig:atalhos-res} compara cada versão com atalho, e cada valor alternativo de limiar, com o núcleo: cada par é a mesma configuração com e sem a mudança, e a figura conta quantos pares sobem ou descem.
 
@@ -232,7 +232,7 @@ A Figura~\ref{fig:atalhos-res} compara cada versão com atalho, e cada valor alt
 \fonte{Elaboração própria.}% gerada por experimentos/62_leitura.py; dados: 62_leitura/dose3_atalhos_figura.csv 62_leitura/dose3_atalhos_pares.csv
 \end{figure}
 
-Os pacotes vazios na segmentação (\atalho{5}) são o atalho de maior efeito: com eles, o IF passa a detectar quase todos os bots nas duas versões, mesmo só com a F3 (de 1\% para 100\%). O tráfego de antes da prova (\atalho{2}) muda a detecção nos dois sentidos: o IF sobe, e o OCSVM e o Gaussiano com a F4 caem (de 99\% para 61\% e de 95\% para 54\%). A página de confirmação (\atalho{3}) sobe o IF sem que o teste t confirme a diferença em nenhum par, e o tráfego de fundo com a pausa do último pacote (\atalho{9}), o primeiro pacote contado duas vezes pelo CICFlowMeter (\atalho{10}) e as colunas de \textit{bulk} (\atalho{11}) mudam a detecção em até 13 pontos, também sem diferença confirmada.
+Os pacotes vazios na segmentação (\atalho{5}) são o atalho de maior efeito: com eles, o IF passa a detectar quase todos os bots nas duas versões, mesmo só com a F3 (com o silêncio, de 4\% na bruta e 1\% na normalizada para 100\%). O tráfego de antes da prova (\atalho{2}) muda a detecção nos dois sentidos: o IF sobe, e o OCSVM e o Gaussiano com a F4 caem (de 99\% para 61\% e de 95\% para 54\%). A página de confirmação (\atalho{3}) sobe o IF sem que o teste t confirme a diferença em nenhum par, e o tráfego de fundo com a pausa do último pacote (\atalho{9}), o primeiro pacote contado duas vezes pelo CICFlowMeter (\atalho{10}) e as colunas de \textit{bulk} (\atalho{11}) mudam a detecção em até 13 pontos, também sem diferença confirmada.
 
 Nas sensibilidades, $X$ = 2 e 5~s não mudam nenhum dos 40 pares. O limiar de silêncio $\tau = 0{,}5$~s derruba as configurações de 100\% para cerca de 20\%; de 2 a 10~s, metade dos pares sobe um pouco. O $\tau$ só afeta a segmentação por silêncio: o grupo das 23 usa o oráculo, mas a final sem oráculo depende dessa escolha.
 

@@ -29,7 +29,7 @@ Os bots foram escritos em Python com a biblioteca \texttt{requests}. Cada um ent
 	\item \textbf{gama-lognormal (GL)}: em cada página, a espera é sorteada de uma gama (forma 0,5) ou de uma lognormal, com 50\% de chance cada, o que dá coeficiente de variação maior que 1.
 \end{itemize}
 
-Cada variante tem dez contas, e cada conta tem uma ``personalidade'': uma espera média própria, de 5~s a 180~s por página. Cada conta fez as três provas, o que dá 90 sessões (3 variantes $\times$ 10 personalidades $\times$ 3 provas). A variante GL foi desenhada para imitar a dispersão do tempo humano e é a mais sofisticada das três.
+Cada variante tem dez contas, e cada conta tem uma ``personalidade'': uma espera média própria, de 5~s a 180~s por página. Cada conta fez as três provas, o que dá 90 sessões (3 variantes $\times$ 10 personalidades $\times$ 3 provas). A variante GL foi desenhada, antes da exploração do dado, para imitar a dispersão que a literatura atribui ao tempo humano (Seção~\ref{sec:trafego-humano}), e é a mais sofisticada das três.
 
 Os bots têm três características de implementação que importam para a leitura dos resultados. São clientes HTTP sem navegador: não buscam folhas de estilo, scripts nem imagens, e não executam JavaScript. Usam \texttt{Connection: close}, uma conexão TCP por requisição, enquanto o navegador reaproveita conexões. E saíram todos de uma única rede, enquanto os humanos usaram as próprias. Essas diferenças estão no catálogo de atalhos (Apêndice~\ref{ap:atalhos}) e são tratadas na Seção~\ref{sec:atalhos-desenho}. O tipo de bot coincide com o das ferramentas reais que motivaram o estudo, que também não usam navegador.
 
