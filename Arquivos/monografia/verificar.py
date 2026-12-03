@@ -68,7 +68,8 @@ def ler_capitulos():
             # do \\fonte (a fonte impressa é "Elaboração própria"); vira \\fontedados para não sumir
             dados = re.search(r"(?<!\\)%\s*dados:\s*(.+)$", lin)
             lin = sem_comentario(lin) + (f" \\fontedados{{{dados.group(1).strip()}}}" if dados else "")
-            m = re.match(r"\\(chapter|section|subsection)(\*?)\{(.+?)\}\s*$", lin.strip())
+            # título curto opcional ([...]) aceito: o cap. 2 usa \chapter[título]{\raggedright título} (DC67)
+            m = re.match(r"\\(chapter|section|subsection)(\*?)(?:\[([^\]]*)\])?\{(?:\\raggedright\s*)?(.+?)\}\s*$", lin.strip())
             if m and not m.group(2):
                 nivel = ["chapter", "section", "subsection"].index(m.group(1))
                 if nivel == 0 and cap[0] in "AB":
@@ -76,7 +77,7 @@ def ler_capitulos():
                 num[nivel] += 1
                 num[nivel + 1:] = [0] * (2 - nivel)
                 cab = chr(64 + apendice) if cap[0] in "AB" else str(num[0])
-                secao = ".".join([cab] + [str(n) for n in num[1:nivel + 1]]) + " " + m.group(3)
+                secao = ".".join([cab] + [str(n) for n in num[1:nivel + 1]]) + " " + (m.group(3) or m.group(4))
             linhas.append((cap, i, secao, lin))
     return linhas
 
