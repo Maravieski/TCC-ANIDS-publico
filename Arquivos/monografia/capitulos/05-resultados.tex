@@ -250,14 +250,14 @@ Depois da grade, uma exploração descritiva comparou humanos e bots coluna a co
 \fonte{Elaboração própria.}% gerada por experimentos/65_figuras_monografia.py
 \end{figure}
 
-A Figura~\ref{fig:linha-tempo} mostra de onde vem a diferença de estrutura, nas quatro primeiras páginas de uma sessão humana e de uma de bot, ambas da prova A. Nas duas, cada página é uma rajada curta de pacotes seguida de silêncio. O que muda é o tamanho da rajada: a do bot tem quase o dobro de pacotes e de bytes, porque o bot pede cada página de novo depois do redirecionamento (\atalho{7}).
+A Figura~\ref{fig:linha-tempo} mostra de onde vem a diferença de estrutura, nas páginas 2 a 4 de uma sessão humana e de uma de bot, ambas da prova A. Nas duas, cada página chega numa rajada de menos de meio segundo, seguida de silêncio. O que muda é o tamanho da rajada: o bot recebe a mesma página que o humano e, logo depois, quase a mesma quantidade de novo, porque pede cada página outra vez depois do redirecionamento (\atalho{7}). Por isso a página do bot tem quase o dobro de pacotes e de bytes.% dados: 65_figuras_monografia/linha_do_tempo_paginas.csv
 
 \begin{figure}[htb]
 \centering
-\caption{Pacotes do servidor para o cliente nas quatro primeiras páginas de uma sessão humana e de uma de bot.}
+\caption{Bytes recebidos ao longo de cada página, nas páginas 2 a 4 de uma sessão humana e de uma de bot.}
 \label{fig:linha-tempo}
-\includegraphics[width=\textwidth]{65_figuras_monografia/fig_linha_do_tempo.png}
-\fonte{Elaboração própria. Nota: cada traço é um pacote com conteúdo, com altura igual ao seu tamanho; as linhas tracejadas são as trocas de página.}% gerada por experimentos/65_figuras_monografia.py
+\includegraphics[width=\textwidth]{65_figuras_monografia/fig_rajadas.png}
+\fonte{Elaboração própria. Nota: cada linha é uma página, e cada ponto, um pacote com conteúdo do servidor para o cliente.}% gerada por experimentos/65_figuras_monografia.py
 \end{figure}
 
 O ritmo entre páginas separa pouco por outro motivo (Figura~\ref{fig:pausas}): as esperas dos bots cobrem a mesma faixa das pausas humanas, com mediana de 39,6~s nos humanos e de 16,9 a 52,6~s nas três variantes. No bot constante, cada sessão usa uma só espera, o que dá os picos.
