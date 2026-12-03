@@ -85,18 +85,7 @@ A Figura~\ref{fig:familias} mostra a detecção de cada combinação de família
 \fonte{Elaboração própria.}% dados: 62_leitura/dose2_familias_figura.csv 62_leitura/dose2_familias.csv; gerada por experimentos/62_leitura.py
 \end{figure}
 
-O padrão do desenho dois por dois aparece nas colunas dos híbridos: as combinações com estrutura (F3, F4, todas) detectam o BH e não detectam os HB; a F1 detecta os HB e não detecta o BH; nenhuma combinação detecta o embaralhado, o que indica que nenhum detector usa a ordem das pausas.
-
-A Tabela~\ref{tab:quem-pega} resume o desenho dois por dois com o melhor detector de uma classe de cada família.
-
-\begin{table}[htb]
-\centering
-\caption{Quem detecta o quê: melhor detector de uma classe por família (A1, oráculo, versão bruta).}
-\label{tab:quem-pega}
-\small
-\tabgerada{dose2_quem_pega}
-\fonte{Elaboração própria.}% dados: 62_leitura/dose2_quem_pega.csv
-\end{table}
+Os híbridos mostram qual sinal cada combinação usa (Seção~\ref{sec:hibridos}): o BH tem estrutura de bot e espera humana, e o HB, o contrário. As combinações com estrutura (F3, F4, todas) detectam o BH e não detectam os HB, ou seja, usam a estrutura; a F1 detecta os HB e não detecta o BH, ou seja, usa o ritmo. Nenhuma combinação detecta o embaralhado, o que indica que nenhum detector usa a ordem das pausas.
 
 \subsection{Versão bruta e normalizada}
 
