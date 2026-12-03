@@ -242,7 +242,8 @@ def verifica_numeros(linhas, rel):
 PROIBIDOS = [
     (r"—|–|(?<!-)---?(?!-)", "travessão ou meia-risca", set()),
     (r"\b(?:o|do|pelo|ao|ele|o próprio) autor\b", "\"o autor\" fora do capítulo de IA", {"08-uso-de-ia"}),
-    (r"reposit[óo]rio|\bcommits?\b|github", "repositório ou commit", set()),
+    # o repositório público passou a ser citado (autor, DC66); commit e hash continuam fora, porque mudam no filtro
+    (r"\bcommits?\b", "commit", set()),
     (r"\bDC\d+|roadmap|protocolo-experimental|dossi[êe]|\bficha\b|hist[óo]rico de sess",
      "registro interno de decisões", set()),
     (r"relat[óo]rio parcial|\bR[12]\b", "relatório parcial", set()),
