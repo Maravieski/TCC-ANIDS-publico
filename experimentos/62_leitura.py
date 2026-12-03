@@ -369,7 +369,7 @@ def dose2(c, det, real):
               "detectores": "detectores entre si", "segmentacao": "oráculo contra silêncio",
               "a1_a2": "sessão (A1) contra conexão/página (A2)", "atalhos": "atalhos contra o núcleo"}
     contagem = pd.DataFrame({"Comparação": contagem["tabela"].map(nome_t),
-                             "Pares": contagem["size"], "O teste separa": contagem["sum"]})
+                             "Pares": contagem["size"], "Confirmados pelo teste t": contagem["sum"]})
     tabela_tex(contagem, "dose2_testes", "lrr")
 
     # 5. oráculo contra silêncio (τ = 1 s), bruta, nas 11 combinações; * = o teste separa
@@ -483,7 +483,7 @@ def dose3(c, real):
         base = "silêncio" if str(c.at[a, "segmentacao"]).startswith("gap") else "oráculo"
         lin.append({"Versão": NOMES_ATALHO.get(v, v), "Base": base, "Pares": len(g),
                     "Sobe": int((g["sobe"] > 0.005).sum()), "Desce": int((g["sobe"] < -0.005).sum()),
-                    "Teste separa (sobe/desce)": f"{int((sep['sobe'] > 0).sum())}/{int((sep['sobe'] < 0).sum())}",
+                    "Confirmados pelo teste t (sobe/desce)": f"{int((sep['sobe'] > 0).sum())}/{int((sep['sobe'] < 0).sum())}",
                     **fixa})
         det += [{"versao": v, "id_nucleo": int(x.a), "id_versao": int(x.b), "detector": c.at[int(x.b), "detector"],
                  "features": c.at[int(x.b), "rotulo"], "tratamento": c.at[int(x.b), "tratamento"],

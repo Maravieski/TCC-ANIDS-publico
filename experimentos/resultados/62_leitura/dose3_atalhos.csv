@@ -1,4 +1,4 @@
-Versão,Base,Pares,Sobe,Desce,Teste separa (sobe/desce),"IF, todas, bruta","IF, todas, normalizada"
+Versão,Base,Pares,Sobe,Desce,Confirmados pelo teste t (sobe/desce),"IF, todas, bruta","IF, todas, normalizada"
 3: página de confirmação,oráculo,10,2,0,0/0,51 → 72,6 → 11
 2: tráfego de antes da prova,silêncio,20,9,4,1/2,44 → 98,3 → 85
 5: pacotes vazios na segmentação,silêncio,30,16,4,6/0,44 → 99,3 → 98
