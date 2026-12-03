@@ -5,9 +5,11 @@ Três figuras pedidas na revisão da monografia (autor, DC59), para o texto não
 tabelas. Nenhuma conta nova de escolha: as figuras desenham o que os scripts anteriores já
 mediram ou, nas notas, refazem uma rodada da grade com o mesmo código.
 
-  fig_linha_do_tempo.png  pacotes do servidor para o cliente com conteúdo, nas quatro primeiras
-                          páginas de uma sessão humana e de uma de bot (pcap recortado do
-                          21_fluxos.py e fronteiras do 20_paginas.py)
+  fig_rajadas.png         bytes acumulados em cada página (páginas 2 a 4) de uma sessão humana e de
+                          uma de bot, no mesmo eixo, com um ponto por pacote do servidor para o
+                          cliente com conteúdo (pcap recortado do 21_fluxos.py e fronteiras do
+                          20_paginas.py); substituiu no DC66 a fig_linha_do_tempo.png, uma linha
+                          do tempo por sessão com escalas próprias, em que não se via o dobro
   fig_pausas.png          pausa de cada página completa (pausa_carga, a série da F1), humanos
                           e as três variantes de bot (25_testes_pausa/paginas.csv)
   fig_pausas_humanas.png  pausa das 745 páginas humanas completas em escala linear e em escala log,
@@ -81,10 +83,16 @@ plt.rcParams.update({"figure.dpi": 150, "axes.spines.top": False, "axes.spines.r
 
 
 def linha_do_tempo():
+    """Bytes acumulados em cada página, das páginas 2 a N_PAGINAS de uma sessão humana e de uma de bot,
+    no mesmo eixo (DC66: a versão anterior, uma linha do tempo por sessão com escalas próprias, não
+    deixava ver que a página do bot tem o dobro; a primeira página fica de fora porque é diferente
+    nas duas). Cada ponto é um pacote do servidor para o cliente com conteúdo."""
     pag = pd.read_csv(comum.DIR_RESULTADOS / "20_paginas" / "paginas.csv")
     linhas, por_pagina = [], []
-    fig, axs = plt.subplots(2, 1, figsize=(6.3, 3.8))
-    for ax, sessao, tipo in ((axs[0], SESSAO_HUMANA, "humano"), (axs[1], SESSAO_BOT, "poisson")):
+    nomes = {"humano": "sessão humana", "poisson": "sessão de bot (Poisson)"}
+    fim = 1.1  # segundos mostrados depois do início de cada página; as rajadas acabam antes
+    fig, ax = plt.subplots(figsize=(6.3, 3.0))
+    for sessao, tipo in ((SESSAO_HUMANA, "humano"), (SESSAO_BOT, "poisson")):
         g = pag[(pag["sessao"] == sessao) & pag["no_corte"]].sort_values("k").head(N_PAGINAS)
         t0, t1 = g["t_ini"].min(), g["t_fim"].max()
         pk = [p for p in comum.pacotes(comum.DIR_FLUXOS / "pcap" / "corte" / f"{sessao}.pcap")
@@ -92,25 +100,29 @@ def linha_do_tempo():
         t = np.array([p.t - t0 for p in pk])
         b = np.array([p.n_payload for p in pk])
         linhas += [dict(sessao=sessao, t=x, bytes=y) for x, y in zip(t, b)]
-        ax.vlines(t, 0, b / 1000, color=CORES[tipo], linewidth=0.8)
-        for x in g["t_ini"].iloc[1:] - t0:
-            ax.axvline(x, color="#9aa0a6", linestyle=(0, (3, 3)), linewidth=0.8)
-        for _, p in g.iterrows():
+        for j, (_, p) in enumerate(g.iterrows()):
             dentro = (t >= p["t_ini"] - t0) & (t < p["t_fim"] - t0)
             por_pagina.append(dict(sessao=sessao, pagina=int(p["k"]) + 1, duracao=round(p["t_fim"] - p["t_ini"], 1),
-                                   pacotes=int(dentro.sum()), kB=round(b[dentro].sum() / 1000, 1)))
-            ax.text((p["t_ini"] + p["t_fim"]) / 2 - t0, 1.02,
-                    f"página {int(p['k']) + 1}\n{int(dentro.sum())} pac., {b[dentro].sum() / 1000:.0f} kB",
-                    transform=ax.get_xaxis_transform(), ha="center", va="bottom", fontsize=7, color="#4a4f55",
-                    linespacing=1.1)
-        ax.set_xlim(0, t1 - t0)
-        ax.set_ylabel("kB por pacote")
-        ax.set_title(f"{'Sessão humana' if tipo == 'humano' else 'Sessão de bot (Poisson)'}: "
-                     f"{len(t)} pacotes em {N_PAGINAS} páginas", loc="left", fontsize=9, pad=24)
-        ax.grid(axis="y", color="#e6e8eb", linewidth=0.6)
-    axs[1].set_xlabel("segundos desde o início da prova")
+                                   pacotes=int(dentro.sum()), kB=round(b[dentro].sum() / 1000, 1),
+                                   rajada_s=round(float(np.ptp(t[dentro])), 3)))
+            if j == 0:
+                continue
+            assert t[dentro].max() - (p["t_ini"] - t0) < fim, (sessao, p["k"])
+            x = np.r_[0, t[dentro] - (p["t_ini"] - t0), fim]
+            y = np.r_[0, np.cumsum(b[dentro]) / 1000]
+            y = np.r_[y, y[-1]]
+            ax.step(x, y, where="post", color=CORES[tipo], linewidth=1.6, alpha=0.9,
+                    label=nomes[tipo] if j == 1 else None)
+            ax.scatter(x[1:-1], y[1:-1], s=9, color=CORES[tipo], zorder=3)
+    ax.set_xlim(0, fim)
+    ax.set_ylim(0, 45)
+    ax.set_xlabel("segundos desde o início da página")
+    ax.set_ylabel("kB recebidos na página (acumulado)")
+    ax.grid(axis="y", color="#e6e8eb", linewidth=0.6)
+    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:.1f}".replace(".", ",")))
+    ax.legend(frameon=False, loc="upper right", bbox_to_anchor=(1, 0.8))
     fig.tight_layout()
-    fig.savefig(DIR_SAIDA / "fig_linha_do_tempo.png", bbox_inches="tight", facecolor="white")
+    fig.savefig(DIR_SAIDA / "fig_rajadas.png", bbox_inches="tight", facecolor="white", dpi=300)
     plt.close(fig)
     pd.DataFrame(linhas).to_csv(DIR_SAIDA / "linha_do_tempo.csv", index=False)
     pd.DataFrame(por_pagina).to_csv(DIR_SAIDA / "linha_do_tempo_paginas.csv", index=False)
