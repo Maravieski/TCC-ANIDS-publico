@@ -179,14 +179,18 @@ def main():
                         **{NOMES_V[v]: pct(det.at[i, v]) for v in vs}})
     tabela_tex(pd.DataFrame(lin), "dose1_adversarial", "lrllrrrrrr")
 
-    # 5. fora da disputa: quantas configurações do núcleo pegam 100% no realista, por tipo
+    # 5. fora da disputa: quantas configurações do núcleo pegam 100% no realista, por tipo.
+    # Rótulos por extenso e sem a coluna do melhor valor, que dava 100 em todas as linhas
+    # (revisão do autor, DC64)
     nuc = c[c["nome"] == "nucleo"]
+    tipos = {"rf": "Random Forest (treino com bots)",
+             "baseline": "Atributo único, colunas fixadas antes",
+             "baseline_melhor": "Atributo único, coluna escolhida pelo dado"}
     lin = []
-    for d in ("rf", "baseline", "baseline_melhor"):
+    for d, nome in tipos.items():
         ids = nuc.index[nuc["detector"] == d]
-        lin.append({"Tipo": NOMES_DET[d], "Configurações": len(ids), "100\\% no realista": int((real[ids] == 1).sum()),
-                    "Melhor no realista": pct(real[ids].max())})
-    tabela_tex(pd.DataFrame(lin), "dose1_fora", "lrrr")
+        lin.append({"Tipo": nome, "Configurações": len(ids), "Detectam 100\\%": int((real[ids] == 1).sum())})
+    tabela_tex(pd.DataFrame(lin), "dose1_fora", "lrr")
 
     # 5b. que coluna o seletor do melhor atributo único escolhe (texto da 5.2): uma escolha
     # por (configuração, seed), lida da coluna `feature` das métricas da grade
