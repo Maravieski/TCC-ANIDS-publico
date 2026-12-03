@@ -7,7 +7,7 @@ Este apêndice reúne detalhes de construção e as conferências feitas ao long
 
 \section{Escala das notas entre partições}
 
-Juntar as notas de modelos de partições diferentes para tirar um limiar (Seção~\ref{sec:validacao}) supõe que eles dão notas na mesma escala. O teste de agrupamento feito só com humanos mediu isso: a distância entre as medianas das partições vai de 0,76 a 0,98 IQR, e a mesma distância com os participantes sorteados de novo entre as partições, mantidas as notas, vai de 0,66 a 0,84. A maior parte vem da composição das partições, e não da escala dos modelos. O limiar juntado foi mantido sem correção, e o fato de ele costumar ser definido por um ou dois modelos de cada \textit{seed} fica declarado.
+Juntar as notas de modelos de partições diferentes para tirar um limiar (Seção~\ref{sec:validacao}) supõe que eles dão notas na mesma escala. O teste de agrupamento feito só com humanos mediu isso. As medianas das notas nas cinco partições ficam afastadas entre si de 0,76 a 0,98 IQR. Para saber quanto disso vem só de quais pessoas caíram em cada partição, os participantes foram sorteados de novo entre as partições, cada um com a nota que já tinha. Como as notas não mudam, a distância que sobra é toda de composição, e ela vai de 0,66 a 0,84 IQR, a maior parte da original. O limiar foi tirado das notas juntas, sem correção, e fica declarado que, em cada \textit{seed}, ele costuma ser definido pelas notas de um ou dois dos cinco modelos.
 
 \section{Covariância do Gaussiano}
 
@@ -39,7 +39,7 @@ Antes da decisão de tomar o grupo das 23 como final de maior AUC (Seção~\ref{
 
 \section{Conferências da leitura por atributo e das camadas}
 
-A leitura por atributo foi feita em todas as configurações empatadas no primeiro lugar (Seção~\ref{sec:shap-desenho}): 150 leituras, em 52 configurações. Algumas são cópias exatas umas das outras; sem elas, sobram 43 configurações distintas, das quais 42 foram lidas. A que ficou de fora, a melhor LOF no pior caso com híbridos, detecta só 6\%, com AUC de 0,51 (perto do acaso), e a leitura dela levaria cerca de 33~h de processador, pela estimativa feita antes de rodar. Ela foi deixada de fora porque ler um detector que quase não separa diria pouco, e o tempo não compensava.
+A leitura por atributo foi feita em todas as configurações empatadas no primeiro lugar (Seção~\ref{sec:shap-desenho}): 150 leituras, em 52 configurações. Algumas são cópias exatas umas das outras; sem elas, sobram 43 configurações distintas, das quais 42 foram lidas. A que ficou de fora, a melhor configuração do LOF no pior caso com híbridos, detecta só 6\%, com AUC de 0,51 (perto do acaso), e a leitura dela levaria cerca de 33~h de processador, pela estimativa feita antes de rodar. Ela foi deixada de fora porque ler um detector que quase não separa diria pouco, e o tempo não compensava.
 
 Duas conferências garantem que as leituras descrevem o mesmo modelo da grade. Na primeira, em cada sessão, a soma das contribuições das colunas tem de dar a nota que o detector deu: o maior erro foi de 1\%, num RF, e nos outros detectores ficou abaixo de 0,01\%. Na segunda, a detecção recalculada a partir dessas notas é a mesma da grade.
 
