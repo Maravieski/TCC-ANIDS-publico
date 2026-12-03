@@ -29,9 +29,9 @@ As 23 usam a segmentação pelo oráculo e têm em comum a família F3. São as 
 \centering
 \caption{Configurações finais no cenário realista e por variante, com e sem o oráculo.}
 \label{tab:finais}
-\small
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lllrrrrrr}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.4cm}rrrrrr}
 \toprule
 Final & Detector & Famílias & Colunas & Constante & Poisson & GL & Realista & AUC \\
 \midrule
@@ -43,7 +43,7 @@ Mais simples & Gaussiano & F4 bruta & 5 & 95 & 94 & 97 & 95 & 0,979 \\
 Maior AUC & OCSVM & F3 & 22 e 29 & 100 & 100 & 100 & 100 & 0,993 \\
 Mais simples & Gaussiano & F4 bruta & 5 & 95 & 94 & 97 & 95 & 0,979 \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \fonte{Elaboração própria. Nota: sem o oráculo, a de maior AUC são as versões bruta (29 colunas) e normalizada (22 colunas) da F3, com a mesma AUC.}% dados: 62_leitura/dose1_finais.csv 62_leitura/dose1_empate_topo.csv 62_leitura/dose1_finais_sem_oraculo.csv
 \end{table}
 
@@ -73,10 +73,6 @@ Os dois resultados apontam para o mesmo lugar. Contra estes bots, a separação 
 \subsection{Famílias de medidas}
 \label{sec:res-familias}
 
-O que separa humanos de bots é a estrutura de cada página: com ela, LOF, OCSVM e Gaussiano detectam todos os bots da coleta; tirando-a do conjunto completo, no máximo um em cada cinco.
-
-A Figura~\ref{fig:familias} mostra a detecção de cada combinação de famílias por detector, com o oráculo e a versão bruta: na primeira coluna de cada painel, a dos bots da coleta no cenário realista, e nas outras, a dos híbridos. A F3 sozinha basta para LOF, OCSVM, Gaussiano e RF detectarem todos os bots da coleta. Nos três detectores de uma classe, retirar a F3 do conjunto completo é a única retirada que derruba a detecção. A F5 sozinha, com as estatísticas de fluxo do CICFlowMeter, quase não detecta bot nesses três. O IF não acompanha: com a F3 sozinha detecta 8\%, e oscila tanto entre as rodadas que nem a distância para os 51\% com todas as famílias tem diferença no teste t.
-
 \begin{figure}[htb]
 \centering
 \caption{Detecção por família e detector, nos bots da coleta e nos híbridos (A1, oráculo, versão bruta).}
@@ -84,6 +80,10 @@ A Figura~\ref{fig:familias} mostra a detecção de cada combinação de família
 \includegraphics[width=\textwidth]{62_leitura/fig_familias.png}
 \fonte{Elaboração própria.}% dados: 62_leitura/dose2_familias_figura.csv 62_leitura/dose2_familias.csv; gerada por experimentos/62_leitura.py
 \end{figure}
+
+O que separa humanos de bots é a estrutura de cada página: com ela, LOF, OCSVM e Gaussiano detectam todos os bots da coleta; tirando-a do conjunto completo, no máximo um em cada cinco.
+
+A Figura~\ref{fig:familias} mostra a detecção de cada combinação de famílias por detector, com o oráculo e a versão bruta: na primeira coluna de cada painel, a dos bots da coleta no cenário realista, e nas outras, a dos híbridos. A F3 sozinha basta para LOF, OCSVM, Gaussiano e RF detectarem todos os bots da coleta. Nos três detectores de uma classe, retirar a F3 do conjunto completo é a única retirada que derruba a detecção. A F5 sozinha, com as estatísticas de fluxo do CICFlowMeter, quase não detecta bot nesses três. O IF não acompanha: com a F3 sozinha detecta 8\%, e oscila tanto entre as rodadas que nem a distância para os 51\% com todas as famílias tem diferença no teste t.
 
 Os híbridos mostram qual sinal cada combinação usa (Seção~\ref{sec:hibridos}): o BH tem estrutura de bot e espera humana, e o HB, o contrário. As combinações com estrutura (F3, F4, todas) detectam o BH e não detectam os HB, ou seja, usam a estrutura; a F1 detecta os HB e não detecta o BH, ou seja, usa o ritmo. Nenhuma combinação detecta o embaralhado, o que indica que nenhum detector usa a ordem das pausas.
 
@@ -157,13 +157,23 @@ As configurações finais detectam todos os bots que são clientes HTTP puros e 
 
 O grupo das 23 detecta de 4\% a 8\% de cada tipo de HB, no nível do próprio alarme falso (Tabela~\ref{tab:hb}). A AUC delas nos HB chega a 0,89 em algumas configurações, mas essa ordenação não vira detecção no limiar de 5\%. A final mais simples detecta cerca de um terço dos HB. Os resultados completos das finais nas variantes difíceis estão na Tabela~\ref{tab:adversarial}.
 
+\begin{table}[htb]
+\centering
+\caption{Detecção nos HB (bot de navegador simulado) das finais e das melhores alternativas.}
+\label{tab:hb}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\tabgerada{dose2_hb}
+\fonte{Elaboração própria.}% dados: 62_leitura/dose2_hb.csv
+\end{table}
+
 A Figura~\ref{fig:roc-hb} mostra por quê, na configuração de maior AUC nos HB (id 53: Gaussiano com todas as famílias menos a F5, versão bruta, oráculo), na primeira \textit{seed}. Até 5\% de humanos acusados, a curva fica sobre a diagonal, a de um sorteio, e só sobe depois. Os HB recebem notas acima da maioria dos humanos, mas abaixo dos poucos humanos mais anômalos, que são os que fixam o limiar.% dados: 65_figuras_monografia/resumo.csv
 
 \begin{figure}[htb]
 \centering
 \caption{Curva ROC da configuração id 53 nos três tipos de HB, na primeira \textit{seed}, com o limiar de 5\% de alarme falso.}
 \label{fig:roc-hb}
-\includegraphics[width=0.62\textwidth]{65_figuras_monografia/fig_roc_hb.png}
+\includegraphics[width=0.5\textwidth]{65_figuras_monografia/fig_roc_hb.png}
 \fonte{Elaboração própria. Nota: com 60 humanos, os humanos acusados andam de 1,7\% em 1,7\%, por isso a curva é em degraus; a AUC é a desta rodada, e a citada no texto é a média das 100.}% gerada por experimentos/65_figuras_monografia.py; dados: 65_figuras_monografia/roc_hb.csv
 \end{figure}
 
@@ -179,31 +189,22 @@ A Figura~\ref{fig:notas} mostra como isso acontece numa das 23 (id 11: LOF com a
 
 \begin{table}[htb]
 \centering
-\caption{Detecção nos HB (bot de navegador simulado) das finais e das melhores alternativas.}
-\label{tab:hb}
-\small
-\resizebox{\textwidth}{!}{\tabgerada{dose2_hb}}
-\fonte{Elaboração própria.}% dados: 62_leitura/dose2_hb.csv
-\end{table}
-
-\begin{table}[htb]
-\centering
 \caption{Detecção no bot adversarial (GL) e nos híbridos, das finais e de configurações de referência.}
 \label{tab:adversarial}
-\small
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lllrrrrrr}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{1.9cm}rrrrrr}
 \toprule
-Quem & Detector & Famílias & GL & HB-constante & HB-Poisson & HB-GL & BH & Embaralhado \\
+Quem & Detector & Famílias & GL & \shortstack{HB-\\constante} & \shortstack{HB-\\Poisson} & HB-GL & BH & Embaralhado \\
 \midrule
 Grupo das 23 & LOF, OCSVM, Gaussiano & Com F3 & 100 & 4 a 8 & 4 a 8 & 4 a 8 & 100 & 2 \\
-Mais simples (id 18) & Gaussiano & F4 & 97 & 32 & 36 & 28 & 97 & 8 \\
-Melhor IF (id 30) & IF & Todas menos F1 & 61 & 10 & 12 & 11 & 46 & 6 \\
-Melhor RF nos bots da coleta (id 9) & RF & F2 & 100 & 4 & 4 & 5 & 100 & 2 \\
-Um atributo (id 60) & Distância & Bytes por página & 100 & 6 & 6 & 6 & 100 & 3 \\
+Mais simples (id~18) & Gaussiano & F4 & 97 & 32 & 36 & 28 & 97 & 8 \\
+Melhor IF (id~30) & IF & Todas menos F1 & 61 & 10 & 12 & 11 & 46 & 6 \\
+Melhor RF nos bots da coleta (id~9) & RF & F2 & 100 & 4 & 4 & 5 & 100 & 2 \\
+Um atributo (id~60) & Distância & Bytes por página & 100 & 6 & 6 & 6 & 100 & 3 \\
 \bottomrule
-\end{tabular}}
-\fonte{Elaboração própria. Nota: no grupo das 23, a coluna do embaralhado é a da primeira configuração da lista (id 11).}% dados: 62_leitura/dose1_adversarial.csv 62_leitura/dose2_hb.csv
+\end{tabular}
+\fonte{Elaboração própria. Nota: no grupo das 23, a coluna do embaralhado é a da primeira configuração da lista (id~11).}% dados: 62_leitura/dose1_adversarial.csv 62_leitura/dose2_hb.csv
 \end{table}
 
 Contra o HB, o único sinal que funciona é o ritmo entre páginas (Tabela~\ref{tab:hb}). O melhor detector de uma classe do núcleo contra o HB é o OCSVM só com a F1, que detecta boa parte dos HB, mas menos da metade dos bots da coleta. Sem a F1, o melhor é o OCSVM com a F4, que detecta cerca de um terço dos HB e quase todos os bots da coleta. O melhor RF contra o HB também usa só a F1 e faz a mesma troca: detecta a maior parte dos HB e menos da metade dos bots da coleta.
