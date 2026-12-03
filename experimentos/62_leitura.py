@@ -12,7 +12,8 @@ sem o oráculo (decisão "semoraculo", §6), a sensibilidade com o GL, o bot adv
 fora da disputa (RF e baselines).
 
 Dose 2: o que faz funcionar (famílias, 2×2, versões, detectores, segmentação, A2) e o
-bot de navegador (dose2_hb: o grupo das 23 e quem pega mais HB).
+bot de navegador (dose2_hb: o grupo das 23 e quem pega mais HB; dose2_hb_grupo23.csv: as
+famílias de cada uma das 23 e quais já têm a F1, citado na 5.5, DC66).
 
 Saídas em experimentos/resultados/62_leitura/ (dose1_*.tex e dose1_*.csv; dose1_baseline_melhor.csv
 conta as colunas escolhidas pelo seletor do melhor atributo único, citado na 5.2).
@@ -582,6 +583,13 @@ def dose2_hb(c, det, auc, real):
                     "AUC nos HB": faixa(auc.loc[i, hb], lambda x: dec(x, 2)),
                     "Bots da coleta (realista)": pct(real[i])})
     tabela_tex(pd.DataFrame(lin), "dose2_hb", "lrllrrrrr")
+    # quais das 23 já têm a F1: no par da análise em camadas (63_camadas.py) o ritmo ganha um
+    # detector próprio, e a 5.5 diz quantas das 23 já tinham o ritmo diluído na estrutura (DC66)
+    g23 = pd.DataFrame({"id": g, "detector": [NOMES_DET[c.at[i, "detector"]] for i in g],
+                        "familias": [c.at[i, "rotulo"] for i in g],
+                        "com_f1": ["f1" in c.at[i, "familias"] for i in g]})
+    g23.to_csv(DIR_SAIDA / "dose2_hb_grupo23.csv", index=False)
+    print(f"grupo das 23: {int(g23['com_f1'].sum())} com a F1")
     print(f"tabela do HB em {DIR_SAIDA.relative_to(comum.RAIZ)}/dose2_hb.*")
 
 

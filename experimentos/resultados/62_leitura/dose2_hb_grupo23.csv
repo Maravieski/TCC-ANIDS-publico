@@ -1,0 +1,24 @@
+id,detector,familias,com_f1
+11,LOF,F3,False
+12,OCSVM,F3,False
+13,Gaussiano,F3,False
+26,LOF,todas,True
+27,OCSVM,todas,True
+28,Gaussiano,todas,True
+31,LOF,todas menos F1,False
+32,OCSVM,todas menos F1,False
+33,Gaussiano,todas menos F1,False
+36,LOF,todas menos F2,True
+37,OCSVM,todas menos F2,True
+38,Gaussiano,todas menos F2,True
+46,LOF,todas menos F4,True
+47,OCSVM,todas menos F4,True
+48,Gaussiano,todas menos F4,True
+51,LOF,todas menos F5,True
+52,OCSVM,todas menos F5,True
+53,Gaussiano,todas menos F5,True
+76,LOF,F3,False
+78,Gaussiano,F3,False
+101,LOF,todas menos F2,True
+102,OCSVM,todas menos F2,True
+103,Gaussiano,todas menos F2,True
