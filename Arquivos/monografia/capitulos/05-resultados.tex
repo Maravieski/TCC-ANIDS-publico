@@ -3,7 +3,7 @@
 \chapter{Resultados}
 \label{cap:resultados}
 
-Salvo indicação em contrário, os números deste capítulo são do cenário realista (constante 0,25, Poisson 0,75), do núcleo da grade, na média das 20 \textit{seeds} e 5 partições, com o alarme falso travado em 5\% dos 60 humanos. Detecções aparecem em porcentagem. Cada configuração tem um número de identificação (id), o mesmo das tabelas geradas pelos scripts do estudo; ele aparece em algumas tabelas para ligar o texto a essas saídas. Várias tabelas usam a segmentação pelo oráculo, que só existe porque a coleta é em HTTP; a Figura~\ref{fig:segmentacao} dá o equivalente com o silêncio, a única segmentação disponível sob HTTPS.
+Salvo indicação em contrário, os números deste capítulo são do cenário realista (constante 0,25, Poisson 0,75), do núcleo da grade, na média das 20 \textit{seeds} e 5 partições, com o alarme falso travado em 5\% dos 60 humanos. Detecções aparecem em porcentagem. Cada configuração tem um número de identificação (id), o mesmo das tabelas geradas pelos scripts do estudo; ele aparece em algumas tabelas para ligar o texto a essas saídas. Várias tabelas usam a segmentação pelo oráculo, que só existe porque a coleta é em HTTP; a Seção~\ref{sec:res-segmentacao} dá o equivalente com o silêncio, a única segmentação disponível sob HTTPS.
 
 \section{A configuração final}
 \label{sec:res-final}
@@ -119,6 +119,7 @@ Na mesma configuração (sessão inteira, oráculo, versão bruta), o IF fica ab
 \end{table}
 
 \subsection{Segmentação}
+\label{sec:res-segmentacao}
 
 O detector não precisa ler o conteúdo das páginas para funcionar, o que é a condição para operar sob HTTPS: separar as páginas pelos silêncios do tráfego funciona tão bem quanto saber pelo conteúdo onde cada página começa.
 
