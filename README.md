@@ -2,7 +2,7 @@
 
 Trabalho de conclusão de curso em Engenharia Elétrica, ênfase em Telecomunicações, na Escola Politécnica da USP (2026). O estudo compara configurações de um detector de intrusão por anomalia baseado em tráfego de rede (A-NIDS) para separar sessões humanas de sessões automatizadas numa prova do Moodle, e mede quanto o resultado resiste a um tipo de robô ausente do treino.
 
-- Monografia: [`Arquivos/monografia/monografia.pdf`](Arquivos/monografia/monografia.pdf)
+- Monografia: [`Arquivos/monografia/Monografia_Eduardo_Maravieski_Morale_NUSP_13749250.pdf`](Arquivos/monografia/Monografia_Eduardo_Maravieski_Morale_NUSP_13749250.pdf)
 - Vídeo didático: https://youtu.be/nqLiXzwy2Vw
 - Entregas anteriores da disciplina: [`Arquivos/legado/`](Arquivos/legado/)
 
