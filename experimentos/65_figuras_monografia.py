@@ -35,6 +35,10 @@ mediram ou, nas notas, refazem uma rodada da grade com o mesmo código.
                           vem da parte à direita do limiar (pergunta do autor na revisão da 5.4, DC66).
                           Mesmo caminho da fig_notas (grade.uma_rodada, detecção conferida contra a
                           metricas.csv); pontos da curva em roc_hb.csv
+  fig_shap.png            leitura por atributo da 5.8 (61_shap/familias.csv e repeticao.csv): por
+                          configuração lida, a parte do peso de cada família e, hachurada dentro da
+                          família, a coluna do topo; pedida pelo autor no DC66 para a seção não ficar
+                          só em porcentagens. Pontos desenhados em shap_figura.csv
   fig_f3_resumo.png       as três colunas da F3 que o capítulo 5 cita (mediana e percentil 10 de
                           pacotes por página, mediana de bytes por página), versão bruta, oráculo;
                           mesmo dado do 64_eda_bots.py, cuja figura com as 29 colunas foi para o
@@ -354,9 +358,76 @@ def f3_resumo():
     return {}
 
 
+SHAP_COLUNAS = {"f3_bytes_p10": "bytes por página (percentil 10)", "f4_conexoes": "contagem de conexões",
+                "f4_duracao": "duração da sessão", "f1_minimo": "mínimo da pausa",
+                "f1_log_desvio": "desvio do logaritmo da pausa", "f3_pacotes_mediana": "pacotes por página (mediana)",
+                "f5_iat_max_media": "intervalo máximo entre pacotes (F5)"}
+SHAP_FAMILIAS = {"f1": "#1baf7a", "f2": "#c9a227", "f3": "#2a78d6", "f4": "#eb6834", "f5": "#8e6bbf"}
+SHAP_LINHAS = (("Grupo das 23, todas as famílias, bots da coleta", None),
+               ("LOF (id 26)", (26, "sem_hibridos")), ("OCSVM (id 27)", (27, "sem_hibridos")),
+               ("Gaussiano (id 28)", (28, "sem_hibridos")),
+               ("F4 sozinha", None),
+               ("final mais simples (id 18), coleta e híbridos", (18, "com_hibridos")),
+               ("final mais simples (id 18), só híbridos", (18, "so_hibridos")),
+               ("OCSVM (id 17), coleta e híbridos", (17, "com_hibridos")), ("OCSVM (id 17), só híbridos", (17, "so_hibridos")),
+               ("F1 sozinha, só híbridos (ritmo contra o HB)", None),
+               ("IF (id 0)", (0, "so_hibridos")), ("LOF (id 1)", (1, "so_hibridos")), ("OCSVM (id 2)", (2, "so_hibridos")),
+               ("RF (id 4)", (4, "so_hibridos")),
+               ("RF e IF, bots da coleta", None),
+               ("RF, todas as famílias (id 29)", (29, "sem_hibridos")), ("IF, todas menos F1 (id 30)", (30, "sem_hibridos")))
+
+
+def shap():
+    """Leitura por atributo (5.8): parte do peso por família e a coluna do topo, hachurada dentro da sua família.
+    As configurações são as que o texto da 5.8 cita, uma por bloco do texto."""
+    from matplotlib.patches import Patch
+    rep = pd.read_csv(comum.DIR_RESULTADOS / "61_shap" / "repeticao.csv").set_index(["id", "resultado"])
+    fam = pd.read_csv(comum.DIR_RESULTADOS / "61_shap" / "familias.csv")
+    lin = []
+    with plt.rc_context({"font.size": 8, "axes.spines.left": False}):
+        fig, ax = plt.subplots(figsize=(6.6, 5.2))
+        for y, (rotulo, k) in enumerate(SHAP_LINHAS):
+            if k is None:
+                continue
+            x = rep.loc[k]
+            f = fam[(fam["id"] == k[0]) & (fam["resultado"] == k[1])].set_index("familia")["parte"]
+            esq, ini = 0.0, {}
+            for nome, cor in SHAP_FAMILIAS.items():
+                if f.get(nome, 0) > 0:
+                    ax.barh(y, f[nome] * 100, left=esq, color=cor, height=0.62, zorder=1, edgecolor="white", linewidth=0.6)
+                    ini[nome] = esq
+                    esq += f[nome] * 100
+            col = x["coluna_topo"]
+            ax.barh(y, x["parte_topo"] * 100, left=ini[col[:2]], height=0.62, color="none", hatch="////",
+                    edgecolor="#202124", linewidth=0.8, zorder=2)
+            ax.text(102, y, SHAP_COLUNAS[col], va="center", fontsize=6.8, color="#202124")
+            lin.append({"rotulo": rotulo, "id": k[0], "resultado": k[1], "coluna_topo": col,
+                        "parte_coluna_topo": x["parte_topo"], **{f"parte_{n}": round(float(f.get(n, 0)), 4) for n in SHAP_FAMILIAS}})
+        ax.set_yticks(range(len(SHAP_LINHAS)), [r for r, _ in SHAP_LINHAS])
+        for t, (_, k) in zip(ax.get_yticklabels(), SHAP_LINHAS):
+            if k is None:
+                t.set_fontweight("bold")
+                t.set_color("#202124")
+        ax.tick_params(axis="y", length=0)
+        ax.invert_yaxis()
+        ax.set_xlim(0, 150)
+        ax.set_xticks([0, 25, 50, 75, 100])
+        ax.grid(axis="x", color="#e6e8eb", linewidth=0.6)
+        ax.set_axisbelow(True)
+        ax.set_xlabel("Parte do peso na decisão (%)", x=0.33)
+        fig.legend([Patch(color=c) for c in SHAP_FAMILIAS.values()] + [Patch(facecolor="#c4c8cc", hatch="////", edgecolor="#202124")],
+                   ["F1", "F2", "F3", "F4", "F5", "coluna que mais pesa (nome à direita)"], loc="upper center", ncol=6,
+                   frameon=False, fontsize=7, bbox_to_anchor=(0.55, 1.03))
+        fig.tight_layout(rect=(0, 0, 1, 0.97))
+        fig.savefig(DIR_SAIDA / "fig_shap.png", bbox_inches="tight", facecolor="white", dpi=300)
+        plt.close(fig)
+    pd.DataFrame(lin).to_csv(DIR_SAIDA / "shap_figura.csv", index=False)
+    return {}
+
+
 def main():
     DIR_SAIDA.mkdir(parents=True, exist_ok=True)
-    res = {**linha_do_tempo(), **pausas(), **pausas_humanas(), **hurst(), **notas(), **roc_hb(), **f3_resumo()}
+    res = {**linha_do_tempo(), **pausas(), **pausas_humanas(), **hurst(), **notas(), **roc_hb(), **f3_resumo(), **shap()}
     pd.Series(res, name="valor").rename_axis("medida").to_csv(DIR_SAIDA / "resumo.csv")
     for k, v in res.items():
         print(f"{k}: {v}")
