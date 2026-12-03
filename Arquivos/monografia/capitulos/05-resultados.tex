@@ -273,11 +273,19 @@ O ritmo entre páginas separa pouco por outro motivo (Figura~\ref{fig:pausas}): 
 \section{Leitura por atributo}
 \label{sec:res-shap}
 
-Os detectores de uma classe que funcionam se apoiam num sinal da implementação do bot, concentrado em poucas colunas: os bytes por página e a contagem de conexões. O único sinal de comportamento, o ritmo entre páginas, fica espalhado por várias colunas e só pesa contra o HB. A leitura é descritiva: mostra em que colunas cada detector se apoia, não prova por que elas separam.
+Os detectores de uma classe que funcionam se apoiam num sinal da implementação do bot, concentrado em poucas colunas: os bytes por página e a contagem de conexões. O único sinal de comportamento, o ritmo entre páginas, fica espalhado por várias colunas e só pesa contra o HB (Figura~\ref{fig:shap}). A leitura é descritiva: mostra em que colunas cada detector se apoia, não prova por que elas separam.
 
 Das 43 configurações escolhidas para leitura, 42 foram lidas; a conferência das leituras com a grade está no Apêndice~\ref{ap:detalhes}.
 
-\textbf{Grupo das 23.} Todas se apoiam na estrutura da página (F3). Mesmo as que têm as 87 colunas à disposição dão quase todo o peso a essa família. No LOF e no Gaussiano, uma coluna sozinha, o percentil 10 de bytes por página, leva cerca de metade do peso e fica no topo em todas as leituras. No OCSVM, o topo alterna entre essa coluna e a mediana de bytes por página, que medem quase a mesma coisa.
+\begin{figure}[htb]
+\centering
+\caption{Parte do peso na decisão de cada família e da coluna que mais pesa, nas configurações citadas nesta seção.}
+\label{fig:shap}
+\includegraphics[width=\textwidth]{65_figuras_monografia/fig_shap.png}
+\fonte{Elaboração própria.}% gerada por experimentos/65_figuras_monografia.py; dados: 65_figuras_monografia/shap_figura.csv
+\end{figure}
+
+\textbf{Grupo das 23.} Todas se apoiam na estrutura da página (F3). No LOF e no Gaussiano, a F3 fica com quase todo o peso, mesmo com as 87 colunas à disposição, e uma coluna sozinha, o percentil 10 de bytes por página, leva cerca de metade e fica no topo em todas as leituras. No OCSVM, a F3 fica com a maior parte, mas não com tudo, e o topo alterna entre essa coluna e a mediana de bytes por página, que medem quase a mesma coisa.
 
 A ligação provável com o cliente HTTP sem navegador (\atalho{7}), não testada à parte, é esta: o bot pede cada página de novo depois do redirecionamento e por isso recebe quase o dobro de bytes por página (Figura~\ref{fig:linha-tempo}). O grupo das 23 estaria detectando a forma como o cliente HTTP baixa as páginas, e não o comportamento de quem faz a prova. Isso explica o HB passar: ele baixa as páginas como um navegador.
 

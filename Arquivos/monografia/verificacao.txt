@@ -73,6 +73,6 @@ No .bib e não citadas: nenhuma
 
   fig:a2: na página 51, 2 páginas depois da primeira menção (página 49)
   fig:notas: na página 53, 2 páginas depois da primeira menção (página 51)
-  fig:f3-completa: na página 79, 24 páginas depois da primeira menção (página 55)
-  tab:testes: na página 79, 38 páginas depois da primeira menção (página 41)
+  fig:f3-completa: na página 80, 25 páginas depois da primeira menção (página 55)
+  tab:testes: na página 80, 39 páginas depois da primeira menção (página 41)
 Avisos de referência ou citação indefinida no LaTeX: 0
