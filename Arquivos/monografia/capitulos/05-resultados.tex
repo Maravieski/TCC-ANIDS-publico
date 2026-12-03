@@ -51,13 +51,13 @@ As finais não mudam quando o GL volta ao cenário realista com peso 0,1. A orde
 
 \section{Fora da disputa: Random Forest e atributo único}
 
-Contra os bots da coleta, ter exemplos de bots no treino não melhora a detecção, e uma única coluna de estrutura basta para detectar todos os bots da coleta.
+Dois tipos de detector rodaram na grade sem concorrer à final, porque servem de régua para as candidatas (Tabela~\ref{tab:fora}). O Random Forest mostra o que muda quando o treino tem exemplos de bot, e os detectores de atributo único mostram quanto da detecção já está numa coluna só.
 
-As configurações fora da disputa servem de régua para as candidatas. O Random Forest mostra o que muda quando o treino tem exemplos de bots, e os detectores de atributo único mostram quanto do resultado já está numa medida só (Tabela~\ref{tab:fora}).
+\textbf{Random Forest.} Ele treina com os humanos e com duas variantes de bot e é avaliado na terceira, que não viu no treino (Seção~\ref{sec:validacao}). Ter bots no treino não aumenta o teto, porque LOF, OCSVM e Gaussiano também detectam todos os bots da coleta. O que muda é a facilidade de chegar lá: o Random Forest detecta 100\% em 42 das suas 50 configurações, e cada um desses três detectores, em 20 de 50 (Tabela~\ref{tab:candidatas}). Na comparação por família (Seção~\ref{sec:res-familias}), o Random Forest chega a 100\% com qualquer família sozinha menos o ritmo entre páginas (F1), enquanto os três detectores de uma classe ficam entre 10\% e 21\% só com o ritmo entre pacotes (F2) e em no máximo 1\% só com as colunas do CICFlowMeter (F5). Sem exemplos de bot, o detector depende de receber as colunas de estrutura; com eles, quase qualquer família serve.% dados: 62_leitura/dose1_candidatas.csv 62_leitura/dose2_familias.csv
 
-O Random Forest detecta todos os bots da coleta na maior parte das suas configurações, o mesmo teto dos detectores treinados só com humanos. Contra estes bots, ter exemplos de fraude no treino não acrescenta detecção.
+\textbf{Atributo único.} Contra os bots da coleta, uma coluna de estrutura da página basta. Das sete colunas fixadas antes dos resultados, só uma detecta 100\%, a mediana de bytes por página (F3), nas duas segmentações e nas duas versões. Quando o próprio dado escolhe a coluna, o detector também detecta 100\%, nas suas 12 configurações, e a escolha cai sempre na F3. Cada configuração escolhe uma vez por \textit{seed}: em 222 das escolhas ficou a mediana de pacotes por página, em 12 a mediana de bytes por página e em 6 o percentil 10 de pacotes por página.
 
-Entre os detectores de atributo único, o que chega a 100\% usa uma coluna de estrutura, a mediana de bytes por página (família F3); das sete colunas da lista fixada antes, é a única. O detector que escolhe a coluna pelo próprio dado também chega a 100\% em todas as suas configurações, escolhendo colunas da mesma família (pacotes ou bytes por página). Isso localiza o sinal: contra os bots desta coleta, a separação está concentrada na estrutura de cada página e é forte o bastante para uma coluna sozinha capturá-la. Essa estrutura é a de um cliente HTTP sem navegador. Quando a estrutura é a de um navegador, como no HB, a mesma coluna detecta 6\%, no nível do alarme falso, e a melhor configuração do Random Forest, de 4\% a 5\% (Seção~\ref{sec:res-hb}).
+Os dois resultados apontam para o mesmo lugar. Contra estes bots, a separação está na estrutura de cada página, e é forte o bastante para uma coluna sozinha capturá-la. Essa estrutura é a de um cliente HTTP sem navegador. No HB, que tem esperas de bot e estrutura de navegador, a mesma coluna detecta 6\%, no nível do alarme falso, e a melhor configuração do Random Forest, de 4\% a 5\% (Seção~\ref{sec:res-hb}).% dados: 62_leitura/dose1_candidatas.csv 62_leitura/dose2_familias.csv 62_leitura/dose1_baseline_melhor.csv 62_leitura/dose1_adversarial.csv
 
 \begin{table}[htb]
 \centering
@@ -71,6 +71,7 @@ Entre os detectores de atributo único, o que chega a 100\% usa uma coluna de es
 \section{O que faz o detector funcionar}
 
 \subsection{Famílias de medidas}
+\label{sec:res-familias}
 
 O que separa humanos de bots é a estrutura de cada página: com ela, LOF, OCSVM e Gaussiano detectam todos os bots da coleta; sem ela, no máximo um em cada cinco.
 
