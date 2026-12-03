@@ -273,16 +273,16 @@ O ritmo entre páginas separa pouco por outro motivo (Figura~\ref{fig:pausas}): 
 \section{Leitura por atributo}
 \label{sec:res-shap}
 
-Como leitura descritiva: os detectores de uma classe que funcionam se apoiam num sinal concentrado e estável de implementação do bot (bytes por página, conexões), e o único sinal de comportamento, o ritmo, é difuso e só aparece contra o HB.
+Os detectores de uma classe que funcionam se apoiam num sinal da implementação do bot, concentrado em poucas colunas: os bytes por página e a contagem de conexões. O único sinal de comportamento, o ritmo entre páginas, fica espalhado por várias colunas e só pesa contra o HB. A leitura é descritiva: mostra em que colunas cada detector se apoia, não prova por que elas separam.
 
-Das 43 configurações distintas escolhidas para leitura, 42 foram lidas; a conferência das leituras com a grade está no Apêndice~\ref{ap:detalhes}.
+Das 43 configurações escolhidas para leitura, 42 foram lidas; a conferência das leituras com a grade está no Apêndice~\ref{ap:detalhes}.
 
-\textbf{Grupo das 23.} A F3 fica no topo em todas as configurações e em 100\% das leituras. No LOF e no Gaussiano, uma coluna sozinha, o percentil 10 de bytes por página, leva de 48\% a 52\% do peso e se repete no topo em 100\% das leituras; a F3 leva de 93\% a 100\% do peso mesmo nas configurações com 87 colunas. No OCSVM, o topo alterna entre o percentil 10 e a mediana de bytes por página, que são quase iguais: a coluna se repete em 50\% a 58\% das leituras e a família em 100\%.
+\textbf{Grupo das 23.} Todas se apoiam na estrutura da página (F3). Mesmo as que têm as 87 colunas à disposição dão quase todo o peso a essa família. No LOF e no Gaussiano, uma coluna sozinha, o percentil 10 de bytes por página, leva cerca de metade do peso e fica no topo em todas as leituras. No OCSVM, o topo alterna entre essa coluna e a mediana de bytes por página, que medem quase a mesma coisa.
 
-A ligação provável com o \atalho{7}, não testada à parte, é a seguinte: o bot pede cada página de novo depois do redirecionamento (23 pedidos da página da prova para 12 páginas por sessão), e os bytes por página no bot são quase o dobro dos humanos. O grupo das 23 detectaria a forma como o cliente HTTP baixa cada página, o que explica o HB passar.
+A ligação provável com o cliente HTTP sem navegador (\atalho{7}), não testada à parte, é esta: o bot pede cada página de novo depois do redirecionamento e por isso recebe quase o dobro de bytes por página (Figura~\ref{fig:linha-tempo}). O grupo das 23 estaria detectando a forma como o cliente HTTP baixa as páginas, e não o comportamento de quem faz a prova. Isso explica o HB passar: ele baixa as páginas como um navegador.
 
-\textbf{Final mais simples e OCSVM com F4.} Contra os bots da coleta e os híbridos juntos, a contagem de conexões fica no topo (49\% e 50\% do peso, repetindo em 82\% e 86\% das leituras): é o \atalho{6} aparecendo na leitura por coluna. Só nos híbridos, o topo é a duração da sessão (34\% e 36\%), o que mostra de onde vem a parte dos HB que essas configurações detectam.
+\textbf{Final mais simples e OCSVM com F4.} Com os bots da coleta e os híbridos juntos, as duas se apoiam sobretudo na contagem de conexões, que leva cerca de metade do peso: é o \texttt{Connection: close} dos bots (\atalho{6}) aparecendo na leitura por coluna. Só nos híbridos, o topo passa a ser a duração da sessão, e é daí que vem a parte dos HB que essas configurações detectam.
 
-\textbf{Ritmo contra o HB.} Nas configurações que detectam o HB pela F1, o topo é o mínimo da pausa (IF e LOF, com 10\% e 17\% do peso) ou o desvio do logaritmo da pausa (OCSVM e RF, com 13\% e 21\%), repetindo em 25\% a 86\% das leituras. O sinal é difuso, sem coluna dominante.
+\textbf{Ritmo contra o HB.} Nas configurações que detectam o HB pela F1, nenhuma coluna domina: a do topo leva de um décimo a um quinto do peso e nem sempre é a mesma de uma leitura para outra. Ela é o mínimo da pausa (IF e LOF) ou o desvio do logaritmo da pausa (OCSVM e RF). O ritmo funciona como um sinal somado em várias colunas.
 
-\textbf{RF e IF.} O RF sem híbridos espalha o peso (8\% a 18\% na coluna do topo, que se repete em 15\% a 35\% das leituras): usa qualquer coluna que separe. O IF se apoia em colunas de tempo do CICFlowMeter, com 3\% a 7\% do peso no topo.
+\textbf{RF e IF.} O RF, sem os híbridos no treino, espalha o peso por muitas colunas: usa qualquer uma que separe. O IF também não tem coluna dominante e se apoia em colunas de tempo do CICFlowMeter.% dados: 61_shap/familias.csv 61_shap/ordem.csv 61_shap/repeticao.csv
