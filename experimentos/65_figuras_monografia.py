@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""65_figuras_monografia.py: F6, figuras da monografia que não são de comparação (linha do tempo, pausas, notas)
+"""65_figuras_monografia.py: F6, figuras da monografia que não são de comparação (linha do tempo, pausas, notas, ROC nos HB)
 
 Três figuras pedidas na revisão da monografia (autor, DC59), para o texto não depender só de
 tabelas. Nenhuma conta nova de escolha: as figuras desenham o que os scripts anteriores já
@@ -27,13 +27,19 @@ mediram ou, nas notas, refazem uma rodada da grade com o mesmo código.
                           23: LOF, F3, versão bruta, oráculo) na seed 0, com o limiar; sessões da
                           coleta e os três HB. As notas vêm do grade.uma_rodada, e o script confere
                           a detecção contra a metricas.csv da grade.
+  fig_roc_hb.png          curva ROC, humanos contra cada tipo de HB, da configuração id 53 (Gaussiano,
+                          todas as famílias menos a F5, a do grupo das 23 com a maior AUC média nos HB,
+                          0,89 no HB-GL) na seed 0, com a linha do limiar de 5%: mostra que a AUC alta
+                          vem da parte à direita do limiar (pergunta do autor na revisão da 5.4, DC66).
+                          Mesmo caminho da fig_notas (grade.uma_rodada, detecção conferida contra a
+                          metricas.csv); pontos da curva em roc_hb.csv
   fig_f3_resumo.png       as três colunas da F3 que o capítulo 5 cita (mediana e percentil 10 de
                           pacotes por página, mediana de bytes por página), versão bruta, oráculo;
                           mesmo dado do 64_eda_bots.py, cuja figura com as 29 colunas foi para o
                           apêndice por ser ilegível no corpo do texto (autor, DC62)
 
 Saídas em experimentos/resultados/65_figuras_monografia/: as três figuras e os CSVs com os
-pontos desenhados (linha_do_tempo.csv e linha_do_tempo_paginas.csv, pausas.csv, notas.csv, hurst.csv; a fig_pausas_humanas usa o pausas.csv) e resumo.csv com os números que
+pontos desenhados (linha_do_tempo.csv e linha_do_tempo_paginas.csv, pausas.csv, notas.csv, roc_hb.csv, hurst.csv; a fig_pausas_humanas usa o pausas.csv) e resumo.csv com os números que
 o texto cita.
 
 Rodar: python experimentos/65_figuras_monografia.py
@@ -67,6 +73,7 @@ SESSAO_HUMANA = "participante014_A"   # prova A; páginas 2 a 5 entre 21 e 52 s,
 SESSAO_BOT = "bot_poisson_07_A"       # mesma prova; Poisson (maior peso no realista), esperas de 6 a 41 s
 N_PAGINAS = 4
 CONFIG_NOTAS, SEED_NOTAS = 11, 0
+CONFIG_ROC = 53   # a do grupo das 23 com maior AUC média nos HB (62_leitura/dose2_hb: "0,48 a 0,89")
 HB = ("HB-constante", "HB-poisson", "HB-gamma_lognormal")
 
 plt.rcParams.update({"figure.dpi": 150, "axes.spines.top": False, "axes.spines.right": False, "font.size": 9,
@@ -199,23 +206,28 @@ def hurst():
     return res
 
 
-def notas():
-    cfg = {c["id"]: c for c in comum.configuracoes()}
-    c = cfg[CONFIG_NOTAS]
-    cat = comum.catalogo().set_index("sessao", drop=False)
-    grade.D["cat"] = cat
-    grade.D["a1"] = pd.read_csv(grade.DIR_FEATURES / "features.csv.gz", low_memory=False)
-    grade.D["hib"] = pd.read_csv(grade.DIR_FEATURES / f"hibridos_{grade.VERSAO_HIBRIDOS}.csv.gz",
-                                 low_memory=False).assign(dado="corte")
-    grade.D["a2"] = grade.D["a2hib"] = pd.DataFrame()
+def rodada(config, seed):
+    """Notas fora da amostra de uma rodada da grade, com a detecção conferida contra a metricas.csv."""
+    c = {c["id"]: c for c in comum.configuracoes()}[config]
+    if "cat" not in grade.D:
+        grade.D["cat"] = comum.catalogo().set_index("sessao", drop=False)
+        grade.D["a1"] = pd.read_csv(grade.DIR_FEATURES / "features.csv.gz", low_memory=False)
+        grade.D["hib"] = pd.read_csv(grade.DIR_FEATURES / f"hibridos_{grade.VERSAO_HIBRIDOS}.csv.gz",
+                                     low_memory=False).assign(dado="corte")
+        grade.D["a2"] = grade.D["a2hib"] = pd.DataFrame()
     r, h, cols = grade.tabelas(c)
-    oof = grade.uma_rodada(c, SEED_NOTAS, r, h, cols, comum.pontuador(c["detector"], SEED_NOTAS), ())
+    oof = grade.uma_rodada(c, seed, r, h, cols, comum.pontuador(c["detector"], seed), ())
     m = comum.metricas(oof)
     ref = pd.read_csv(comum.DIR_RESULTADOS / "50_grade" / "metricas.csv.gz", low_memory=False)
-    ref = ref[(ref["id"] == CONFIG_NOTAS) & (ref["seed"] == SEED_NOTAS)].set_index("variante")["deteccao"]
+    ref = ref[(ref["id"] == config) & (ref["seed"] == seed)].set_index("variante")["deteccao"]
     for v, d in m["deteccao"].items():
         if v in ref.index:
             assert abs(d - ref[v]) < 1e-6, (v, d, ref[v])
+    return oof, m
+
+
+def notas():
+    oof, m = rodada(CONFIG_NOTAS, SEED_NOTAS)
     t = m["limiar"]
     oof["grupo"] = np.where(oof["tipo"] == "humano", "humano", oof["variante"])
     ordem = ["humano", "constante", "poisson", "gamma_lognormal", *HB]
@@ -249,6 +261,52 @@ def notas():
     fig.savefig(DIR_SAIDA / "fig_notas.png", bbox_inches="tight", facecolor="white")
     plt.close(fig)
     oof.to_csv(DIR_SAIDA / "notas.csv", index=False)
+    return res
+
+
+def roc_hb():
+    """Curva ROC (humanos contra cada HB) de uma das 23, com o limiar de 5%: a AUC alta nos HB vem
+    da parte da curva à direita do limiar, que a regra de decisão não usa."""
+    from sklearn.metrics import roc_auc_score, roc_curve
+    oof, m = rodada(CONFIG_ROC, SEED_NOTAS)
+    hum = oof.loc[oof["tipo"] == "humano", "score"].to_numpy()
+    fig, ax = plt.subplots(figsize=(4.4, 3.7))
+    ax.plot([0, 1], [0, 1], color="#9aa0a6", linewidth=1, linestyle=(0, (3, 3)), zorder=1)
+    ax.text(0.64, 0.58, "sorteio", rotation=40, fontsize=7.5, color="#6b7076", ha="center", va="center")
+    ax.axvline(0.05, color="#202124", linewidth=1, zorder=2)
+    ax.text(0.05, 1.03, "limiar: 5% dos humanos", fontsize=7.5, color="#202124", va="bottom", ha="left",
+            transform=ax.get_xaxis_transform(), clip_on=False)
+    res, pontos = {"roc_config": CONFIG_ROC, "roc_seed": SEED_NOTAS, "roc_fpr_realizado": round(m["fpr_realizado"], 4)}, []
+    rot = {"HB-constante": "HB constante", "HB-poisson": "HB Poisson", "HB-gamma_lognormal": "HB GL"}
+    for v in HB:
+        b = oof.loc[oof["variante"] == v, "score"].to_numpy()
+        y, s = np.r_[np.zeros(len(hum)), np.ones(len(b))], np.r_[hum, b]
+        fpr, tpr, _ = roc_curve(y, s, drop_intermediate=False)
+        auc = roc_auc_score(y, s)
+        cor = CORES[v.removeprefix("HB-")]
+        ax.plot(fpr, tpr, color=cor, linewidth=1.8, zorder=3,
+                label=f"{rot[v]} (AUC {auc:.2f})".replace(".", ","))
+        pontos.append(pd.DataFrame({"variante": v, "fpr": fpr, "tpr": tpr}))
+        res[f"roc_auc_{v}"] = round(auc, 3)
+        res[f"roc_deteccao_limiar_{v}"] = round(m["deteccao"][v], 3)
+        for f in (0.10, 0.20, 0.30):
+            res[f"roc_tpr_fpr{int(f * 100)}_{v}"] = round(float(tpr[fpr <= f + 1e-9].max()), 3)
+        for q in (0.50, 0.80, 0.95):
+            res[f"roc_hb_acima_p{int(q * 100)}_humano_{v}"] = round(float((b > np.quantile(hum, q)).mean()), 3)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1.01)
+    ax.set_aspect("equal")
+    ticks = [0, 0.2, 0.4, 0.6, 0.8, 1]
+    ax.set_xticks(ticks, [f"{int(t * 100)}" for t in ticks])
+    ax.set_yticks(ticks, [f"{int(t * 100)}" for t in ticks])
+    ax.set_xlabel("Humanos acusados (%)")
+    ax.set_ylabel("HB detectados (%)")
+    ax.grid(color="#e6e8eb", linewidth=0.6, zorder=0)
+    ax.legend(loc="lower right", frameon=False, fontsize=7.5)
+    fig.tight_layout()
+    fig.savefig(DIR_SAIDA / "fig_roc_hb.png", bbox_inches="tight", facecolor="white", dpi=300)
+    plt.close(fig)
+    pd.concat(pontos).to_csv(DIR_SAIDA / "roc_hb.csv", index=False)
     return res
 
 
@@ -286,7 +344,7 @@ def f3_resumo():
 
 def main():
     DIR_SAIDA.mkdir(parents=True, exist_ok=True)
-    res = {**linha_do_tempo(), **pausas(), **pausas_humanas(), **hurst(), **notas(), **f3_resumo()}
+    res = {**linha_do_tempo(), **pausas(), **pausas_humanas(), **hurst(), **notas(), **roc_hb(), **f3_resumo()}
     pd.Series(res, name="valor").rename_axis("medida").to_csv(DIR_SAIDA / "resumo.csv")
     for k, v in res.items():
         print(f"{k}: {v}")
