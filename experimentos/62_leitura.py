@@ -83,7 +83,10 @@ def tabela_tex(df, nome, alinhamento, cabecalho=None):
     `cabecalho` (lista de células LaTeX) quando o rótulo da monografia é mais longo."""
     linhas = [r"\begin{tabular}{" + alinhamento + "}", r"\toprule",
               " & ".join(maiuscula(c) for c in (cabecalho or df.columns)) + r" \\", r"\midrule"]
-    linhas += [" & ".join(maiuscula(v).replace("_", r"\_") for v in r) + r" \\" for r in df.itertuples(index=False)]
+    # % solto nas células comentava o resto da linha no LaTeX (a linha id 178 sumia da
+    # Tabela 9 da monografia, DC67): escapa o que ainda não está escapado
+    linhas += [" & ".join(re.sub(r"(?<!\\)%", r"\%", maiuscula(v).replace("_", r"\_")) for v in r) + r" \\"
+               for r in df.itertuples(index=False)]
     linhas += [r"\bottomrule", r"\end{tabular}"]
     (DIR_SAIDA / f"{nome}.tex").write_text("\n".join(linhas) + "\n")
     df.to_csv(DIR_SAIDA / f"{nome}.csv", index=False)
@@ -290,7 +293,9 @@ def main():
                         "Detecção e AUC 1,0": int(((f["realista"] == 1) & (f["auc_realista"] == 1)).sum())}))
     t = pd.DataFrame(lin)
     t.loc[len(t)] = ["Total"] + [int(t[k].sum()) for k in t.columns[1:]]
-    tabela_tex(t, "dose1_candidatas", "lrrrr")
+    tabela_tex(t, "dose1_candidatas", "lrrrr",
+               cabecalho=["Detector", "Candidatas", r"\shortstack{100\%\\no realista}",
+                          r"\shortstack{Sem diferença da 1ª\\no teste t}", r"\shortstack{Detecção\\e AUC 1,0}"])
 
     # 1b. as configurações do IF sem diferença da 1ª no teste t (texto da 5.1 e da 6.4):
     # detecção média no realista e quanto ela varia entre as 100 rodadas (seed × partição)
@@ -586,7 +591,13 @@ def dose2_hb(c, det, auc, real):
                     **{NOMES_V[v]: pct(det.at[i, v]) for v in hb},
                     "AUC nos HB": faixa(auc.loc[i, hb], lambda x: dec(x, 2)),
                     "Bots da coleta (realista)": pct(real[i])})
-    tabela_tex(pd.DataFrame(lin), "dose2_hb", "lrllrrrrr")
+    # colunas de texto em parágrafo e cabeçalho em linhas, para a tabela caber sem encolher (DC67)
+    tabela_tex(pd.DataFrame(lin), "dose2_hb",
+               r">{\raggedright\arraybackslash}p{2.6cm}r>{\raggedright\arraybackslash}p{1.9cm}"
+               r">{\raggedright\arraybackslash}p{1.6cm}rrrrr",
+               cabecalho=["Quem", "id", "Detector", "Famílias", r"\shortstack{HB-\\constante}",
+                          r"\shortstack{HB-\\Poisson}", "HB-GL", r"\shortstack{AUC\\nos HB}",
+                          r"\shortstack{Bots da\\coleta\\(realista)}"])
     # quais das 23 já têm a F1: no par da análise em camadas (63_camadas.py) o ritmo ganha um
     # detector próprio, e a 5.5 diz quantas das 23 já tinham o ritmo diluído na estrutura (DC66)
     g23 = pd.DataFrame({"id": g, "detector": [NOMES_DET[c.at[i, "detector"]] for i in g],
